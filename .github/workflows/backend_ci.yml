@@ -112,17 +112,24 @@ jobs:
         run: python data/scripts/check_courses.py data/courses.json --tags data/course_tags.csv
 
   frontend:
-    name: 화면 JS 문법 검사
+    name: 화면 빌드 (React + Vite)
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: node --check
-        run: for f in frontend/js/*.js; do node --check "$f"; done
+          node-version: 'lts/*'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 의존성 설치
+        run: npm ci
+      - name: 빌드
+        run: npm run build
 
   # 브랜치 보호 규칙에 필수 체크로 걸 단일 결과 (건너뛴 잡은 통과로 봄)
   ci-result:
