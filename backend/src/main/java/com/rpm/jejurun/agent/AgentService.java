@@ -3,8 +3,9 @@ package com.rpm.jejurun.agent;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.models.messages.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.rpm.jejurun.config.AppProperties;
 import com.rpm.jejurun.course.CourseRepository;
 import org.slf4j.Logger;
@@ -42,8 +43,9 @@ public class AgentService {
     private final CourseRepository courses;
     private final SafetyGuard safety;
     private final AppProperties props;
-    private final ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final JsonMapper mapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
     private final String systemPrompt;
 
     public AgentService(AnthropicClient client, ToolRegistry tools, CourseRepository courses,
@@ -171,7 +173,7 @@ public class AgentService {
         if (s < 0 || e <= s) return null;
         try {
             return mapper.readValue(text.substring(s, e + 1), FinalAnswer.class);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             log.warn("최종 답 JSON 파싱 실패", ex);
             return null;
         }

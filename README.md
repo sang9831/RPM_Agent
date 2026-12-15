@@ -46,12 +46,12 @@ RPM_Agent/
 
 ### 백엔드
 
-필요: JDK 21, Gradle 8+
+필요: JDK 25 (Spring Boot 4.2). Gradle은 래퍼(`gradlew`)가 받아 오므로 따로 설치하지 않아도 됩니다.
 
 ```powershell
 cd backend
 copy ..\.env.example .env   # 값 채우기
-gradle bootRun
+.\gradlew.bat bootRun
 ```
 
 Claude API 인증: `ANTHROPIC_API_KEY` 환경변수 (서버 환경변수에만 보관, 화면에는 절대 두지 않음).

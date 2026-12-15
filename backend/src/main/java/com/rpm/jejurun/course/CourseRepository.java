@@ -1,8 +1,8 @@
 package com.rpm.jejurun.course;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.rpm.jejurun.config.AppProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Repository;
@@ -23,8 +23,9 @@ public class CourseRepository {
     private static final Set<String> EXCLUDED = Set.of("dulle-3");
 
     private final AppProperties props;
-    private final ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final JsonMapper mapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
     private final Map<String, Course> courses = new LinkedHashMap<>();
 
     public CourseRepository(AppProperties props) {
