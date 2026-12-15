@@ -8,7 +8,7 @@ public record Course(
         String name,
         String category,   // OLLE / DULLE
         String type,       // SEA / FOREST / ISLAND
-        String region,     // JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST
+        String region,     // JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST / CHUJA(추자도)
         double lengthKm,
         int walkMinutes,
         Place start,

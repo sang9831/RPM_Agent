@@ -30,7 +30,7 @@ public class SearchCoursesTool implements AgentTool {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("types", Map.of("type", "array", "items", Map.of("type", "string", "enum", List.of("SEA", "FOREST", "ISLAND")),
                 "description", "코스 유형. 비우면 전체"));
-        p.put("region", AgentTool.enumProp("지역", "JEJU_EAST", "JEJU_WEST", "SEOGWIPO_EAST", "SEOGWIPO_WEST"));
+        p.put("region", AgentTool.enumProp("지역. CHUJA는 추자도(제주항에서 배로 1~2시간)", "JEJU_EAST", "JEJU_WEST", "SEOGWIPO_EAST", "SEOGWIPO_WEST", "CHUJA"));
         p.put("maxClimb", AgentTool.enumProp("허용하는 최대 오르막 정도", "LOW", "MID", "HIGH"));
         p.put("includeIsland", AgentTool.prop("boolean", "섬 코스(우도·가파도·추자도) 포함 여부. 사용자가 원할 때만 true"));
         p.put("lat", AgentTool.prop("number", "기준 위치 위도"));
@@ -45,7 +45,8 @@ public class SearchCoursesTool implements AgentTool {
         List<String> types = AgentTool.strList(input, "types");
         String region = AgentTool.str(input, "region", null);
         String maxClimb = AgentTool.str(input, "maxClimb", "HIGH");
-        boolean includeIsland = AgentTool.bool(input, "includeIsland", false);
+        // 추자도를 지역으로 고른 것 자체가 섬 코스를 원한다는 뜻
+        boolean includeIsland = AgentTool.bool(input, "includeIsland", false) || "CHUJA".equals(region);
         Double lat = AgentTool.num(input, "lat", null);
         Double lng = AgentTool.num(input, "lng", null);
         double radius = AgentTool.num(input, "radiusKm", 3.0);

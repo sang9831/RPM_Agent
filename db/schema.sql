@@ -6,7 +6,7 @@ create table if not exists courses (
     name             text not null,
     category         text not null,             -- OLLE / DULLE
     type             text not null,             -- SEA / FOREST / ISLAND
-    region           text not null,             -- JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST
+    region           text not null,             -- JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST / CHUJA(추자도)
     length_km        numeric(5,2),
     walk_minutes     int,
     start_name       text,
