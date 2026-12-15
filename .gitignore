@@ -1,0 +1,31 @@
+# env / secrets
+.env
+*.env
+!.env.example
+
+# Java / Gradle
+backend/build/
+backend/.gradle/
+backend/out/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# raw data (CSV/GPX originals kept separately)
+data/raw/*
+!data/raw/README.md
+
+# OS
+.DS_Store
+Thumbs.db
