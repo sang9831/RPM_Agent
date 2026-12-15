@@ -8,6 +8,7 @@
 - 필수 필드와 값 범위 (유형, 지역, 좌표가 제주 범위 안인지)
 - 경로(route)가 2점 이상이고 모든 점이 제주 범위 안
 - course_tags.csv의 id와 courses.json의 id가 같은 집합
+- 데이터 메모(notice, routeIncomplete, missingSection)와 출처·확인 날짜(sourceUrl, dataCheckedAt)
 
 오류가 하나라도 있으면 종료 코드 1. 경고(GPX 길이와 CSV 총길이 차이 등)는 출력만 한다.
 """
@@ -17,6 +18,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +34,7 @@ SURFACES = {"PAVED", "ROCKY", "TRAIL", None}
 LAT_RANGE = (33.0, 34.1)
 LNG_RANGE = (126.0, 127.1)
 LENGTH_WARN_RATIO = 0.10
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def in_jeju(lat: float, lng: float) -> bool:
@@ -65,6 +68,19 @@ def check_course(c: dict, errors: list[str], warnings: list[str]) -> None:
         err(f"lengthKm 값 이상: {length}")
     if not isinstance(c.get("walkMinutes"), int) or c["walkMinutes"] <= 0:
         err(f"walkMinutes 값 이상: {c.get('walkMinutes')}")
+
+    notice = c.get("notice")
+    if notice is not None and (not isinstance(notice, str) or not notice.strip()):
+        err(f"notice는 빈 값이 아닌 문자열이어야 함: {notice!r}")
+    incomplete = c.get("routeIncomplete", False)
+    if not isinstance(incomplete, bool):
+        err(f"routeIncomplete가 true/false가 아님: {incomplete!r}")
+    elif incomplete and not (c.get("missingSection") and notice):
+        err("routeIncomplete인데 missingSection 또는 notice가 없음")
+    if not isinstance(c.get("dataCheckedAt"), str) or not DATE_RE.fullmatch(c["dataCheckedAt"]):
+        err(f"dataCheckedAt이 YYYY-MM-DD가 아님: {c.get('dataCheckedAt')!r}")
+    if not str(c.get("sourceUrl") or "").startswith("https://"):
+        err(f"sourceUrl 없음 또는 https 아님: {c.get('sourceUrl')!r}")
 
     for key in ("start", "end"):
         p = c.get(key) or {}

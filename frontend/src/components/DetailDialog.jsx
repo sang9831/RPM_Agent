@@ -21,6 +21,14 @@ export default function DetailDialog({ open, selected, nearStation, onGearDrop, 
           <div className="caution">
             <strong>주의할 점</strong> {cautions.join(" · ") || "없음"}
           </div>
+          {course.notice && <p className="caution">{course.notice}</p>}
+          {course.missingSection && <p className="caution">지도에 없는 구간: {course.missingSection}</p>}
+          {course.dataCheckedAt && (
+            <p className="source">
+              데이터 확인 {course.dataCheckedAt}
+              {course.sourceUrl && <> · <a href={course.sourceUrl} target="_blank" rel="noreferrer">출처</a></>}
+            </p>
+          )}
         </div>
       )}
       <div className="dialog-actions">

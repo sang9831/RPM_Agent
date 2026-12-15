@@ -16,7 +16,12 @@ public record Course(
         List<String> waypoints,
         Tags tags,
         String gpx,
-        List<double[]> route
+        List<double[]> route,
+        String notice,             // 화면에 그대로 보여 줄 데이터 주의 문구 (없으면 null)
+        Boolean routeIncomplete,   // GPX 경로에 빈 구간이 있으면 true, 없으면 null (올레 7코스 공사 우회)
+        String missingSection,     // 비어 있는 구간 설명
+        String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
+        String sourceUrl           // 출처
 ) {
     public record Place(String name, double lat, double lng) {}
 

@@ -16,8 +16,12 @@ GPX ↔ CSV 대응은 2026-12-15에 파일을 하나씩 대조해 정했다.
 - 올레 7코스는 해안도로 공사로 서귀포버스터미널까지 임시 우회 중이다 (2028년 월평 복구 예정).
   가진 GPX는 모두 원래 경로(월평)라서 두머니물까지만 쓰고, 두머니물 → 터미널 약 3km는 비어 있다.
 
-TODO
+거리를 GPX로 바꾼 코스(LENGTH_FROM_GPX)는 CSV 소요시간도 믿을 수 없어서,
+같은 분류(올레/둘레길) 다른 코스의 km당 소요시간 중앙값으로 다시 계산한다.
+
+TODO(#8)
 - 올레 7코스 두머니물 → 법환초 → 월드컵경기장 → 서귀포버스터미널 약 3km 채우기
+  (우회 경로 GPX를 구하면 COURSE_GPX에 이어 붙이고 routeIncomplete·missingSection을 지운다)
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ import csv
 import json
 import math
 import re
+import statistics
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -44,6 +49,10 @@ COLUMN_MAP = {
 }
 
 GPX_NS = {"g": "http://www.topografix.com/GPX/1/1"}
+
+# 모든 코스에 붙는 출처와 확인 날짜 (CSV ↔ GPX 대응과 이상 코스를 하나씩 확인한 날)
+SOURCE_URL = "https://www.data.go.kr/data/15017321/standard.do"
+DATA_CHECKED_AT = "2026-12-15"
 
 # ---------------------------------------------------------------------------
 # 코스 ID → GPX 파일 (data/raw/gpx/ 안의 원본 파일명). CSV 38행과 일대일.
@@ -121,8 +130,9 @@ NOTES: dict[str, dict] = {
         "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
         "originalGpx": "제주올레 7코스__20220108_1407.gpx",
     },
+    # CSV 총길이 0.2km는 오류라 GPX 거리를 쓴다(LENGTH_FROM_GPX). 그 GPX에 휴양림 순환 구간이 들어 있다.
     "dulle-3": {
-        "notice": "GPX에는 서귀포자연휴양림 순환 구간이 포함되어 있어 CSV 길이와 다름",
+        "notice": "서귀포자연휴양림 안 순환 구간이 포함된 거리예요",
     },
 }
 
@@ -371,7 +381,19 @@ def main() -> None:
             "route": [[round(p["lat"], 6), round(p["lng"], 6)] for p in thin(points)],
         }
         item.update(NOTES.get(course_id, {}))
+        item["dataCheckedAt"] = DATA_CHECKED_AT
+        item["sourceUrl"] = SOURCE_URL
         courses.append(item)
+
+    # 거리를 GPX로 바꾼 코스는 소요시간도 같은 분류의 km당 소요시간 중앙값으로 다시 잡는다 (10분 단위)
+    for c in courses:
+        if c["id"] not in LENGTH_FROM_GPX or not c["lengthKm"]:
+            continue
+        paces = [o["walkMinutes"] / o["lengthKm"] for o in courses
+                 if o["category"] == c["category"] and o["id"] not in LENGTH_FROM_GPX
+                 and o["walkMinutes"] and o["lengthKm"]]
+        if paces:
+            c["walkMinutes"] = int(round(c["lengthKm"] * statistics.median(paces) / 10) * 10)
 
     # 대응 점검: CSV에 없는 ID, 폴더에 있지만 어디에도 쓰지 않는 파일
     csv_ids = {c["id"] for c in courses}
