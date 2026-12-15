@@ -1,0 +1,5 @@
+# 줄바꿈 고정: 리눅스 서버에서 gradlew가 실행되도록
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
