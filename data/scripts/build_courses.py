@@ -3,10 +3,21 @@
 사용법:
     python data/scripts/build_courses.py --raw data/raw --out data/courses.json
 
+입력:
+    data/raw/jeju_trails.csv        제주특별자치도_길관광정보.csv (UTF-8, CP949도 읽음)
+    data/raw/gpx/<원본 파일명>.gpx   내려받은 이름 그대로 넣는다. 어떤 파일을 어떤 코스에 쓰는지는 COURSE_GPX가 정한다.
+    data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
+
+출력: backend Course 레코드(com.rpm.jejurun.course.Course)와 같은 모양의 courses.json
+
+GPX ↔ CSV 대응은 2026-12-15에 파일을 하나씩 대조해 정했다.
+- 방향이 CSV와 반대인 4개는 뒤집는다 (REVERSE).
+- 둘레길 7구간은 두 갈래가 붙어 있어 한 줄로 다시 잇는다 (BRANCH_JOIN).
+- 올레 7코스는 해안도로 공사로 서귀포버스터미널까지 임시 우회 중이다 (2028년 월평 복구 예정).
+  가진 GPX는 모두 원래 경로(월평)라서 두머니물까지만 쓰고, 두머니물 → 터미널 약 3km는 비어 있다.
+
 TODO
-- CSV 실제 컬럼명 확인 후 COLUMN_MAP 수정
-- 한라산둘레길 3구간(0.2km/1시간) GPX 거리로 재확인
-- 올레 7코스 경로 변경 구간 확인
+- 올레 7코스 두머니물 → 법환초 → 월드컵경기장 → 서귀포버스터미널 약 3km 채우기
 """
 from __future__ import annotations
 
@@ -14,10 +25,12 @@ import argparse
 import csv
 import json
 import math
+import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-# CSV 컬럼 → 내부 필드 (실제 CSV 헤더에 맞춰 수정)
+# CSV 컬럼 → 내부 필드
 COLUMN_MAP = {
     "길명": "name",
     "길소개": "description",
@@ -26,11 +39,103 @@ COLUMN_MAP = {
     "시작지점명": "startName",
     "시작지점도로명주소": "startAddress",
     "종료지점명": "endName",
-    "종료지점도로명주소": "endAddress",
+    "종료지점소재지도로명주소": "endAddress",
     "경로정보": "waypoints",
 }
 
 GPX_NS = {"g": "http://www.topografix.com/GPX/1/1"}
+
+# ---------------------------------------------------------------------------
+# 코스 ID → GPX 파일 (data/raw/gpx/ 안의 원본 파일명). CSV 38행과 일대일.
+# ---------------------------------------------------------------------------
+COURSE_GPX: dict[str, str] = {
+    "olle-1": "제주올레길 01구간 (시흥-광치기).gpx",
+    "olle-1-1": "제주올레길 01-1구간 (우도).gpx",
+    "olle-2": "제주올레길 02구간 (광치기-온평).gpx",
+    "olle-3a": "3A코스 온평포구-김영갑갤러리-표선해수욕장 20.9km.gpx",
+    "olle-3b": "3B코스 온평-신산리-표선해수욕장 14.5km.gpx",
+    "olle-4": "제주올레길 04구간 (표선-남원).gpx",
+    "olle-5": "제주올레길 05구간 (남원-쇠소깍).gpx",
+    "olle-6": "제주올레길 06구간 (쇠소깍-외돌개).gpx",
+    "olle-7": "제주올레 7코스__20220108_1407.gpx",  # 원래 경로 실측 기록. 두머니물까지만 사용
+    "olle-7-1": "7-1코스 서귀포터미널-고근산정상-서귀포올레센터 15.7km.gpx",
+    "olle-8": "제주올레길 08구간 (월평-대평).gpx",
+    "olle-9": "제주올레길 09구간 (대평-화순).gpx",
+    "olle-10": "10코스 화순금모래-섯알오름-하모체육공원 15.6km.gpx",
+    "olle-10-1": "제주올레길 10-1구간 (가파도).gpx",
+    "olle-11": "제주올레길 11구간 (모슬포-무릉).gpx",
+    "olle-12": "제주올레길 12구간 (무릉-용수).gpx",
+    "olle-13": "제주올레길 13구간 (용수-저지).gpx",
+    "olle-14": "제주올레길 14구간 (저지-한림).gpx",
+    "olle-14-1": "제주올레길 14-1구간 (저지-무릉).gpx",  # 이름과 달리 끝점은 오설록 부근 = CSV와 일치
+    "olle-15a": "제주올레길 15-A구간 (한림-고내).gpx",
+    "olle-15b": "제주올레길 15-B구간 (한림-고내).gpx",
+    "olle-16": "제주올레길 16구간 (고내-광령).gpx",
+    "olle-17": "제주올레길 17구간 (광령-산지천).gpx",
+    "olle-18": "제주올레길 18구간 (산지천-조천).gpx",
+    "olle-18-1": "18-1코스 추자면사무소-돈대산-신양항 11.4km.gpx",
+    "olle-18-2": "18-2코스 신양항-대왕산-추자면사무소 10.2km.gpx",
+    "olle-19": "제주올레길 19구간 (조천-김녕).gpx",
+    "olle-20": "제주올레길 20구간 (김녕-하도).gpx",
+    "olle-21": "제주올레길 21구간 (하도-종달).gpx",
+    "dulle-1": "한라산둘레길 1구간 (천아숲길).gpx",
+    "dulle-2": "한라산둘레길 2구간 (돌오름길).gpx",
+    "dulle-3": "한라산둘레길 3구간 (자연휴양길).gpx",  # CSV '산림휴양길'
+    "dulle-4": "한라산둘레길 4구간 (동백길).gpx",
+    "dulle-5": "한라산둘레길 5구간 (수악산).gpx",  # CSV '수악길'
+    "dulle-6": "한라산둘레길 6구간 (시험림길) (국가숲길-산림청).gpx",
+    "dulle-7": "한라산둘레길 7구간 (사려니숲길) (국가숲길-산림청).gpx",
+    "dulle-8": "한라산둘레길 8구간 절몰조릿대길 (국가숲길-산림청).gpx",  # 파일명 오타(절물)
+    "dulle-9": "한라산둘레길 9구간 (숫모르편백숲길).gpx",
+}
+
+# 쓰지 않는 파일 (중복이거나 예전 버전). gpx 폴더에 있어도 경고하지 않는다.
+EXCLUDED_GPX: dict[str, str] = {
+    "제주올레길 03구간 (온평-표선).gpx": "3A 새 파일과 같은 경로",
+    "제주올레길 07구간 (외돌개-월평).gpx": "7코스 예전 파일, 2022 실측 기록으로 대체",
+    "7코스 서귀포올레센터-올레요쉼터-월평마을 17.6km.gpx": "7코스 원래 경로(손으로 그림), 2022 실측 기록으로 대체",
+    "올레7코스.gpx": "2010년 기록, 외돌개 출발 옛 경로",
+    "제주올레길 07-1구간 (월드컵경기장-외돌개).gpx": "7-1 예전 파일, 여행자센터 직전에서 끝남",
+    "제주올레길 10구간 (화순-모슬포).gpx": "점 11개뿐인 잘린 트랙",
+    "제주올레길 18-1코스 (추자면사무소-봉글레산-추자등개-돈대산-신항만).gpx": "18-1 새 파일로 대체",
+    "제주올레길 18-1코스 (추자면사무소-봉글레산-돈대산-신항만-추자면사무소).gpx": "18-1에 면사무소 복귀 구간이 붙은 파일",
+}
+
+# GPX 진행 방향이 CSV(시작 → 종료)와 반대인 코스
+REVERSE = {"olle-7-1", "olle-12", "olle-19", "dulle-5"}
+
+# 두 갈래가 이어 붙어 있는 코스: 가장 큰 끊김에서 나눠 뒷부분을 뒤집어 잇는다.
+# 둘레길 7: [남조로 → 시험림길 삼거리] + [비자림로 → 삼거리] → 남조로 → 삼거리 → 비자림로
+BRANCH_JOIN = {"dulle-7"}
+
+# 이 좌표에서 가장 가까운 점까지만 쓴다.
+TRIM_AT = {
+    "olle-7": (33.2308, 126.5066),  # 두머니물. 이후는 공사로 막힌 원래 경로(강정·월평)
+}
+
+# 변환 결과에 그대로 붙는 데이터 메모
+NOTES: dict[str, dict] = {
+    "olle-7": {
+        "routeIncomplete": True,
+        "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
+        "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
+        "originalGpx": "제주올레 7코스__20220108_1407.gpx",
+    },
+    "dulle-3": {
+        "notice": "GPX에는 서귀포자연휴양림 순환 구간이 포함되어 있어 CSV 길이와 다름",
+    },
+}
+
+# GPX 끝점이 실제 종점이 아닌 코스의 종점 좌표
+END_COORD = {
+    "olle-7": (33.2491, 126.5083),  # 서귀포버스터미널 (경로는 두머니물에서 끝남)
+}
+
+# CSV 길이가 명백히 틀려 GPX 거리를 쓰는 코스
+LENGTH_FROM_GPX = {"dulle-3"}  # CSV 0.2km
+
+GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
+THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
 
 
 def haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -40,61 +145,250 @@ def haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
+def _xy(p: dict) -> tuple[float, float]:
+    return p["lat"], p["lng"]
+
+
+def course_id_from_name(name: str) -> str:
+    """CSV 길명 → 코스 ID. 예: '제주 올레길 15코스 B' → 'olle-15b', '한라산둘레길 3구간 …' → 'dulle-3'."""
+    m = re.match(r"제주 올레길 (\d+(?:-\d+)?)코스(?:\s*([AB]))?", name.strip())
+    if m:
+        return f"olle-{m.group(1)}{(m.group(2) or '').lower()}"
+    m = re.match(r"한라산둘레길 (\d+)구간", name.strip())
+    if m:
+        return f"dulle-{m.group(1)}"
+    raise ValueError(f"코스 ID를 만들 수 없는 길명: {name!r}")
+
+
+def display_name(course_id: str, official: str) -> str:
+    """'olle-15b' → '올레 15-B코스', 'dulle-7' + '한라산둘레길 7구간 사려니숲길' → '한라산둘레길 7구간 사려니숲길'."""
+    if course_id.startswith("olle-"):
+        m = re.fullmatch(r"olle-(\d+(?:-\d+)?)([ab]?)", course_id)
+        suffix = f"-{m.group(2).upper()}" if m.group(2) else ""
+        return f"올레 {m.group(1)}{suffix}코스"
+    return re.sub(r"\(.*?\)", "", official).strip()
+
+
+def walk_minutes(text: str | None) -> int:
+    """'3~4시간' → 210, '3시간 30분' → 210, '4시간' → 240. 범위는 가운데 값."""
+    if not text:
+        return 0
+    m = re.search(r"(\d+)\s*~\s*(\d+)\s*시간", text)
+    if m:
+        return (int(m.group(1)) + int(m.group(2))) * 30
+    hours = re.search(r"(\d+)\s*시간", text)
+    mins = re.search(r"(\d+)\s*분", text)
+    return (int(hours.group(1)) * 60 if hours else 0) + (int(mins.group(1)) if mins else 0)
+
+
+def split_waypoints(text: str | None) -> list[str]:
+    return [w.strip() for w in (text or "").split("→") if w.strip()]
+
+
 def read_gpx(path: Path) -> list[dict]:
     root = ET.parse(path).getroot()
     points = []
     for pt in root.iterfind(".//g:trkpt", GPX_NS):
         ele = pt.find("g:ele", GPX_NS)
+        value = float(ele.text) if ele is not None and ele.text else None
         points.append({
             "lat": float(pt.get("lat")),
             "lng": float(pt.get("lon")),
-            "ele": float(ele.text) if ele is not None else None,
+            "ele": value if value is not None and value >= 0 else None,  # -1 = 손으로 그린 점, 고도 없음
         })
     return points
+
+
+def join_branches(points: list[dict]) -> list[dict]:
+    """가장 큰 끊김에서 나눠 뒷부분 방향을 앞부분 끝에 맞춘다."""
+    gaps = [(haversine_km(_xy(p), _xy(q)), i + 1) for i, (p, q) in enumerate(zip(points, points[1:]))]
+    gap, cut = max(gaps)
+    if gap < GAP_KM:
+        return points
+    head, tail = points[:cut], points[cut:]
+    if haversine_km(_xy(head[-1]), _xy(tail[-1])) < haversine_km(_xy(head[-1]), _xy(tail[0])):
+        tail = tail[::-1]
+    return head + tail
+
+
+def trim_at(points: list[dict], target: tuple[float, float]) -> list[dict]:
+    nearest = min(range(len(points)), key=lambda i: haversine_km(_xy(points[i]), target))
+    return points[: nearest + 1]
+
+
+def fix_route(course_id: str, points: list[dict]) -> list[dict]:
+    if course_id in BRANCH_JOIN:
+        points = join_branches(points)
+    if course_id in REVERSE:
+        points = points[::-1]
+    if course_id in TRIM_AT:
+        points = trim_at(points, TRIM_AT[course_id])
+    return points
+
+
+def thin(points: list[dict], min_m: float = THIN_M) -> list[dict]:
+    if len(points) < 3:
+        return points
+    kept = [points[0]]
+    for p in points[1:-1]:
+        if haversine_km(_xy(kept[-1]), _xy(p)) * 1000 >= min_m:
+            kept.append(p)
+    kept.append(points[-1])
+    return kept
 
 
 def route_stats(points: list[dict]) -> dict:
     dist = 0.0
     gain = 0.0
+    max_gap = 0.0
     for p, q in zip(points, points[1:]):
-        dist += haversine_km((p["lat"], p["lng"]), (q["lat"], q["lng"]))
+        step = haversine_km(_xy(p), _xy(q))
+        dist += step
+        max_gap = max(max_gap, step)
         if p["ele"] is not None and q["ele"] is not None and q["ele"] > p["ele"]:
             gain += q["ele"] - p["ele"]
     climb = "LOW" if gain < 100 else "MID" if gain < 300 else "HIGH"
-    return {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb}
+    stats = {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb}
+    if max_gap >= GAP_KM:
+        stats["routeGapKm"] = round(max_gap, 2)
+    return stats
+
+
+def read_csv_rows(path: Path) -> list[dict]:
+    for encoding in ("utf-8-sig", "cp949"):
+        try:
+            with path.open(encoding=encoding, newline="") as f:
+                return list(csv.DictReader(f))
+        except UnicodeDecodeError:
+            continue
+    raise UnicodeDecodeError("csv", b"", 0, 1, f"{path}: UTF-8도 CP949도 아님")
 
 
 def load_tags(path: Path) -> dict[str, dict]:
+    """course_tags.csv → {id: {type, region, coast, seasons, surface, carTraffic, lateAfternoonCaution, sights}}"""
     if not path.exists():
         return {}
+    def as_list(v: str) -> list[str]:
+        return [x.strip() for x in (v or "").split(";") if x.strip()]
+    tags = {}
     with path.open(encoding="utf-8-sig") as f:
-        return {row["id"]: row for row in csv.DictReader(f)}
+        for row in csv.DictReader(f):
+            tags[row["id"]] = {
+                "type": row["type"],
+                "region": row["region"],
+                "coast": row["coast"] or None,
+                "seasons": as_list(row["seasons"]),
+                "surface": row["surface"],
+                "carTraffic": row["carTraffic"].strip().lower() == "true",
+                "lateAfternoonCaution": row["lateAfternoonCaution"].strip().lower() == "true",
+                "sights": as_list(row["sights"]),
+            }
+    return tags
+
+
+def to_float(value: str | None) -> float | None:
+    try:
+        return float(value) if value not in (None, "") else None
+    except ValueError:
+        return None
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw")
+    ap.add_argument("--tags", default="data/course_tags.csv")
     ap.add_argument("--out", default="data/courses.json")
     args = ap.parse_args()
 
     raw = Path(args.raw)
-    tags = load_tags(raw / "course_tags.csv")
+    gpx_dir = raw / "gpx"
+    tags = load_tags(Path(args.tags))
+    rows = read_csv_rows(raw / "jeju_trails.csv")
     courses = []
+    problems = []
+    if not tags:
+        problems.append(f"태그 파일 없음 → {args.tags}")
 
-    with (raw / "jeju_trails.csv").open(encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            item = {COLUMN_MAP[k]: v for k, v in row.items() if k in COLUMN_MAP}
-            course_id = item["name"]  # TODO: 길명 → 코스 ID(olle-14, dulle-1 ...) 규칙 정의
-            gpx_path = raw / "gpx" / f"{course_id}.gpx"
-            points = read_gpx(gpx_path) if gpx_path.exists() else []
-            item.update({"id": course_id, "route": [[p["lat"], p["lng"]] for p in points]})
-            if points:
-                item.update(route_stats(points))
-            item["tags"] = tags.get(course_id, {})
-            courses.append(item)
+    for row in rows:
+        src = {COLUMN_MAP[k]: v for k, v in row.items() if k in COLUMN_MAP}
+        course_id = course_id_from_name(src["name"])
+
+        gpx_name = COURSE_GPX.get(course_id)
+        gpx_path = gpx_dir / gpx_name if gpx_name else None
+        points: list[dict] = []
+        if gpx_path is None:
+            problems.append(f"{course_id}: 대응 GPX 없음")
+        elif not gpx_path.exists():
+            problems.append(f"{course_id}: 파일 없음 → {gpx_path}")
+        else:
+            points = fix_route(course_id, read_gpx(gpx_path))
+        stats = route_stats(points) if points else {}
+        if "routeGapKm" in stats:
+            problems.append(f"{course_id}: 경로 중간에 {stats['routeGapKm']}km 끊김")
+
+        tag = tags.get(course_id)
+        if tag is None:
+            problems.append(f"{course_id}: 태그 없음")
+            tag = {"type": None, "region": None, "coast": None, "seasons": [], "surface": None,
+                   "carTraffic": False, "lateAfternoonCaution": False, "sights": []}
+
+        length = to_float(src.get("lengthKm"))
+        if course_id in LENGTH_FROM_GPX and stats:
+            length = stats["gpxKm"]
+
+        def place(name: str, idx: int) -> dict | None:
+            if not points:
+                return None
+            lat, lng = (END_COORD[course_id] if idx == -1 and course_id in END_COORD
+                        else _xy(points[idx]))
+            return {"name": (name or "").strip(), "lat": round(lat, 6), "lng": round(lng, 6)}
+
+        item = {
+            "id": course_id,
+            "name": display_name(course_id, src["name"]),
+            "officialName": src["name"],
+            "category": "OLLE" if course_id.startswith("olle-") else "DULLE",
+            "type": tag["type"],
+            "region": tag["region"],
+            "lengthKm": length,
+            "walkMinutes": walk_minutes(src.get("walkTime")),
+            "start": place(src.get("startName"), 0),
+            "end": place(src.get("endName"), -1),
+            "waypoints": split_waypoints(src.get("waypoints")),
+            "description": (src.get("description") or "").strip(),
+            "tags": {
+                "climb": stats.get("climb"),
+                "coast": tag["coast"],
+                "seasons": tag["seasons"],
+                "surface": tag["surface"],
+                "carTraffic": tag["carTraffic"],
+                "lateAfternoonCaution": tag["lateAfternoonCaution"],
+                "sights": tag["sights"],
+            },
+            "gpxKm": stats.get("gpxKm"),
+            "elevationGainM": stats.get("elevationGainM"),
+            "gpx": gpx_name,
+            "route": [[round(p["lat"], 6), round(p["lng"], 6)] for p in thin(points)],
+        }
+        item.update(NOTES.get(course_id, {}))
+        courses.append(item)
+
+    # 대응 점검: CSV에 없는 ID, 폴더에 있지만 어디에도 쓰지 않는 파일
+    csv_ids = {c["id"] for c in courses}
+    for course_id in sorted(set(COURSE_GPX) - csv_ids):
+        problems.append(f"{course_id}: COURSE_GPX에 있지만 CSV에 없음")
+    for course_id in sorted(set(tags) - csv_ids):
+        problems.append(f"{course_id}: 태그 파일에 있지만 CSV에 없음")
+    if gpx_dir.exists():
+        known = set(COURSE_GPX.values()) | set(EXCLUDED_GPX)
+        for path in sorted(gpx_dir.glob("*.gpx")):
+            if path.name not in known:
+                problems.append(f"쓰지 않는 GPX: {path.name}")
 
     Path(args.out).write_text(json.dumps({"courses": courses}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{len(courses)} courses → {args.out}")
+    for p in problems:
+        print(f"  ! {p}", file=sys.stderr)
 
 
 if __name__ == "__main__":
