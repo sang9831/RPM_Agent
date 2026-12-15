@@ -10,10 +10,14 @@
 
 ```
 RPM_Agent/
-├── frontend/              # 화면 (HTML·CSS·JS, Vercel 배포)
-│   ├── index.html         # 채팅 + 지도 + 추천 카드 + 기어 드롭 신청
-│   ├── css/style.css
-│   └── js/                # config.js, api.js, map.js(카카오맵), app.js
+├── frontend/              # 화면 (React + Vite, Vercel 배포)
+│   ├── index.html
+│   ├── vite.config.js     # 개발 서버 3000번, /api → localhost:8080 프록시
+│   └── src/
+│       ├── App.jsx        # 화면 흐름과 상태 (채팅 → 카드·지도 → 상세 → 기어 드롭)
+│       ├── api.js, config.js
+│       ├── lib/cautions.js
+│       └── components/    # ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
 ├── backend/               # 서버 (Spring Boot, Oracle Cloud 배포)
 │   └── src/main/java/com/rpm/jejurun/
 │       ├── agent/         # 에이전트 루프, 도구 레지스트리, 안전장치
@@ -58,12 +62,18 @@ Claude API 인증: `ANTHROPIC_API_KEY` 환경변수 (서버 환경변수에만 �
 
 ### 프론트엔드
 
-`frontend/js/config.js`에 카카오맵 JavaScript 키와 서버 주소를 넣고 `frontend/index.html`을 정적 서버로 엽니다.
+필요: Node.js LTS.
 
 ```powershell
 cd frontend
-npx serve .
+copy .env.example .env.local   # VITE_KAKAO_JS_KEY 채우기
+npm install
+npm run dev                    # http://localhost:3000
 ```
+
+개발 중에는 `/api` 요청을 Vite가 `localhost:8080`(백엔드)으로 넘기므로 `VITE_API_BASE`는 비워 둡니다.
+배포(Vercel)는 루트 디렉터리를 `frontend`, 프레임워크를 Vite로 두고, 환경변수 `VITE_API_BASE`(서버 HTTPS 주소 + `/api`)와 `VITE_KAKAO_JS_KEY`를 넣습니다.
+`VITE_`로 시작하는 값은 빌드 결과에 그대로 들어가므로 비밀값은 넣지 않습니다.
 
 ## 현재 상태 (뼈대)
 

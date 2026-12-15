@@ -2,6 +2,8 @@
 .env
 *.env
 !.env.example
+.env.*
+!.env.example
 
 # Java / Gradle
 backend/build/
@@ -14,8 +16,9 @@ backend/out/
 .vscode/
 *.iml
 
-# Node
+# Node / Vite
 node_modules/
+frontend/dist/
 
 # Python
 __pycache__/

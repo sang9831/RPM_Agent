@@ -4,96 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>달리는 제주 — 오늘의 나에게 맞는 러닝 코스</title>
-  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <h1>달리는 제주</h1>
-    <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
-  </header>
-
-  <main class="layout">
-    <!-- 왼쪽: 채팅 + 결과 -->
-    <section class="panel">
-      <div id="weather" class="weather hidden"></div>
-
-      <div id="messages" class="messages">
-        <div class="msg assistant">어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?</div>
-      </div>
-
-      <div id="examples" class="examples">
-        <button type="button">일출 보며 바다 5km</button>
-        <button type="button">바람 없는 숲길 10km</button>
-        <button type="button">신발 빌려서 애월 근처 7km</button>
-      </div>
-
-      <div id="progress" class="progress hidden">코스 찾는 중…</div>
-
-      <div id="cards" class="cards"></div>
-
-      <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" autocomplete="off"
-               placeholder="예: 내일 아침 애월 근처 바다 보며 7km, 신발은 빌릴래요" />
-        <button type="submit">보내기</button>
-      </form>
-    </section>
-
-    <!-- 오른쪽: 지도 -->
-    <section class="map-wrap">
-      <div id="map" class="map"></div>
-    </section>
-  </main>
-
-  <!-- 코스 상세 -->
-  <dialog id="detail-dialog" class="dialog">
-    <div id="detail-body"></div>
-    <div class="dialog-actions">
-      <button type="button" id="btn-share">공유</button>
-      <button type="button" id="btn-station" class="hidden">스테이션 이용 안내</button>
-      <button type="button" id="btn-geardrop">기어 드롭 신청</button>
-      <button type="button" data-close>닫기</button>
-    </div>
-  </dialog>
-
-  <!-- 기어 드롭 신청 -->
-  <dialog id="geardrop-dialog" class="dialog">
-    <form id="geardrop-form" method="dialog">
-      <h2>기어 드롭 신청 <span class="badge">시연 중 · RPM 확인 후 확정</span></h2>
-
-      <fieldset>
-        <legend>장비</legend>
-        <div id="gear-items"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>받을 장소·시간</legend>
-        <input name="deliveryPlace" required />
-        <input name="deliveryAt" type="datetime-local" required />
-      </fieldset>
-
-      <fieldset>
-        <legend>회수 장소·시간</legend>
-        <input name="pickupPlace" required />
-        <input name="pickupAt" type="datetime-local" required />
-      </fieldset>
-
-      <fieldset>
-        <legend>신청자</legend>
-        <input name="applicantName" placeholder="이름" required />
-        <input name="phone" placeholder="연락처" required />
-        <label><input name="consent" type="checkbox" required /> 신청 처리를 위한 개인정보 수집에 동의합니다 (시연 후 삭제)</label>
-      </fieldset>
-
-      <div class="dialog-actions">
-        <button type="submit" value="submit">기어 드롭 신청</button>
-        <button type="button" data-close>취소</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/app.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

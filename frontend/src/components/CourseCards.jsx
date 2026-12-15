@@ -1,0 +1,40 @@
+import { cautionsOf } from "../lib/cautions.js";
+
+/** 점수순 추천 카드 1~3개. 특보면 카드 대신 안내만 */
+export default function CourseCards({ warning, picks, onSelect }) {
+  if (warning) {
+    return (
+      <div className="cards">
+        <div className="card">오늘은 러닝을 쉬어 가는 걸 권해요.</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cards">
+      {picks.map((pick) => {
+        const { rec, course, segment } = pick;
+        const km = segment?.distanceKm ?? course.lengthKm;
+        const minutes = segment?.estMinutes;
+        return (
+          <div
+            key={course.id}
+            className={`card ${course.type === "FOREST" ? "forest" : ""}`}
+            role="button"
+            tabIndex={0}
+            onClick={() => onSelect(pick)}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(pick)}
+          >
+            <h3>{course.name}</h3>
+            <div className="meta">
+              {km}km{segment?.roundTrip ? " 왕복" : ""}
+              {minutes ? ` · 러닝 약 ${minutes}분` : ""} · 오르막 {course.tags?.climb ?? "-"}
+            </div>
+            <p className="reason">{rec.reason}</p>
+            <div className="caution">{cautionsOf(course, segment).join(" · ")}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
