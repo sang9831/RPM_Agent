@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+app:
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
+  data-dir: ${DATA_DIR:../data}
+  agent:
+    model: claude-opus-5-5
+    max-tokens: 16000
+    max-tool-calls: 15
+  default-pace-min-per-km: 6.0
+  public-data:
+    service-key: ${DATA_GO_KR_SERVICE_KEY:}
+  kakao:
+    rest-api-key: ${KAKAO_REST_API_KEY:}
