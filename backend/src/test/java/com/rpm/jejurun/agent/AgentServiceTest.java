@@ -1,0 +1,114 @@
+package com.rpm.jejurun.agent;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.models.messages.MessageParam;
+import com.rpm.jejurun.support.FakeAnthropic;
+import com.rpm.jejurun.support.TestData;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 스프링 컨텍스트 전체를 띄우되 Claude API는 FakeAnthropic으로 바꿔서, API 키 없이 에이전트 루프를 돌려 봅니다.
+ * 코스 데이터는 샘플 3개(olle-14, olle-15b, dulle-1)입니다.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class AgentServiceTest {
+
+    @DynamicPropertySource
+    static void testData(DynamicPropertyRegistry registry) {
+        registry.add("app.data-dir", () -> TestData.dataDir().toString());
+    }
+
+    @MockitoBean
+    AnthropicClient anthropicClient;
+
+    @Autowired
+    AgentService agent;
+
+    private FakeAnthropic fake;
+
+    @BeforeEach
+    void setUp() {
+        fake = new FakeAnthropic(anthropicClient);
+    }
+
+    private static List<AgentService.ChatMessage> ask(String text) {
+        return List.of(new AgentService.ChatMessage("user", text));
+    }
+
+    @Test
+    void 최종_JSON_답에서_목록에_없는_코스는_버린다() {
+        fake.text("""
+                {"status": "OK", "reply": "서쪽 바다 코스예요.", "assumptions": ["오늘 오전 출발로 가정"],
+                 "recommendations": [
+                   {"courseId": "olle-14", "reason": "평탄한 해안길"},
+                   {"courseId": "olle-99", "reason": "없는 코스"}
+                 ]}
+                """);
+
+        AgentResult result = agent.run(ask("서쪽 바다 보면서 달리고 싶어요"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("서쪽 바다 코스예요.");
+        assertThat(result.assumptions()).containsExactly("오늘 오전 출발로 가정");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId)
+                .containsExactly("olle-14");
+        assertThat(fake.requests()).hasSize(1);
+    }
+
+    @Test
+    void 도구를_부르면_결과를_돌려주고_다음_답을_받는다() {
+        fake.toolUse("search_courses", Map.of("types", List.of("SEA"), "region", "JEJU_WEST"))
+            .text("""
+                {"status": "OK", "reply": "한림 쪽 코스예요.",
+                 "recommendations": [{"courseId": "olle-15b", "reason": "한림항 출발"}]}
+                """);
+
+        AgentResult result = agent.run(ask("한림 근처 바다 코스"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.trace()).containsExactly("search_courses");
+        assertThat(result.toolOutputs()).containsKey("search_courses");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId)
+                .containsExactly("olle-15b");
+
+        // 두 번째 요청: 사용자 질문 → 도구 호출(assistant) → 도구 결과(user)
+        List<MessageParam> second = fake.requests().get(1).messages();
+        assertThat(second).hasSize(3);
+        MessageParam toolResult = second.get(2);
+        assertThat(toolResult.role()).isEqualTo(MessageParam.Role.USER);
+        assertThat(toolResult.content().asContentBlockParams())
+                .anySatisfy(block -> assertThat(block.isToolResult()).isTrue());
+        assertThat(fake.remaining()).isZero();
+    }
+
+    @Test
+    void JSON이_아닌_답은_그대로_reply로_돌려준다() {
+        fake.text("어느 지역에서 달리실 건가요?");
+
+        AgentResult result = agent.run(ask("달리고 싶어요"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("어느 지역에서 달리실 건가요?");
+        assertThat(result.recommendations()).isEmpty();
+    }
+
+    @Test
+    void 거절_응답이면_ERROR() {
+        fake.refusal();
+
+        AgentResult result = agent.run(ask("..."));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+    }
+}
