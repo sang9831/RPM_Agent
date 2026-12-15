@@ -91,7 +91,7 @@ export default function App() {
   return (
     <>
       <header className="topbar">
-        <h1>달리는 제주</h1>
+        <h1>뛰멍쉬멍</h1>
         <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
       </header>
 
