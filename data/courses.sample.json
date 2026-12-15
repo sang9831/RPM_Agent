@@ -1,0 +1,74 @@
+{
+  "_note": "예시 데이터. build_courses.py가 CSV + GPX로 38개 코스를 만들면 courses.json으로 대체됩니다. 좌표는 대략값입니다.",
+  "courses": [
+    {
+      "id": "olle-14",
+      "name": "올레 14코스",
+      "category": "OLLE",
+      "type": "SEA",
+      "region": "JEJU_WEST",
+      "lengthKm": 19.1,
+      "walkMinutes": 360,
+      "start": { "name": "저지예술정보화마을", "lat": 33.3317, "lng": 126.2618 },
+      "end": { "name": "한림항", "lat": 33.4136, "lng": 126.2650 },
+      "waypoints": ["저지예술정보화마을", "월령포구", "협재해수욕장", "한림항"],
+      "tags": {
+        "climb": "LOW",
+        "coast": "WEST",
+        "seasons": [],
+        "surface": "PAVED",
+        "carTraffic": true,
+        "lateAfternoonCaution": false,
+        "sights": ["협재해수욕장"]
+      },
+      "gpx": "olle-14.gpx",
+      "route": [[33.3317, 126.2618], [33.3700, 126.2400], [33.3940, 126.2390], [33.4136, 126.2650]]
+    },
+    {
+      "id": "olle-15b",
+      "name": "올레 15-B코스",
+      "category": "OLLE",
+      "type": "SEA",
+      "region": "JEJU_WEST",
+      "lengthKm": 13.0,
+      "walkMinutes": 240,
+      "start": { "name": "한림항", "lat": 33.4136, "lng": 126.2650 },
+      "end": { "name": "고내포구", "lat": 33.4680, "lng": 126.3370 },
+      "waypoints": ["한림항", "대수포구", "귀덕", "곽지해수욕장", "고내포구"],
+      "tags": {
+        "climb": "LOW",
+        "coast": "WEST",
+        "seasons": [],
+        "surface": "PAVED",
+        "carTraffic": true,
+        "lateAfternoonCaution": false,
+        "sights": ["곽지해수욕장"]
+      },
+      "gpx": "olle-15b.gpx",
+      "route": [[33.4136, 126.2650], [33.4290, 126.2850], [33.4460, 126.2990], [33.4680, 126.3370]]
+    },
+    {
+      "id": "dulle-1",
+      "name": "한라산둘레길 1구간 (천아숲길)",
+      "category": "DULLE",
+      "type": "FOREST",
+      "region": "SEOGWIPO_WEST",
+      "lengthKm": 8.7,
+      "walkMinutes": 210,
+      "start": { "name": "천아수원지", "lat": 33.4000, "lng": 126.4600 },
+      "end": { "name": "보림농장 삼거리", "lat": 33.3600, "lng": 126.4500 },
+      "waypoints": ["천아수원지", "노로오름", "보림농장 삼거리"],
+      "tags": {
+        "climb": "MID",
+        "coast": null,
+        "seasons": ["AUTUMN"],
+        "surface": "TRAIL",
+        "carTraffic": false,
+        "lateAfternoonCaution": true,
+        "sights": []
+      },
+      "gpx": "dulle-1.gpx",
+      "route": [[33.4000, 126.4600], [33.3850, 126.4560], [33.3600, 126.4500]]
+    }
+  ]
+}

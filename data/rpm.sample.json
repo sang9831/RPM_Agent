@@ -1,0 +1,24 @@
+{
+  "_note": "RPM 서비스는 준비 중입니다. 운영 정보·장비 구성이 확정되기 전까지 예시 데이터입니다.",
+  "stations": [
+    {
+      "id": "hallim-1",
+      "name": "한림 러닝 스테이션 (1호점, 준비 중)",
+      "address": "제주 한림읍 한림해안로 538",
+      "lat": 33.4120,
+      "lng": 126.2600,
+      "services": ["러닝기어 렌탈", "탈의·짐 보관", "샤워·회복"]
+    }
+  ],
+  "gearCatalog": [
+    { "id": "shoes-road", "category": "SHOES", "name": "로드 러닝화", "sizes": "220-300mm" },
+    { "id": "shoes-trail", "category": "SHOES", "name": "트레일 러닝화 (흙길·돌길용)", "sizes": "220-300mm" },
+    { "id": "top", "category": "APPAREL", "name": "러닝 상의", "sizes": "S/M/L" },
+    { "id": "bottom", "category": "APPAREL", "name": "러닝 하의", "sizes": "S/M/L" },
+    { "id": "windbreaker", "category": "APPAREL", "name": "바람막이 겉옷", "sizes": "S/M/L" },
+    { "id": "rain-jacket", "category": "APPAREL", "name": "방수 겉옷", "sizes": "S/M/L" },
+    { "id": "recovery", "category": "RECOVERY", "name": "리커버리 디바이스", "sizes": null },
+    { "id": "storage", "category": "SUPPORT", "name": "짐 보관", "sizes": null }
+  ],
+  "contact": "러너패스 문의처 (확정 후 기입)"
+}
