@@ -1,0 +1,30 @@
+{
+ "documents": [
+  {
+   "address": {
+    "address_name": "제주특별자치도 제주시 애월읍",
+    "b_code": "5011025300",
+    "h_code": "5011025300",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "제주특별자치도",
+    "region_2depth_name": "제주시",
+    "region_3depth_h_name": "애월읍",
+    "region_3depth_name": "애월읍",
+    "sub_address_no": "",
+    "x": "126.328972924341",
+    "y": "33.4621910539136"
+   },
+   "address_name": "제주특별자치도 제주시 애월읍",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "126.328972924341",
+   "y": "33.4621910539136"
+  }
+ ],
+ "meta": {
+  "is_end": true,
+  "pageable_count": 1,
+  "total_count": 1
+ }
+}
