@@ -41,7 +41,9 @@
       "tags": {
         "climb": "MID",
         "coast": "EAST",
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
         "lateAfternoonCaution": false,
@@ -815,7 +817,7 @@
         "carTraffic": true,
         "lateAfternoonCaution": false,
         "sights": [
-          "김녕해수욕장",
+          "김녕리해수욕장",
           "월정리해수욕장",
           "세화해수욕장"
         ]
@@ -1956,7 +1958,7 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
-        "lateAfternoonCaution": false,
+        "lateAfternoonCaution": true,
         "sights": [
           "함덕해수욕장",
           "서우봉",
@@ -4991,7 +4993,9 @@
       "tags": {
         "climb": "MID",
         "coast": null,
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
         "lateAfternoonCaution": false,
@@ -9364,14 +9368,13 @@
       "tags": {
         "climb": "LOW",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
         "sights": [
-          "납읍난대림",
+          "납읍숲길",
+          "금산공원",
           "과오름",
           "고내봉"
         ]
@@ -10320,9 +10323,7 @@
       "tags": {
         "climb": "MID",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
@@ -11337,7 +11338,7 @@
         "lateAfternoonCaution": false,
         "sights": [
           "월령선인장자생지",
-          "금능해수욕장",
+          "금능포구",
           "협재해수욕장"
         ]
       },
@@ -13017,7 +13018,7 @@
         "lateAfternoonCaution": true,
         "sights": [
           "순례자의교회",
-          "낙천의자마을",
+          "의자마을",
           "저지오름"
         ]
       },
@@ -16889,9 +16890,7 @@
       "tags": {
         "climb": "LOW",
         "coast": "WEST",
-        "seasons": [
-          "SPRING"
-        ],
+        "seasons": [],
         "surface": "PAVED",
         "carTraffic": false,
         "lateAfternoonCaution": true,
@@ -17300,7 +17299,7 @@
         "climb": "LOW",
         "coast": "WEST",
         "seasons": [
-          "SPRING"
+          "SUMMER"
         ],
         "surface": "ROCKY",
         "carTraffic": true,
@@ -27159,7 +27158,7 @@
         "carTraffic": true,
         "lateAfternoonCaution": false,
         "sights": [
-          "표선해수욕장",
+          "당케포구",
           "가마리해녀올레",
           "토산산책로"
         ]
@@ -28608,7 +28607,9 @@
       "tags": {
         "climb": "LOW",
         "coast": "EAST",
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
         "lateAfternoonCaution": false,
@@ -32362,9 +32363,7 @@
       "tags": {
         "climb": "MID",
         "coast": "EAST",
-        "seasons": [
-          "SPRING"
-        ],
+        "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
         "lateAfternoonCaution": false,
@@ -33488,9 +33487,7 @@
       "tags": {
         "climb": "HIGH",
         "coast": null,
-        "seasons": [
-          "AUTUMN"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
@@ -40599,10 +40596,7 @@
       "tags": {
         "climb": "MID",
         "coast": null,
-        "seasons": [
-          "SUMMER",
-          "AUTUMN"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
@@ -41266,9 +41260,7 @@
       "tags": {
         "climb": "LOW",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
@@ -41786,14 +41778,12 @@
       "tags": {
         "climb": "HIGH",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
         "lateAfternoonCaution": true,
         "sights": [
-          "셋개오리오름",
+          "셋개오리",
           "한라생태숲"
         ]
       },

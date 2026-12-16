@@ -11,6 +11,9 @@
 - 데이터 메모(notice, routeIncomplete, missingSection)와 출처·확인 날짜(sourceUrl, dataCheckedAt)
 - GPX 통계(gpxKm, elevationGainM)가 모든 코스에 있음, officialName·description 문자열
 - tags.climb가 elevationGainM / gpxKm(km당 오르막) 기준과 맞음 (기준은 build_courses.py)
+- 태그 근거 (#6): 볼거리는 CSV 경유지·길소개에 있는 이름, 계절은 CSV에 근거 단어가 있을 때만,
+  바다·섬 코스가 해수욕장을 지나면 여름, 숲길은 해안 방향 없음,
+  늦은 오후 주의는 CSV 안내(오후·곶자왈)·흙길 숲길·섬 코스면 반드시 true
 - GPX 길이와 CSV 총길이가 10% 넘게 다르면 lengthNote(처리 기록)가 있어야 함. 없으면 경고
 
 오류가 하나라도 있으면 종료 코드 1. 경고(GPX 길이와 CSV 총길이 차이 등)는 출력만 한다.
@@ -39,6 +42,13 @@ SURFACES = {"PAVED", "ROCKY", "TRAIL", None}
 LAT_RANGE = (33.0, 34.1)
 LNG_RANGE = (126.0, 127.1)
 LENGTH_WARN_RATIO = 0.10
+# 계절 태그의 근거 단어 (CSV 길소개·경유지에 있어야 함)
+SEASON_EVIDENCE = {
+    "SPRING": ("유채", "봄", "청보리", "벚꽃"),
+    "SUMMER": ("해수욕장", "여름", "수국"),
+    "AUTUMN": ("가을", "들꽃", "단풍", "억새"),
+    "WINTER": ("겨울", "동백", "철새"),
+}
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -50,6 +60,42 @@ def haversine_km(a, b) -> float:
     lat1, lng1, lat2, lng2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
     return 6371.0 * 2 * math.asin(math.sqrt(h))
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[\s·.()\-]", "", text or "")
+
+
+def check_tag_basis(c: dict, err) -> None:
+    """태그가 CSV(길소개·경유지)와 정한 규칙에 맞는지 (#6)."""
+    tags = c.get("tags") or {}
+    places = " ".join(c.get("waypoints") or []) + " " + (c.get("start") or {}).get("name", "") \
+        + " " + (c.get("end") or {}).get("name", "")
+    text = f"{c.get('officialName', '')} {c.get('description', '')} {places}"
+
+    for sight in tags.get("sights") or []:
+        if _norm(sight) not in _norm(text):
+            err(f"볼거리 '{sight}'가 CSV 경유지·길소개에 없음")
+    seasons = tags.get("seasons") or []
+    for season in seasons:
+        if not any(word in text for word in SEASON_EVIDENCE.get(season, ())):
+            err(f"계절 {season}의 근거 단어가 CSV에 없음 ({', '.join(SEASON_EVIDENCE.get(season, ()))})")
+    if c.get("type") in ("SEA", "ISLAND") and "해수욕장" in places and "SUMMER" not in seasons:
+        err("해수욕장을 지나는 바다·섬 코스인데 계절에 SUMMER 없음")
+    if c.get("type") == "FOREST" and tags.get("coast"):
+        err(f"숲길인데 해안 방향 {tags.get('coast')}")
+
+    reasons = []
+    if "오후" in (c.get("description") or ""):
+        reasons.append("CSV 오후 안내")
+    if "곶자왈" in text:
+        reasons.append("곶자왈")
+    if c.get("type") == "FOREST" and tags.get("surface") == "TRAIL":
+        reasons.append("흙길 숲길")
+    if c.get("type") == "ISLAND":
+        reasons.append("섬(배 시간)")
+    if reasons and tags.get("lateAfternoonCaution") is not True:
+        err(f"늦은 오후 주의가 true여야 함 ({', '.join(reasons)})")
 
 
 def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[str]) -> None:
@@ -89,6 +135,8 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
     length_note = c.get("lengthNote")
     if length_note is not None and (not isinstance(length_note, str) or not length_note.strip()):
         err(f"lengthNote는 빈 값이 아닌 문자열이어야 함: {length_note!r}")
+
+    check_tag_basis(c, err)
 
     notice = c.get("notice")
     if notice is not None and (not isinstance(notice, str) or not notice.strip()):
