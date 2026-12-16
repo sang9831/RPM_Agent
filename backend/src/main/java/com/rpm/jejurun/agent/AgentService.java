@@ -1,7 +1,6 @@
 package com.rpm.jejurun.agent;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.models.messages.*;
+import com.rpm.jejurun.agent.llm.ChatModel;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
@@ -18,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * 에이전트 루프 (Claude API tool use, 수동 루프).
+ * 에이전트 루프 (tool use 수동 루프). 모델 호출은 ChatModel(Claude 또는 Gemini)이 맡습니다.
  *
  * 안전장치 (기획서 "에이전트 안전장치"):
  *  - 기상특보: get_weather 결과에 warning=true면 서버가 즉시 루프를 멈춤 (AI 판단에 맡기지 않음)
@@ -38,7 +37,7 @@ public class AgentService {
     record FinalAnswer(String status, String reply, List<String> assumptions,
                        List<AgentResult.Recommendation> recommendations) {}
 
-    private final AnthropicClient client;
+    private final ChatModel model;
     private final ToolRegistry tools;
     private final CourseRepository courses;
     private final SafetyGuard safety;
@@ -48,9 +47,9 @@ public class AgentService {
             .build();
     private final String systemPrompt;
 
-    public AgentService(AnthropicClient client, ToolRegistry tools, CourseRepository courses,
+    public AgentService(ChatModel model, ToolRegistry tools, CourseRepository courses,
                         SafetyGuard safety, AppProperties props) throws IOException {
-        this.client = client;
+        this.model = model;
         this.tools = tools;
         this.courses = courses;
         this.safety = safety;
@@ -60,17 +59,7 @@ public class AgentService {
     }
 
     public AgentResult run(List<ChatMessage> history) {
-        MessageCreateParams.Builder params = MessageCreateParams.builder()
-                .model(props.agent().model())
-                .maxTokens(props.agent().maxTokens())
-                .system(systemPrompt)
-                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).build());
-        tools.definitions().forEach(params::addTool);
-
-        for (ChatMessage m : history) {
-            if ("assistant".equals(m.role())) params.addAssistantMessage(m.content());
-            else params.addUserMessage(m.content());
-        }
+        ChatModel.Conversation conversation = model.start(systemPrompt, tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
         List<String> trace = new ArrayList<>();
@@ -78,28 +67,19 @@ public class AgentService {
         int toolCalls = 0;
 
         while (true) {
-            Message response = client.messages().create(params.build());
-            params.addMessage(response);
-
-            StopReason stop = response.stopReason().orElse(null);
-            if (StopReason.REFUSAL.equals(stop)) {
+            ChatModel.Reply reply = conversation.next();
+            if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
-            if (!StopReason.TOOL_USE.equals(stop)) {
-                return finish(textOf(response), toolOutputs, trace, AgentResult.Status.OK);
+            if (reply.toolCalls().isEmpty()) {
+                return finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
             }
 
-            List<ContentBlockParam> results = new ArrayList<>();
-            for (ContentBlock block : response.content()) {
-                Optional<ToolUseBlock> maybeUse = block.toolUse();
-                if (maybeUse.isEmpty()) continue;
-                ToolUseBlock use = maybeUse.get();
-
+            List<ChatModel.ToolResult> results = new ArrayList<>();
+            for (ChatModel.ToolCall call : reply.toolCalls()) {
                 toolCalls++;
-                @SuppressWarnings("unchecked")
-                Map<String, Object> input = (Map<String, Object>) use._input().convert(Map.class);
-                String callKey = use.name() + ":" + input;
-                trace.add(use.name());
+                String callKey = call.name() + ":" + call.input();
+                trace.add(call.name());
 
                 if (toolCalls > props.agent().maxToolCalls() || !seenCalls.add(callKey)) {
                     log.warn("도구 호출 중단: count={}, call={}", toolCalls, callKey);
@@ -109,9 +89,9 @@ public class AgentService {
                 String content;
                 boolean isError = false;
                 try {
-                    Object output = tools.execute(use.name(), input);
-                    toolOutputs.put(use.name(), output);
-                    if ("get_weather".equals(use.name()) && hasWarning(output)) {
+                    Object output = tools.execute(call.name(), call.input());
+                    toolOutputs.put(call.name(), output);
+                    if ("get_weather".equals(call.name()) && hasWarning(output)) {
                         return AgentResult.weatherWarning(toolOutputs, trace);
                     }
                     content = mapper.writeValueAsString(output);
@@ -119,14 +99,10 @@ public class AgentService {
                     isError = true;
                     content = "도구 실행 실패: " + e.getMessage();
                 }
-                results.add(ContentBlockParam.ofToolResult(ToolResultBlockParam.builder()
-                        .toolUseId(use.id())
-                        .content(content)
-                        .isError(isError)
-                        .build()));
+                results.add(new ChatModel.ToolResult(call, content, isError));
             }
-            // 병렬 호출 결과는 한 user 메시지에 모아서 돌려줍니다.
-            params.addMessage(MessageParam.ofUserOfContentBlockParams(results));
+            // 병렬 호출 결과는 한 메시지에 모아서 돌려줍니다.
+            conversation.addToolResults(results);
         }
     }
 
@@ -156,14 +132,6 @@ public class AgentService {
 
     private AgentResult error(String reply, Map<String, Object> toolOutputs, List<String> trace) {
         return new AgentResult(AgentResult.Status.ERROR, reply, List.of(), List.of(), toolOutputs, trace);
-    }
-
-    private String textOf(Message response) {
-        StringBuilder sb = new StringBuilder();
-        for (ContentBlock block : response.content()) {
-            block.text().ifPresent(t -> sb.append(t.text()));
-        }
-        return sb.toString();
     }
 
     /** 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다. */

@@ -85,7 +85,10 @@ npm run dev                    # http://localhost:3000
 
 | 이름 | 필요 | 용도 | 발급처 |
 | --- | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | 필수 | 에이전트(Claude API). 없으면 `/api/chat` 실패 | [Claude Console](https://console.anthropic.com/) → API Keys |
+| `ANTHROPIC_API_KEY` | 에이전트 키 (이것 또는 `GEMINI_API_KEY`) | 에이전트(Claude API, 유료). 둘 다 없으면 `/api/chat` 실패 | [Claude Console](https://console.anthropic.com/) → API Keys |
+| `GEMINI_API_KEY` | 에이전트 키 (이것 또는 `ANTHROPIC_API_KEY`) | 에이전트(Google Gemini API, 무료 티어 있음). 이 키만 있으면 자동으로 Gemini 사용. 무료 티어는 호출 횟수 제한이 있고 입력이 Google 서비스 개선에 쓰일 수 있음 | [Google AI Studio](https://aistudio.google.com/) → Get API key |
+| `AGENT_PROVIDER` | 선택 (기본: 키가 있는 쪽) | 에이전트 AI 고르기: `anthropic` 또는 `gemini`. 두 키가 다 있으면 기본은 `anthropic` | — |
+| `GEMINI_MODEL` | 선택 (기본 `gemini-2.5-flash`) | Gemini 모델 이름 | — |
 | `DATA_GO_KR_SERVICE_KEY` | 날씨·일몰 기능 | 기상청 단기예보·기상특보, 한국천문연구원 출몰시각 조회 (`get_weather`, `get_sun_times`) | [공공데이터포털](https://www.data.go.kr/)에서 각 API 활용신청 → 마이페이지의 일반 인증키(Decoding). 키 하나로 세 API 모두 사용 |
 | `KAKAO_REST_API_KEY` | 장소 검색 | 카카오 로컬 키워드 검색으로 장소 이름 → 좌표 (`geocode_place`) | [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션 → 앱 키의 REST API 키 |
 | `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 Vercel 주소로 | — |

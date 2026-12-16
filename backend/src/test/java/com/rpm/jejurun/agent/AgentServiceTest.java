@@ -27,6 +27,8 @@ class AgentServiceTest {
     @DynamicPropertySource
     static void testData(DynamicPropertyRegistry registry) {
         registry.add("app.data-dir", () -> TestData.dataDir().toString());
+        // backend/.env에 Gemini 키가 있어도 이 테스트는 가짜 Claude로 돌림
+        registry.add("app.agent.provider", () -> "anthropic");
     }
 
     @MockitoBean
