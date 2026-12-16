@@ -6,6 +6,8 @@
 입력:
     data/raw/jeju_trails.csv        제주특별자치도_길관광정보.csv (UTF-8, CP949도 읽음)
     data/raw/gpx/<원본 파일명>.gpx   내려받은 이름 그대로 넣는다. 어떤 파일을 어떤 코스에 쓰는지는 COURSE_GPX가 정한다.
+    data/raw/osm_coastline.json     (선택) OSM 해안선. fetch_coastline.py로 받는다. 있으면 경로 지점마다
+                                    해안선까지 거리(routeCoastM)를 넣는다 (#17). © OpenStreetMap contributors (ODbL)
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
                                     carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
                                     km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
@@ -185,6 +187,12 @@ ELE_THRESHOLD_M = 5.0
 CLIMB_LOW_MAX = 10.0   # m/km 미만이면 LOW
 CLIMB_MID_MAX = 25.0   # m/km 미만이면 MID, 이상이면 HIGH
 
+# 경로 지점별 값 (#17): route와 같은 길이의 배열
+#   routeEle    스무딩한 고도(m, 정수). 구간을 자를 때 그 구간의 오르막을 계산
+#   routeCoastM 해안선까지 거리(m, 정수, COAST_CAP_M에서 자름). 구간이 바다 가까이를 지나는 비율 계산
+COAST_CAP_M = 3000
+COAST_CELL_DEG = 0.02   # 해안선 선분을 이 크기 격자에 나눠 담아 가까운 것만 비교
+
 GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
 THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
 
@@ -310,6 +318,59 @@ def elevation_gain(elevations: list[float], threshold: float = ELE_THRESHOLD_M) 
     return gain
 
 
+def aligned_elevations(points: list[dict]) -> list[int | None]:
+    """smooth_elevations를 모든 점에 맞춰 돌려준다. 고도 없는 점은 가장 가까운 앞뒤 값으로 채움."""
+    smooth = iter(smooth_elevations(points))
+    out: list[float | None] = [next(smooth) if p["ele"] is not None else None for p in points]
+    known = [i for i, v in enumerate(out) if v is not None]
+    if not known:
+        return [None] * len(points)
+    for i, v in enumerate(out):
+        if v is None:
+            j = min(known, key=lambda k: abs(k - i))
+            out[i] = out[j]
+    return [round(v) for v in out]
+
+
+class Coastline:
+    """해안선 선분과의 최단거리 (위경도를 지점 위도 기준 평면 m로 근사)."""
+
+    def __init__(self, lines: list[list[list[float]]]):
+        self.cells: dict[tuple[int, int], list[tuple[float, float, float, float]]] = {}
+        for line in lines:
+            for a, b in zip(line, line[1:]):
+                seg = (a[0], a[1], b[0], b[1])
+                for cell in {self._cell(a[0], a[1]), self._cell(b[0], b[1])}:
+                    self.cells.setdefault(cell, []).append(seg)
+
+    @staticmethod
+    def _cell(lat: float, lng: float) -> tuple[int, int]:
+        return int(lat // COAST_CELL_DEG), int(lng // COAST_CELL_DEG)
+
+    def distance_m(self, lat: float, lng: float) -> int:
+        ky = 111_320.0
+        kx = ky * math.cos(math.radians(lat))
+        cy, cx = self._cell(lat, lng)
+        reach = int(COAST_CAP_M / (COAST_CELL_DEG * kx)) + 1
+        best = float(COAST_CAP_M)
+        for dy in range(-reach, reach + 1):
+            for dx in range(-reach, reach + 1):
+                for alat, alng, blat, blng in self.cells.get((cy + dy, cx + dx), ()):
+                    ax, ay = (alng - lng) * kx, (alat - lat) * ky
+                    bx, by = (blng - lng) * kx, (blat - lat) * ky
+                    vx, vy = bx - ax, by - ay
+                    L = vx * vx + vy * vy
+                    t = 0.0 if L == 0 else max(0.0, min(1.0, -(ax * vx + ay * vy) / L))
+                    best = min(best, math.hypot(ax + t * vx, ay + t * vy))
+        return round(best)
+
+
+def load_coastline(path: Path) -> Coastline | None:
+    if not path.exists():
+        return None
+    return Coastline(json.loads(path.read_text(encoding="utf-8"))["lines"])
+
+
 def climb_level(gain_m: float, km: float) -> str | None:
     if km <= 0:
         return None
@@ -391,6 +452,9 @@ def main() -> None:
     gpx_dir = raw / "gpx"
     tags = load_tags(Path(args.tags))
     rows = read_csv_rows(raw / "jeju_trails.csv")
+    coast = load_coastline(raw / "osm_coastline.json")
+    if coast is None:
+        print("  ! 해안선 파일 없음 → routeCoastM 없이 만듭니다 (python data/scripts/fetch_coastline.py)", file=sys.stderr)
     courses = []
     problems = []
     if not tags:
@@ -409,6 +473,8 @@ def main() -> None:
             problems.append(f"{course_id}: 파일 없음 → {gpx_path}")
         else:
             points = fix_route(course_id, read_gpx(gpx_path))
+            for p, e in zip(points, aligned_elevations(points)):
+                p["sele"] = e
         stats = route_stats(points) if points else {}
         if "routeGapKm" in stats:
             problems.append(f"{course_id}: 경로 중간에 {stats['routeGapKm']}km 끊김")
@@ -458,6 +524,10 @@ def main() -> None:
             "gpx": gpx_name,
             "route": [[round(p["lat"], 6), round(p["lng"], 6)] for p in thin(points)],
         }
+        if points and all(p["sele"] is not None for p in points):
+            item["routeEle"] = [p["sele"] for p in thin(points)]
+        if points and coast:
+            item["routeCoastM"] = [coast.distance_m(p["lat"], p["lng"]) for p in thin(points)]
         item.update(NOTES.get(course_id, {}))
         if course_id in LENGTH_NOTES:
             item["lengthNote"] = LENGTH_NOTES[course_id]
