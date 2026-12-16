@@ -1,4 +1,5 @@
 import { cautionsOf } from "../lib/cautions.js";
+import { climbLabel } from "../lib/labels.js";
 
 /** 점수순 추천 카드 1~3개. 특보면 카드 대신 안내만 */
 export default function CourseCards({ warning, picks, onSelect }) {
@@ -28,7 +29,7 @@ export default function CourseCards({ warning, picks, onSelect }) {
             <h3>{course.name}</h3>
             <div className="meta">
               {km}km{segment?.roundTrip ? " 왕복" : ""}
-              {minutes ? ` · 러닝 약 ${minutes}분` : ""} · 오르막 {course.tags?.climb ?? "-"}
+              {minutes ? ` · 러닝 약 ${minutes}분` : ""} · 오르막 {climbLabel(course.tags?.climb)}
             </div>
             <p className="reason">{rec.reason}</p>
             <div className="caution">{cautionsOf(course, segment).join(" · ")}</div>

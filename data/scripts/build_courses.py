@@ -165,6 +165,22 @@ LENGTH_NOTES: dict[str, str] = {
 }
 LENGTH_WARN_RATIO = 0.10  # check_courses.py와 같은 기준
 
+# ---------------------------------------------------------------------------
+# 오르막 계산 (2026-12-16 정함, #5)
+# GPS 고도는 평지에서도 몇 m씩 흔들려서, 점마다 오른 만큼을 그냥 더하면 바다길도 오르막이 크게 잡힌다.
+#  1) 스무딩: 고도를 앞뒤 2점씩(5점) 중앙값으로 바꿔 튀는 점을 없앤다
+#  2) 임계값: 마지막 기준점보다 5m 이상 오르면 그만큼 더하고, 5m 이상 내려가면 기준점을 낮춘다 (5m 미만 흔들림 무시)
+# 이렇게 구한 값이 elevationGainM이고, 예상 시간의 오르막 보정(100m마다 +8분)에도 쓴다.
+# 오르막 정도(tags.climb)는 코스 길이에 따라 달라지지 않게 km당 오르막(elevationGainM / gpxKm)으로 나눈다.
+#   LOW  평탄  10m/km 미만  (평균 경사 1% 미만, 해안길 대부분)
+#   MID  조금  10~25m/km   (오름·언덕이 한두 번)
+#   HIGH 많음  25m/km 이상 (평균 경사 2.5% 이상, 오름을 넘거나 계속 오르는 숲길)
+# 분포 (38개): LOW 13 · MID 19 · HIGH 6. 바다길은 HIGH 없음, 숲길 LOW는 절물조릿대길·3A코스·15-A코스
+ELE_MEDIAN_WINDOW = 5
+ELE_THRESHOLD_M = 5.0
+CLIMB_LOW_MAX = 10.0   # m/km 미만이면 LOW
+CLIMB_MID_MAX = 25.0   # m/km 미만이면 MID, 이상이면 HIGH
+
 GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
 THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
 
@@ -268,18 +284,44 @@ def thin(points: list[dict], min_m: float = THIN_M) -> list[dict]:
     return kept
 
 
+def smooth_elevations(points: list[dict], window: int = ELE_MEDIAN_WINDOW) -> list[float]:
+    """고도가 있는 점만 모아 window개 중앙값으로 바꾼다 (손으로 그린 점의 고도 없음은 건너뜀)."""
+    ele = [p["ele"] for p in points if p["ele"] is not None]
+    half = window // 2
+    return [statistics.median(ele[max(0, i - half): i + half + 1]) for i in range(len(ele))]
+
+
+def elevation_gain(elevations: list[float], threshold: float = ELE_THRESHOLD_M) -> float:
+    """threshold 이상 오른 만큼만 더한다. 그보다 작은 오르내림은 고도 오차로 본다."""
+    if not elevations:
+        return 0.0
+    gain = 0.0
+    ref = elevations[0]
+    for e in elevations[1:]:
+        if e - ref >= threshold:
+            gain += e - ref
+            ref = e
+        elif ref - e >= threshold:
+            ref = e
+    return gain
+
+
+def climb_level(gain_m: float, km: float) -> str | None:
+    if km <= 0:
+        return None
+    per_km = gain_m / km
+    return "LOW" if per_km < CLIMB_LOW_MAX else "MID" if per_km < CLIMB_MID_MAX else "HIGH"
+
+
 def route_stats(points: list[dict]) -> dict:
     dist = 0.0
-    gain = 0.0
     max_gap = 0.0
     for p, q in zip(points, points[1:]):
         step = haversine_km(_xy(p), _xy(q))
         dist += step
         max_gap = max(max_gap, step)
-        if p["ele"] is not None and q["ele"] is not None and q["ele"] > p["ele"]:
-            gain += q["ele"] - p["ele"]
-    climb = "LOW" if gain < 100 else "MID" if gain < 300 else "HIGH"
-    stats = {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb}
+    gain = elevation_gain(smooth_elevations(points))
+    stats = {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb_level(gain, dist)}
     if max_gap >= GAP_KM:
         stats["routeGapKm"] = round(max_gap, 2)
     return stats
