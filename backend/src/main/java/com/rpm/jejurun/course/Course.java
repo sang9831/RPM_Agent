@@ -31,7 +31,7 @@ public record Course(
     public record Place(String name, double lat, double lng) {}
 
     public record Tags(
-            String climb,              // LOW / MID / HIGH
+            String climb,              // LOW 평탄 / MID 조금 / HIGH 많음 (km당 오르막 10m·25m 기준)
             String coast,              // EAST / WEST / null
             List<String> seasons,      // SPRING / SUMMER / AUTUMN / WINTER
             String surface,            // PAVED / ROCKY / TRAIL

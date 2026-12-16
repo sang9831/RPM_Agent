@@ -10,6 +10,7 @@
 - course_tags.csv의 id와 courses.json의 id가 같은 집합
 - 데이터 메모(notice, routeIncomplete, missingSection)와 출처·확인 날짜(sourceUrl, dataCheckedAt)
 - GPX 통계(gpxKm, elevationGainM)가 모든 코스에 있음, officialName·description 문자열
+- tags.climb가 elevationGainM / gpxKm(km당 오르막) 기준과 맞음 (기준은 build_courses.py)
 - GPX 길이와 CSV 총길이가 10% 넘게 다르면 lengthNote(처리 기록)가 있어야 함. 없으면 경고
 
 오류가 하나라도 있으면 종료 코드 1. 경고(GPX 길이와 CSV 총길이 차이 등)는 출력만 한다.
@@ -23,6 +24,8 @@ import math
 import re
 import sys
 from pathlib import Path
+
+from build_courses import climb_level  # 오르막 기준을 한 곳(build_courses.py)에서만 관리
 
 EXPECTED_COUNT = 38
 CATEGORIES = {"OLLE", "DULLE"}
@@ -79,6 +82,10 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
     gain = c.get("elevationGainM")
     if not isinstance(gain, int) or isinstance(gain, bool) or gain < 0:
         err(f"elevationGainM 값 이상: {gain!r}")
+    if isinstance(gain, int) and isinstance(gpx_km, (int, float)) and gpx_km > 0 and isinstance(c.get("tags"), dict):
+        expected = climb_level(gain, gpx_km)
+        if c["tags"].get("climb") != expected:
+            err(f"tags.climb {c['tags'].get('climb')}가 km당 오르막 {gain / gpx_km:.1f}m 기준({expected})과 다름")
     length_note = c.get("lengthNote")
     if length_note is not None and (not isinstance(length_note, str) or not length_note.strip()):
         err(f"lengthNote는 빈 값이 아닌 문자열이어야 함: {length_note!r}")

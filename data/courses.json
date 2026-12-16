@@ -52,7 +52,7 @@
         ]
       },
       "gpxKm": 10.07,
-      "elevationGainM": 216,
+      "elevationGainM": 162,
       "gpx": "제주올레길 21구간 (하도-종달).gpx",
       "route": [
         [
@@ -806,7 +806,7 @@
       ],
       "description": "제주 북동부 바다의 아름다움을 오롯이 담은 길로 제주의 바람을 맞으며 제주해녀의 강인한 역사를 되돌아 보게 해준다. 제주의 북동쪽 바닷가 김녕서포구에서 시작한 길은 바람을 타고 호젓한 마을의 돌담 사이로 들어갔다 다시 바다로 이어진다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "EAST",
         "seasons": [
           "SUMMER"
@@ -821,7 +821,7 @@
         ]
       },
       "gpxKm": 16.67,
-      "elevationGainM": 111,
+      "elevationGainM": 34,
       "gpx": "제주올레길 20구간 (김녕-하도).gpx",
       "route": [
         [
@@ -1949,7 +1949,7 @@
       ],
       "description": "서우봉 오르는 길에서만 숨을 잘 고른다면 전구간이 대체로 평탄하다 19코스는 바다와 오름. 곶자왈. 마을과 밭 등 제주의 여러가지 모습을 보여주는 풍성한 길.. 항일운동과 4.3항쟁 등 제주의 근현대사의 굴곡도 함께 느끼게 해주는 길이다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "SUMMER"
@@ -1964,7 +1964,7 @@
         ]
       },
       "gpxKm": 18.33,
-      "elevationGainM": 237,
+      "elevationGainM": 142,
       "gpx": "제주올레길 19구간 (조천-김녕).gpx",
       "route": [
         [
@@ -3227,7 +3227,7 @@
         ]
       },
       "gpxKm": 9.9,
-      "elevationGainM": 198,
+      "elevationGainM": 179,
       "gpx": "18-2코스 신양항-대왕산-추자면사무소 10.2km.gpx",
       "route": [
         [
@@ -4113,7 +4113,7 @@
         ]
       },
       "gpxKm": 11.38,
-      "elevationGainM": 541,
+      "elevationGainM": 386,
       "gpx": "18-1코스 추자면사무소-돈대산-신양항 11.4km.gpx",
       "route": [
         [
@@ -4989,7 +4989,7 @@
       ],
       "description": "거리는 짧지않지만 크게 어려운 구간은 없다. 사라봉과 별도봉은 마을 사람들이 운동삼아 오르는 오름으로 산책로가 조성되어 있다. 18코스의 숨은 비경은 시비코지이다. 사람들에게 잘 알려지지 않았던 곳으로 제주올레에서 개척하여 이름을 알리며 아름다움을 자랑하게되었다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "PAVED",
@@ -5003,7 +5003,7 @@
         ]
       },
       "gpxKm": 17.26,
-      "elevationGainM": 329,
+      "elevationGainM": 206,
       "gpx": "제주올레길 18구간 (산지천-조천).gpx",
       "route": [
         [
@@ -6056,7 +6056,7 @@
       ],
       "description": "17코스는 제주시 도심으로 들어가는 관문이다 계곡을 따라 숲길을 만끽하고 계곡의 물줄기와 바다가 만나는 물길을 지나 긴 해안도로 코스를 이어가다가 고항을 지나며 제주시 도심으로 들어서는 코스이다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "WEST",
         "seasons": [
           "SUMMER"
@@ -6072,7 +6072,7 @@
         ]
       },
       "gpxKm": 16.76,
-      "elevationGainM": 151,
+      "elevationGainM": 44,
       "gpx": "제주올레길 17구간 (광령-산지천).gpx",
       "route": [
         [
@@ -6943,7 +6943,7 @@
       ],
       "description": "특별히 난이도가 높은 구간은 없으며 고내포구에서 구엄포구까지 애월 바다의 소박한 아름다움을 만끽하고 구엄포구에서 길을 틀어 중산간올레로 이어지는 코스이다. 애월앞바다에는 돌고래들이 종종 나타나니 운이 좋다면 뜻밖의 바다 친구들을 만날수 있다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": "WEST",
         "seasons": [],
         "surface": "PAVED",
@@ -6956,7 +6956,7 @@
         ]
       },
       "gpxKm": 15.69,
-      "elevationGainM": 465,
+      "elevationGainM": 328,
       "gpx": "제주올레길 16구간 (고내-광령).gpx",
       "route": [
         [
@@ -8415,7 +8415,7 @@
         ]
       },
       "gpxKm": 12.81,
-      "elevationGainM": 75,
+      "elevationGainM": 11,
       "gpx": "제주올레길 15-B구간 (한림-고내).gpx",
       "route": [
         [
@@ -9362,7 +9362,7 @@
       ],
       "description": "한림항은 사람의 항구이자 새들의 항구. 사람들보다 먼저 갈매기와 기러기들이 올레꾼을 맞이하곤 한다. 한림 앞바다에는 15코스의 상징인 비양도가 있는데 제주에서 가장 늦게 생긴 화산섬으로 약 1천여년 전 생겨난 섬이다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "SUMMER"
@@ -9377,7 +9377,7 @@
         ]
       },
       "gpxKm": 15.35,
-      "elevationGainM": 260,
+      "elevationGainM": 153,
       "gpx": "제주올레길 15-A구간 (한림-고내).gpx",
       "route": [
         [
@@ -10333,7 +10333,7 @@
         ]
       },
       "gpxKm": 9.8,
-      "elevationGainM": 197,
+      "elevationGainM": 146,
       "gpx": "제주올레길 14-1구간 (저지-무릉).gpx",
       "route": [
         [
@@ -11342,7 +11342,7 @@
         ]
       },
       "gpxKm": 18.87,
-      "elevationGainM": 89,
+      "elevationGainM": 18,
       "gpx": "제주올레길 14구간 (저지-한림).gpx",
       "route": [
         [
@@ -13009,7 +13009,7 @@
       ],
       "description": "수백개의 의자들이 기다리는 의자마을과 여러 개의 숲길. 제주의 중산간을 지나는 코스",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
@@ -13022,7 +13022,7 @@
         ]
       },
       "gpxKm": 14.73,
-      "elevationGainM": 342,
+      "elevationGainM": 235,
       "gpx": "제주올레길 13구간 (용수-저지).gpx",
       "route": [
         [
@@ -14428,7 +14428,7 @@
         ]
       },
       "gpxKm": 16.3,
-      "elevationGainM": 239,
+      "elevationGainM": 179,
       "gpx": "제주올레길 12구간 (무릉-용수).gpx",
       "route": [
         [
@@ -15400,7 +15400,7 @@
         ]
       },
       "gpxKm": 17.43,
-      "elevationGainM": 291,
+      "elevationGainM": 226,
       "gpx": "제주올레길 11구간 (모슬포-무릉).gpx",
       "route": [
         [
@@ -16901,7 +16901,7 @@
         ]
       },
       "gpxKm": 4.82,
-      "elevationGainM": 35,
+      "elevationGainM": 10,
       "gpx": "제주올레길 10-1구간 (가파도).gpx",
       "route": [
         [
@@ -17297,7 +17297,7 @@
       ],
       "description": "초반에 산방연대와 용머리해안을 지나고 이후 송악산 오르막이 포함되어 있다. 그뒤는 평탄한 길이 이어진다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "WEST",
         "seasons": [
           "SPRING"
@@ -17313,7 +17313,7 @@
         ]
       },
       "gpxKm": 15.57,
-      "elevationGainM": 180,
+      "elevationGainM": 98,
       "gpx": "10코스 화순금모래-섯알오름-하모체육공원 15.6km.gpx",
       "route": [
         [
@@ -18378,7 +18378,7 @@
         ]
       },
       "gpxKm": 11.82,
-      "elevationGainM": 504,
+      "elevationGainM": 340,
       "gpx": "제주올레길 09구간 (대평-화순).gpx",
       "route": [
         [
@@ -19317,7 +19317,7 @@
       ],
       "description": "월평아왜남목에서 시작한 8코스는 대포주상절리를 지나 베릿내오름을 오르게된다 베릿내오름은 남쪽바다와 제주 동서를 조망할 수 있는 명소이다. 베릿내오름을 지나면 어려움이 없다 절반은 포장도로이며 특히 논짓물부터 대평포구까지는 유모차도 다닐 수 있는 평탄한 길이다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [
           "SUMMER"
@@ -19333,7 +19333,7 @@
         ]
       },
       "gpxKm": 18.47,
-      "elevationGainM": 346,
+      "elevationGainM": 205,
       "gpx": "제주올레길 08구간 (월평-대평).gpx",
       "route": [
         [
@@ -20505,7 +20505,7 @@
         ]
       },
       "gpxKm": 15.33,
-      "elevationGainM": 478,
+      "elevationGainM": 396,
       "gpx": "7-1코스 서귀포터미널-고근산정상-서귀포올레센터 15.7km.gpx",
       "route": [
         [
@@ -21561,7 +21561,7 @@
       ],
       "description": "올레꾼들의 베이스캠프인 제주올레여행자센터에서 출발하는 7코스는칠십리 시공원을 지나 삼매봉. 외돌개. 돔베낭골. 속골. 수봉로. 법환포구. 두머니물 을 거치는 코스로 서귀포버스터미널까지 이어지는 코스이다. 원래는 월평마을까지 이어지는 코스이나 해안도로 공사로 인해 막혔으나 `28년도에 다시 8코스 시작점과 이어질 예정.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "ROCKY",
@@ -21575,7 +21575,7 @@
         ]
       },
       "gpxKm": 10.04,
-      "elevationGainM": 399,
+      "elevationGainM": 216,
       "gpx": "제주올레 7코스__20220108_1407.gpx",
       "route": [
         [
@@ -25036,7 +25036,7 @@
         ]
       },
       "gpxKm": 10.14,
-      "elevationGainM": 264,
+      "elevationGainM": 152,
       "gpx": "제주올레길 06구간 (쇠소깍-외돌개).gpx",
       "route": [
         [
@@ -25889,7 +25889,7 @@
       ],
       "description": "일출봉이 아스라이 보이는 남원포구에서 시작해 대한민국에서 가장 아름다운 해안 산책로로 꼽히는 큰엉 경승지 산책길을 지나 민물과 바닷물이 만나는 쇠소깍까지 이어지는 길. 전체적으로 평탄한 바당올레와 마을올레. 험한바윗길 구간이 조금 있지만 전체 거리도 길지않아 초보 여행자에게도 적당한 올레",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "WINTER"
@@ -25904,7 +25904,7 @@
         ]
       },
       "gpxKm": 12.94,
-      "elevationGainM": 175,
+      "elevationGainM": 54,
       "gpx": "제주올레길 05구간 (남원-쇠소깍).gpx",
       "route": [
         [
@@ -27152,7 +27152,7 @@
       ],
       "description": "절반은 아름다운 해안 올레고. 나머지 절반은 오름과 중산간 올레. 가마리 해녀올레는 세계최초의 전문직 여성으로 불리는 제주해녀들의 삶을 다시 보게 하는 의미 깊은 길이다. 해녀들이 물질할때 이용하는 해녀작업장 옆으로 길을 내고 해녀들이 바다로 내려가던 옛길을 복원하는 등 길에 얽힌 이야기를 들으면 길에대한 애틋함이 더해진다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "EAST",
         "seasons": [],
         "surface": "PAVED",
@@ -27165,7 +27165,7 @@
         ]
       },
       "gpxKm": 18.88,
-      "elevationGainM": 129,
+      "elevationGainM": 42,
       "gpx": "제주올레길 04구간 (표선-남원).gpx",
       "route": [
         [
@@ -28619,7 +28619,7 @@
         ]
       },
       "gpxKm": 14.42,
-      "elevationGainM": 85,
+      "elevationGainM": 11,
       "gpx": "3B코스 온평-신산리-표선해수욕장 14.5km.gpx",
       "route": [
         [
@@ -29393,7 +29393,7 @@
       ],
       "description": "장장 20.9km에 걸친 중산간 길의 고즈넉함을 만끽할 수 있는 올레. 통오름은 모양이 물통처럼 움푹 패어있다하여 붙는 이름인데 동쪽사면을 제외하면 완만하고시야가 활짝 열려있어 수월하게 오를수 있다. 패랭이. 갯 쑥부쟁이. 꽃향유 등 들꽃들이 자생하여 가을이면 온통 보랏빛 꽃밭이다. 통오름 정상에서 바라보면 제주 동쪽지역의 많은 오름들이 한눈에 들어온다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "AUTUMN"
@@ -29408,7 +29408,7 @@
         ]
       },
       "gpxKm": 20.86,
-      "elevationGainM": 211,
+      "elevationGainM": 163,
       "gpx": "3A코스 온평포구-김영갑갤러리-표선해수욕장 20.9km.gpx",
       "route": [
         [
@@ -30774,7 +30774,7 @@
         ]
       },
       "gpxKm": 13.54,
-      "elevationGainM": 224,
+      "elevationGainM": 158,
       "gpx": "제주올레길 02구간 (광치기-온평).gpx",
       "route": [
         [
@@ -31679,7 +31679,7 @@
         ]
       },
       "gpxKm": 10.49,
-      "elevationGainM": 165,
+      "elevationGainM": 113,
       "gpx": "제주올레길 01-1구간 (우도).gpx",
       "route": [
         [
@@ -32376,7 +32376,7 @@
         ]
       },
       "gpxKm": 15.01,
-      "elevationGainM": 236,
+      "elevationGainM": 174,
       "gpx": "제주올레길 01구간 (시흥-광치기).gpx",
       "route": [
         [
@@ -33500,7 +33500,7 @@
         ]
       },
       "gpxKm": 10.56,
-      "elevationGainM": 398,
+      "elevationGainM": 360,
       "gpx": "한라산둘레길 1구간 (천아숲길).gpx",
       "route": [
         [
@@ -34544,7 +34544,7 @@
         ]
       },
       "gpxKm": 5.44,
-      "elevationGainM": 123,
+      "elevationGainM": 68,
       "gpx": "한라산둘레길 2구간 (돌오름길).gpx",
       "route": [
         [
@@ -35278,7 +35278,7 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "MID",
+        "climb": "HIGH",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
@@ -35290,7 +35290,7 @@
         ]
       },
       "gpxKm": 6.26,
-      "elevationGainM": 271,
+      "elevationGainM": 198,
       "gpx": "한라산둘레길 3구간 (자연휴양길).gpx",
       "route": [
         [
@@ -36274,7 +36274,7 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [
           "WINTER"
@@ -36288,7 +36288,7 @@
         ]
       },
       "gpxKm": 12.84,
-      "elevationGainM": 450,
+      "elevationGainM": 230,
       "gpx": "한라산둘레길 4구간 (동백길).gpx",
       "route": [
         [
@@ -37859,7 +37859,7 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
@@ -37871,7 +37871,7 @@
         ]
       },
       "gpxKm": 15.28,
-      "elevationGainM": 424,
+      "elevationGainM": 259,
       "gpx": "한라산둘레길 5구간 (수악산).gpx",
       "route": [
         [
@@ -39802,7 +39802,7 @@
         ]
       },
       "gpxKm": 7.45,
-      "elevationGainM": 217,
+      "elevationGainM": 172,
       "gpx": "한라산둘레길 6구간 (시험림길) (국가숲길-산림청).gpx",
       "route": [
         [
@@ -40611,7 +40611,7 @@
         ]
       },
       "gpxKm": 10.13,
-      "elevationGainM": 264,
+      "elevationGainM": 232,
       "gpx": "한라산둘레길 7구간 (사려니숲길) (국가숲길-산림청).gpx",
       "route": [
         [
@@ -41278,7 +41278,7 @@
         ]
       },
       "gpxKm": 3.74,
-      "elevationGainM": 61,
+      "elevationGainM": 12,
       "gpx": "한라산둘레길 8구간 절몰조릿대길 (국가숲길-산림청).gpx",
       "route": [
         [
@@ -41784,7 +41784,7 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "MID",
+        "climb": "HIGH",
         "coast": null,
         "seasons": [
           "SUMMER"
@@ -41798,7 +41798,7 @@
         ]
       },
       "gpxKm": 6.33,
-      "elevationGainM": 254,
+      "elevationGainM": 173,
       "gpx": "한라산둘레길 9구간 (숫모르편백숲길).gpx",
       "route": [
         [
