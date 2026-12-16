@@ -83,8 +83,12 @@ public class AgentService {
 
         while (true) {
             ChatModel.Reply reply;
+            long started = System.nanoTime();
             try {
                 reply = conversation.next();
+                // 응답 시간 측정용 (#25): 모델 한 번 부르는 데 걸린 시간과 그 답의 도구 호출
+                log.info("모델 응답 {}ms → 도구 {}", (System.nanoTime() - started) / 1_000_000,
+                        reply.toolCalls().stream().map(ChatModel.ToolCall::name).toList());
             } catch (RuntimeException e) {
                 log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
                 return error(MODEL_FAILED, toolOutputs, trace);
@@ -111,7 +115,9 @@ public class AgentService {
                 String content;
                 boolean isError = false;
                 try {
+                    long toolStarted = System.nanoTime();
                     Object output = tools.execute(call.name(), call.input());
+                    log.info("도구 {} {}ms", call.name(), (System.nanoTime() - toolStarted) / 1_000_000);
                     toolOutputs.put(call.name(), output);
                     toolInputs.put(call.name(), call.input());
                     if ("get_weather".equals(call.name()) && hasWarning(output)) {

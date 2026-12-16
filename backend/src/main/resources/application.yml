@@ -21,6 +21,8 @@ app:
     # 샘플링 온도. 비우면 모델 기본값(1.0). Gemini 2.5 Flash는 1.0에서 한글 글자가 깨지는 경우가 있어 테스트 때 0.3 (#25).
     # Gemini 3.x는 Google이 기본값 유지를 권장
     temperature: ${GEMINI_TEMPERATURE:}
+    # 생각 수준 minimal/low/medium/high. 비우면 모델 기본값(3.5 Flash는 medium). 응답 시간 측정 결과로 정함 (#25)
+    thinking-level: ${GEMINI_THINKING_LEVEL:}
   agent:
     # anthropic | gemini. 비우면 Gemini 키만 있을 때 gemini (ChatModelConfig)
     provider: ${AGENT_PROVIDER:}
