@@ -32,3 +32,6 @@ data/raw/*
 # OS
 .DS_Store
 Thumbs.db
+
+# 에이전트 평가 결과 (eval/run_eval.py, #25)
+eval/results/

@@ -33,13 +33,21 @@ public class GeminiChatModel implements ChatModel {
     private final BiFunction<URI, String, String> http;
     private final JsonMapper mapper = JsonMapper.builder().build();
 
-    public GeminiChatModel(String apiKey, String model, int maxOutputTokens) {
-        this(model, maxOutputTokens, defaultHttp(apiKey));
+    /** 샘플링 온도. null이면 보내지 않음(모델 기본값). Gemini 2.5에서 한글 글자가 깨질 때 낮춤 (#25) */
+    private final Double temperature;
+
+    public GeminiChatModel(String apiKey, String model, int maxOutputTokens, Double temperature) {
+        this(model, maxOutputTokens, temperature, defaultHttp(apiKey));
     }
 
     GeminiChatModel(String model, int maxOutputTokens, BiFunction<URI, String, String> http) {
+        this(model, maxOutputTokens, null, http);
+    }
+
+    GeminiChatModel(String model, int maxOutputTokens, Double temperature, BiFunction<URI, String, String> http) {
         this.model = model;
         this.maxOutputTokens = maxOutputTokens;
+        this.temperature = temperature;
         this.http = http;
     }
 
@@ -59,7 +67,8 @@ public class GeminiChatModel implements ChatModel {
             params.set("properties", mapper.valueToTree(t.properties()));
             if (!t.required().isEmpty()) params.set("required", mapper.valueToTree(t.required()));
         }
-        request.putObject("generationConfig").put("maxOutputTokens", maxOutputTokens);
+        ObjectNode generation = request.putObject("generationConfig").put("maxOutputTokens", maxOutputTokens);
+        if (temperature != null) generation.put("temperature", temperature);
         ArrayNode contents = request.putArray("contents");
         for (ChatMessage m : history) {
             ObjectNode c = contents.addObject();
