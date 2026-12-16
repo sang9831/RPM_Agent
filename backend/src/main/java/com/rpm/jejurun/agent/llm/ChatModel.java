@@ -12,7 +12,7 @@ import java.util.Map;
  */
 public interface ChatModel {
 
-    /** 로그용 이름 (예: gemini/gemini-2.5-flash) */
+    /** 로그용 이름 (예: gemini/gemini-3.5-flash) */
     String name();
 
     /** 시스템 프롬프트, 도구 목록, 지금까지의 대화로 새 대화를 시작합니다. */
