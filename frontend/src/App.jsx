@@ -5,6 +5,7 @@ import ChatPanel from "./components/ChatPanel.jsx";
 import CourseCards from "./components/CourseCards.jsx";
 import DetailDialog from "./components/DetailDialog.jsx";
 import GearDropDialog from "./components/GearDropDialog.jsx";
+import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 
@@ -87,6 +88,9 @@ export default function App() {
       `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경은 ${saved.contact}로 문의해 주세요.`,
     );
   }
+
+  // 아직 아무것도 묻지 않았으면 첫 화면
+  if (history.length === 0) return <Home onSend={send} />;
 
   return (
     <>

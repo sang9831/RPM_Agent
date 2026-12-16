@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const EXAMPLES = ["일출 보며 바다 5km", "바람 없는 숲길 10km", "신발 빌려서 애월 근처 7km"];
+import { EXAMPLES } from "../lib/examples.js";
 
 /** 왼쪽 패널: 날씨, 말풍선, 예시 버튼, 진행 상황, (children: 추천 카드), 입력창 */
 export default function ChatPanel({ messages, showExamples, busy, onSend, header, children }) {
