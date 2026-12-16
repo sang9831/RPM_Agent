@@ -15,7 +15,19 @@ import java.util.List;
 @Repository
 public class RpmDataRepository {
 
-    public record Station(String id, String name, String address, double lat, double lng, List<String> services) {}
+    /**
+     * @param locationNote 좌표를 어떻게 정했는지 (확정 전 예시 위치 안내)
+     * @param startRoutes  스테이션에서 출발해 돌아오는 왕복 구간 (#9)
+     */
+    public record Station(String id, String name, String address, double lat, double lng, List<String> services,
+                          String locationNote, List<StartRoute> startRoutes) {}
+
+    /**
+     * 스테이션 출발 왕복 구간. entryKm(경로 위 진입점)에서 turnKm(반환점)까지 갔다가 돌아온다.
+     * km는 코스 GPX 경로 시작점부터 잰 거리. cut_route에 스테이션 좌표·roundTrip으로 자른 결과와 같다.
+     */
+    public record StartRoute(String courseId, double distanceKm, double entryKm, double turnKm,
+                             double turnLat, double turnLng, String note) {}
 
     public record GearItem(String id, String category, String name, String sizes) {}
 
@@ -33,7 +45,7 @@ public class RpmDataRepository {
     }
 
     @PostConstruct
-    void load() throws IOException {
+    public void load() throws IOException {
         data = mapper.readValue(Path.of(props.dataDir(), "rpm.sample.json").toFile(), RpmFile.class);
     }
 

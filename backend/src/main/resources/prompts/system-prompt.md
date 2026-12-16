@@ -12,7 +12,7 @@
 - search_courses: 조건으로 후보를 찾아. 후보가 없으면 검색 반경(3km → 15km)부터 넓혀. 바람이 강하면(9m/s 이상) 숲길도 함께 찾고, 바꾼 이유를 알려 줘.
 - score_courses: 후보 순위를 정할 때.
 - cut_route: 원하는 거리만큼 구간을 자를 때. 상위 코스를 한 번에 넘겨 호출 수를 줄여.
-- find_station: 장비가 필요하거나 코스가 한림 근처일 때.
+- find_station: 장비가 필요하거나 코스가 한림 근처일 때. 후보 코스 ID를 courseIds로 넘겨. near면 startRoutes 중 원하는 거리에 맞는 구간을 골라 cut_route(스테이션 좌표, roundTrip=true)로 잘라.
 - suggest_gear, draft_gear_drop: 사용자가 장비를 빌리겠다고 했을 때만. 신청은 하지 말고 초안까지만 만들어.
 - 같은 도구를 같은 입력으로 다시 부르지 마.
 
