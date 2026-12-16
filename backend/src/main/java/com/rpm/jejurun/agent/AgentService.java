@@ -73,6 +73,7 @@ public class AgentService {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> toolInputs = new LinkedHashMap<>();
         List<String> trace = new ArrayList<>();
         Set<String> seenCalls = new HashSet<>();
         int toolCalls = 0;
@@ -89,7 +90,8 @@ public class AgentService {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
-                return finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
+                AgentResult done = finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
+                return done.withContext(ConversationContext.summarize(done.recommendations(), toolInputs, toolOutputs, courses));
             }
 
             List<ChatModel.ToolResult> results = new ArrayList<>();
@@ -108,6 +110,7 @@ public class AgentService {
                 try {
                     Object output = tools.execute(call.name(), call.input());
                     toolOutputs.put(call.name(), output);
+                    toolInputs.put(call.name(), call.input());
                     if ("get_weather".equals(call.name()) && hasWarning(output)) {
                         return AgentResult.weatherWarning(toolOutputs, trace);
                     }

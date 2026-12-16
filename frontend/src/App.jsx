@@ -34,7 +34,8 @@ export default function App() {
   // 추천 카드와 지도에 같이 쓰는 값: 코스, 자른 구간, 그릴 경로
   const picks = useMemo(() => {
     if (!result || result.status === "WEATHER_WARNING") return [];
-    const segments = result.toolOutputs?.cut_route?.segments || {};
+    // 이번에 자르지 않은 코스는 직전 턴 구간을 이어 씀 ("2번으로 할래"에서 AI가 다시 자르지 않은 경우, #20)
+    const segments = { ...result.prevSegments, ...(result.toolOutputs?.cut_route?.segments || {}) };
     return (result.recommendations || [])
       .map((rec) => {
         const course = courses[rec.courseId];
@@ -63,9 +64,18 @@ export default function App() {
     setBusy(true);
     try {
       const res = await Api.chat(nextHistory);
-      setResult(res);
+      setResult((prev) => {
+        const prevSegments = { ...prev?.prevSegments, ...(prev?.toolOutputs?.cut_route?.segments || {}) };
+        // 되묻기만 하고 새 추천이 없으면 직전 카드를 그대로 둠 ("1번, 2번 중 어느 코스인가요?"에 답할 수 있게)
+        if (prev && res.status === "NEED_CLARIFICATION" && !res.recommendations?.length) {
+          return { ...prev, reply: res.reply, context: res.context ?? prev.context };
+        }
+        return { ...res, prevSegments };
+      });
       addMessage("assistant", res.reply, res.assumptions);
-      setHistory([...nextHistory, { role: "assistant", content: res.reply }]);
+      // 서버가 만든 직전 추천·조건 요약(#20)을 붙여 보내야 다음 턴에 "조금 더 짧게", "2번"을 알아들음
+      const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
+      setHistory([...nextHistory, { role: "assistant", content }]);
     } catch (e) {
       addMessage("assistant", "잠시 문제가 생겼어요. 다시 시도해 주세요.");
       console.error(e);

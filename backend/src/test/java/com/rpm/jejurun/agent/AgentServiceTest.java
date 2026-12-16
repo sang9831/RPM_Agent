@@ -106,6 +106,44 @@ class AgentServiceTest {
     }
 
     @Test
+    void 직전_추천과_조건_요약을_돌려준다() {
+        fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-14", "olle-15b"), "distanceKm", 5, "roundTrip", true, "preferCoast", true))
+            .text("""
+                {"status": "OK", "reply": "바다 코스 두 개예요.",
+                 "recommendations": [{"courseId": "olle-14", "reason": "해안"}, {"courseId": "olle-15b", "reason": "해안"}]}
+                """);
+
+        AgentResult result = agent.run(ask("한림 바다 5km 왕복"));
+
+        assertThat(result.context()).startsWith(ConversationContext.HEADER)
+                .contains("1. olle-14 올레 14코스 · ", "2. olle-15b ", "km 왕복")  // 샘플 데이터에는 해안 거리가 없어 바다 비율은 빠짐
+                .contains("cut_route 입력: ", "\"distanceKm\":5", "\"preferCoast\":true")
+                .doesNotContain("courseIds");
+    }
+
+    @Test
+    void 추천도_도구도_없으면_요약이_없다() {
+        fake.text("""
+                {"status": "NEED_CLARIFICATION", "reply": "어느 지역에서 달리실 건가요?", "recommendations": []}
+                """);
+        assertThat(agent.run(ask("달리고 싶어")).context()).isNull();
+    }
+
+    @Test
+    void 이어지는_대화에서_요약을_담은_history를_모델에_그대로_넘긴다() {
+        fake.text("""
+                {"status": "OK", "reply": "5km로 줄였어요.", "recommendations": [{"courseId": "olle-14", "reason": "해안"}]}
+                """);
+        String previous = "바다 코스예요.\n\n" + ConversationContext.HEADER + "\n화면 카드 (번호 순서):\n1. olle-14 올레 14코스 · 7.0km";
+        agent.run(List.of(
+                new AgentService.ChatMessage("user", "한림 바다 7km"),
+                new AgentService.ChatMessage("assistant", previous),
+                new AgentService.ChatMessage("user", "조금 더 짧게")));
+
+        assertThat(fake.requests().get(0).messages().toString()).contains("1. olle-14 올레 14코스 · 7.0km");
+    }
+
+    @Test
     void JSON이_아닌_답은_그대로_reply로_돌려준다() {
         fake.text("어느 지역에서 달리실 건가요?");
 
