@@ -7,6 +7,10 @@
     data/raw/jeju_trails.csv        제주특별자치도_길관광정보.csv (UTF-8, CP949도 읽음)
     data/raw/gpx/<원본 파일명>.gpx   내려받은 이름 그대로 넣는다. 어떤 파일을 어떤 코스에 쓰는지는 COURSE_GPX가 정한다.
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
+                                    carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
+                                    km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
+                                    (차도: trunk~tertiary)와 GPX를 겹쳐 200m 넘게 이어지는 구간만 기록 (#7).
+                                    도로 데이터 © OpenStreetMap contributors (ODbL)
 
 출력: backend Course 레코드(com.rpm.jejurun.course.Course)와 같은 모양의 courses.json
 
@@ -338,11 +342,20 @@ def read_csv_rows(path: Path) -> list[dict]:
 
 
 def load_tags(path: Path) -> dict[str, dict]:
-    """course_tags.csv → {id: {type, region, coast, seasons, surface, carTraffic, lateAfternoonCaution, sights}}"""
+    """course_tags.csv → {id: {type, region, coast, seasons, surface, carTraffic, carSections, lateAfternoonCaution, sights}}"""
     if not path.exists():
         return {}
     def as_list(v: str) -> list[str]:
         return [x.strip() for x in (v or "").split(";") if x.strip()]
+
+    def as_sections(v: str) -> list[dict]:
+        sections = []
+        for item in as_list(v):
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\s+(.+)", item)
+            if not m:
+                raise ValueError(f"carSections 형식 오류: {item!r} (예: 5.2-6.0 해맞이해안로)")
+            sections.append({"fromKm": float(m.group(1)), "toKm": float(m.group(2)), "road": m.group(3)})
+        return sections
     tags = {}
     with path.open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
@@ -353,6 +366,7 @@ def load_tags(path: Path) -> dict[str, dict]:
                 "seasons": as_list(row["seasons"]),
                 "surface": row["surface"],
                 "carTraffic": row["carTraffic"].strip().lower() == "true",
+                "carSections": as_sections(row.get("carSections", "")),
                 "lateAfternoonCaution": row["lateAfternoonCaution"].strip().lower() == "true",
                 "sights": as_list(row["sights"]),
             }
@@ -403,7 +417,7 @@ def main() -> None:
         if tag is None:
             problems.append(f"{course_id}: 태그 없음")
             tag = {"type": None, "region": None, "coast": None, "seasons": [], "surface": None,
-                   "carTraffic": False, "lateAfternoonCaution": False, "sights": []}
+                   "carTraffic": False, "carSections": [], "lateAfternoonCaution": False, "sights": []}
 
         length = to_float(src.get("lengthKm"))
         if course_id in LENGTH_FROM_GPX and stats:
@@ -435,6 +449,7 @@ def main() -> None:
                 "seasons": tag["seasons"],
                 "surface": tag["surface"],
                 "carTraffic": tag["carTraffic"],
+                "carSections": tag["carSections"],
                 "lateAfternoonCaution": tag["lateAfternoonCaution"],
                 "sights": tag["sights"],
             },

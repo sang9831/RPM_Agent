@@ -30,12 +30,16 @@ public record Course(
 ) {
     public record Place(String name, double lat, double lng) {}
 
+    /** 차량 통행 구간. OpenStreetMap 도로와 GPX를 겹쳐 구함 (© OpenStreetMap contributors, ODbL) */
+    public record CarSection(double fromKm, double toKm, String road) {}
+
     public record Tags(
             String climb,              // LOW 평탄 / MID 조금 / HIGH 많음 (km당 오르막 10m·25m 기준)
             String coast,              // EAST / WEST / null
             List<String> seasons,      // SPRING / SUMMER / AUTUMN / WINTER
             String surface,            // PAVED / ROCKY / TRAIL
             boolean carTraffic,
+            List<CarSection> carSections,  // 차도 위를 달리는 구간 (GPX 경로 기준 km). 없으면 빈 목록
             boolean lateAfternoonCaution,
             List<String> sights
     ) {}

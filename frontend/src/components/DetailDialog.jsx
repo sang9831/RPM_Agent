@@ -21,11 +21,18 @@ export default function DetailDialog({ open, selected, nearStation, onGearDrop, 
           <div className="caution">
             <strong>주의할 점</strong> {cautions.join(" · ") || "없음"}
           </div>
+          {course.tags?.carSections?.length > 0 && (
+            <p className="caution">
+              차량 통행 구간:{" "}
+              {course.tags.carSections.map((s) => `${s.fromKm}~${s.toKm}km ${s.road}`).join(", ")}
+            </p>
+          )}
           {course.notice && <p className="caution">{course.notice}</p>}
           {course.missingSection && <p className="caution">지도에 없는 구간: {course.missingSection}</p>}
           {course.dataCheckedAt && (
             <p className="source">
               데이터 확인 {course.dataCheckedAt}
+              {course.tags?.carSections?.length > 0 && " · 도로 © OpenStreetMap"}
               {course.sourceUrl && <> · <a href={course.sourceUrl} target="_blank" rel="noreferrer">출처</a></>}
             </p>
           )}
