@@ -103,7 +103,12 @@ export default function App() {
           onSend={send}
           header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
         >
-          <CourseCards warning={result?.status === "WEATHER_WARNING"} picks={picks} onSelect={openDetail} />
+          <CourseCards
+            warning={result?.status === "WEATHER_WARNING"}
+            warningType={result?.toolOutputs?.get_weather?.warningType}
+            picks={picks}
+            onSelect={openDetail}
+          />
         </ChatPanel>
 
         <section className="map-wrap">

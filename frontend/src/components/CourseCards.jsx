@@ -2,11 +2,13 @@ import { cautionsOf } from "../lib/cautions.js";
 import { climbLabel } from "../lib/labels.js";
 
 /** 점수순 추천 카드 1~3개. 특보면 카드 대신 안내만 */
-export default function CourseCards({ warning, picks, onSelect }) {
+export default function CourseCards({ warning, warningType, picks, onSelect }) {
   if (warning) {
     return (
       <div className="cards">
-        <div className="card">오늘은 러닝을 쉬어 가는 걸 권해요.</div>
+        <div className="card">
+          {warningType ? `기상특보(${warningType})가 발효 중이에요. ` : ""}오늘은 러닝을 쉬어 가는 걸 권해요.
+        </div>
       </div>
     );
   }
