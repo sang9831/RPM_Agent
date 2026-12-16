@@ -24,7 +24,6 @@ import java.util.function.Function;
  * 날씨·일출일몰.
  * 날씨는 기상청 단기예보 조회서비스(공공데이터포털, DATA_GO_KR_SERVICE_KEY)로 가져옵니다 (#10).
  * TODO
- *  - 기상청 기상특보 조회서비스: 강풍·호우 특보 → warning=true (#11)
  *  - 한국천문연구원 출몰시각 정보 (#12)
  *  - 타임아웃·재시도·대체 응답 (#14)
  */
@@ -94,7 +93,7 @@ public class WeatherService {
         out.put("tempC", number(v.get("TMP")));
         out.put("windMs", number(v.get("WSD")));
         out.put("rainProb", v.get("POP") == null ? null : (int) Math.round(number(v.get("POP"))));
-        out.put("warning", false);       // 특보 있으면 true → 서버가 추천 중지 (#11)
+        out.put("warning", false);       // 특보는 WeatherWarningService가 채움 (GetWeatherTool)
         out.put("warningType", null);
         out.put("source", "기상청 단기예보 " + base.format(YMD) + " " + base.format(HM) + " 발표");
         return out;
@@ -211,7 +210,8 @@ public class WeatherService {
         return out;
     }
 
-    private static Function<URI, String> defaultHttp() {
+    /** 공공데이터포털 GET 요청 (기상청 API 공용) */
+    static Function<URI, String> defaultHttp() {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         return uri -> {
             try {

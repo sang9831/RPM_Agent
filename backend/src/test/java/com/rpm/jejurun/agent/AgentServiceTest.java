@@ -4,6 +4,8 @@ import com.anthropic.client.AnthropicClient;
 import com.anthropic.models.messages.MessageParam;
 import com.rpm.jejurun.support.FakeAnthropic;
 import com.rpm.jejurun.support.TestData;
+import com.rpm.jejurun.weather.WeatherService;
+import com.rpm.jejurun.weather.WeatherWarningService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.when;
 
 /**
  * 스프링 컨텍스트 전체를 띄우되 Claude API는 FakeAnthropic으로 바꿔서, API 키 없이 에이전트 루프를 돌려 봅니다.
@@ -33,6 +37,13 @@ class AgentServiceTest {
 
     @MockitoBean
     AnthropicClient anthropicClient;
+
+    /** 테스트 중 실제 기상청 API를 부르지 않도록 */
+    @MockitoBean
+    WeatherService weatherService;
+
+    @MockitoBean
+    WeatherWarningService weatherWarnings;
 
     @Autowired
     AgentService agent;
@@ -112,5 +123,21 @@ class AgentServiceTest {
         AgentResult result = agent.run(ask("..."));
 
         assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+    }
+
+    @Test
+    void 기상특보가_있으면_추천을_멈춘다() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", true, "warningType", "제주도서부 강풍주의보", "warningChecked", true));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26, "datetime", "2026-12-17T07:00"));
+
+        AgentResult result = agent.run(ask("내일 아침 한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.WEATHER_WARNING);
+        assertThat(result.recommendations()).isEmpty();
+        assertThat(result.toolOutputs().get("get_weather").toString()).contains("제주도서부 강풍주의보");
+        assertThat(fake.requests()).hasSize(1);   // 특보를 받은 뒤 모델을 다시 부르지 않음
     }
 }
