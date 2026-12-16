@@ -13,7 +13,7 @@ app:
   data-dir: ${DATA_DIR:../data}
   gemini:
     api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-2.5-flash}
+    model: ${GEMINI_MODEL:gemini-3.5-flash}
   agent:
     # anthropic | gemini. 비우면 Gemini 키만 있을 때 gemini (ChatModelConfig)
     provider: ${AGENT_PROVIDER:}
