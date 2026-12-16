@@ -29,7 +29,7 @@ public class FakeAnthropic {
     private static final com.fasterxml.jackson.databind.json.JsonMapper MAPPER = ObjectMappers.jsonMapper();
 
     private final AnthropicClient client;
-    private final Deque<Message> script = new ArrayDeque<>();
+    private final Deque<Object> script = new ArrayDeque<>();
     private final List<MessageCreateParams> requests = new ArrayList<>();
     private int toolUseSeq = 0;
 
@@ -44,11 +44,12 @@ public class FakeAnthropic {
         when(client.messages()).thenReturn(messages);
         when(messages.create(any(MessageCreateParams.class))).thenAnswer(inv -> {
             requests.add(inv.getArgument(0));
-            Message next = script.poll();
+            Object next = script.poll();
             if (next == null) {
                 throw new AssertionError("FakeAnthropic: 준비한 응답보다 API 호출이 많아요 (" + requests.size() + "번째)");
             }
-            return next;
+            if (next instanceof RuntimeException e) throw e;
+            return (Message) next;
         });
     }
 
@@ -77,6 +78,12 @@ public class FakeAnthropic {
     /** 거절 응답 (stop_reason = refusal) */
     public FakeAnthropic refusal() {
         return add("refusal", List.of());
+    }
+
+    /** API 호출이 실패함 (시간 초과 등) */
+    public FakeAnthropic failure(RuntimeException e) {
+        script.add(e);
+        return this;
     }
 
     /** 지금까지 받은 요청 (순서대로) */

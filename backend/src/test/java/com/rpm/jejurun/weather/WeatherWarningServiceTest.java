@@ -104,7 +104,7 @@ class WeatherWarningServiceTest {
 
         String keyError = "{\"OpenAPI_ServiceResponse\":{\"cmmMsgHeader\":{\"errMsg\":\"SERVICE_KEY_IS_NOT_REGISTERED_ERROR\"}}}";
         assertThat(new WeatherWarningService("k", CLOCK, uri -> keyError).check(33.5, 126.5))
-                .containsEntry("warning", false).containsEntry("warningChecked", false);
+                .containsEntry("warning", false).containsEntry("warningChecked", false).containsEntry("warningMessage", WeatherWarningService.CHECK_FAILED);
 
         assertThat(new WeatherWarningService("", CLOCK, uri -> { throw new AssertionError(); }).check(33.5, 126.5))
                 .containsEntry("warningChecked", false);

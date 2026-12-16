@@ -35,6 +35,8 @@ public class WeatherWarningService {
     private static final Logger log = LoggerFactory.getLogger(WeatherWarningService.class);
 
     static final String PWN_CD_URL = "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnCd";
+    /** 특보 조회에 실패했을 때 (안전 쪽: 추천은 하되 직접 확인하도록 알림) */
+    public static final String CHECK_FAILED = "기상특보를 확인하지 못했어요. 출발 전에 기상청 날씨누리에서 특보를 꼭 확인해 주세요.";
     /** 전국 (제주 특보도 여기로 나옴) */
     static final int STN_ID = 108;
     /** 제주 육상 특보구역 코드 → 이름 */
@@ -70,7 +72,7 @@ public class WeatherWarningService {
     @Autowired
     public WeatherWarningService(AppProperties props) {
         this(props.publicData() == null ? "" : props.publicData().serviceKey(),
-                Clock.system(WeatherService.KST), WeatherService.defaultHttp());
+                Clock.system(WeatherService.KST), WeatherService.defaultHttp("기상청 기상특보"));
     }
 
     WeatherWarningService(String serviceKey, Clock clock, Function<URI, String> http) {
@@ -92,6 +94,7 @@ public class WeatherWarningService {
             out.put("warning", false);
             out.put("warningType", null);
             out.put("warningChecked", false);
+            out.put("warningMessage", CHECK_FAILED);
             return out;
         }
         Set<String> zones = zonesOf(lat, lng);

@@ -7,6 +7,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import com.rpm.jejurun.config.AppProperties;
 import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.weather.WeatherWarningService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
@@ -25,6 +26,7 @@ import java.util.*;
  *  - 최종 코스 ID가 목록에 있는지 서버가 확인
  *  - 금지 표현 검사
  *  - 기어 드롭은 초안까지만 (신청은 사용자가 화면에서 버튼으로)
+ *  - 외부 API 실패 (#14): AI 호출 실패는 500 대신 ERROR와 안내, 특보 확인 실패는 서버가 안내 문구를 붙임
  */
 @Service
 public class AgentService {
@@ -32,6 +34,8 @@ public class AgentService {
     private static final Logger log = LoggerFactory.getLogger(AgentService.class);
 
     public record ChatMessage(String role, String content) {}
+
+    static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record FinalAnswer(String status, String reply, List<String> assumptions,
@@ -67,7 +71,13 @@ public class AgentService {
         int toolCalls = 0;
 
         while (true) {
-            ChatModel.Reply reply = conversation.next();
+            ChatModel.Reply reply;
+            try {
+                reply = conversation.next();
+            } catch (RuntimeException e) {
+                log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
+                return error(MODEL_FAILED, toolOutputs, trace);
+            }
             if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
@@ -110,7 +120,7 @@ public class AgentService {
                                AgentResult.Status defaultStatus) {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
-            return new AgentResult(defaultStatus, safety.sanitize(text), List.of(), List.of(), toolOutputs, trace);
+            return new AgentResult(defaultStatus, safety.sanitize(text), withServerNotes(null, toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
                 .stream()
@@ -121,13 +131,23 @@ public class AgentService {
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
         return new AgentResult(status, safety.sanitize(answer.reply()),
-                Optional.ofNullable(answer.assumptions()).orElse(List.of()), valid, toolOutputs, trace);
+                withServerNotes(answer.assumptions(), toolOutputs), valid, toolOutputs, trace);
     }
 
     /** 호출 한도에 걸리면 지금까지의 도구 결과만으로 답합니다. TODO: score_courses 결과로 상위 코스 채우기 */
     private AgentResult finishWithPartial(Map<String, Object> toolOutputs, List<String> trace) {
         return new AgentResult(AgentResult.Status.LIMIT_REACHED,
                 "확인한 정보까지로 코스를 골라 봤어요.", List.of(), List.of(), toolOutputs, trace);
+    }
+
+    /** 특보를 확인하지 못했으면 AI 답과 상관없이 안내를 붙입니다 (안전 쪽) */
+    private static List<String> withServerNotes(List<String> assumptions, Map<String, Object> toolOutputs) {
+        List<String> out = new ArrayList<>(Optional.ofNullable(assumptions).orElse(List.of()));
+        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w && Boolean.FALSE.equals(w.get("warningChecked"))
+                && !out.contains(WeatherWarningService.CHECK_FAILED)) {
+            out.add(WeatherWarningService.CHECK_FAILED);
+        }
+        return out;
     }
 
     private AgentResult error(String reply, Map<String, Object> toolOutputs, List<String> trace) {
