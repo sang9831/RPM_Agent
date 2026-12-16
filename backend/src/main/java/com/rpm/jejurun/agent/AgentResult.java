@@ -13,8 +13,18 @@ public record AgentResult(
         List<String> assumptions,
         List<Recommendation> recommendations,
         Map<String, Object> toolOutputs,
-        List<String> trace
+        List<String> trace,
+        String context      // 직전 추천·조건 요약 (#20). 화면이 assistant 메시지에 붙여 다음 history로 보냄. 없으면 null
 ) {
+    public AgentResult(Status status, String reply, List<String> assumptions, List<Recommendation> recommendations,
+                       Map<String, Object> toolOutputs, List<String> trace) {
+        this(status, reply, assumptions, recommendations, toolOutputs, trace, null);
+    }
+
+    public AgentResult withContext(String context) {
+        return new AgentResult(status, reply, assumptions, recommendations, toolOutputs, trace, context);
+    }
+
     public enum Status {
         OK,                 // 추천 완료
         NEED_CLARIFICATION, // 지역·거리 등 되묻기
