@@ -1,0 +1,117 @@
+# 배포 (#35)
+# - main push(또는 수동 실행): 이미지 2개(backend, web)를 amd64·arm64로 만들어 GHCR에 올리고,
+#   서버 정보(secrets)가 있으면 SSH로 서버에서 deploy.sh(blue-green 무중단)를 실행
+# - develop·main으로 가는 PR: Dockerfile이 빌드되는지만 확인 (올리지 않음)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - backend/**
+      - frontend/**
+      - deploy/**
+      - data/*.json
+      - .dockerignore
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  # 배포 중간에 끊지 않음
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: sang9831
+
+jobs:
+  image:
+    name: 이미지 (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            dockerfile: backend/Dockerfile
+          - name: web
+            dockerfile: frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: GHCR 로그인
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 빌드${{ github.event_name != 'pull_request' && '·푸시' || ' 확인' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            VITE_KAKAO_JS_KEY=${{ vars.VITE_KAKAO_JS_KEY }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/rpm-agent-${{ matrix.name }}:latest
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/rpm-agent-${{ matrix.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  deploy:
+    name: 서버 배포
+    needs: image
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || 'rpm-agent' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 서버 정보가 없으면 건너뜀
+        if: env.DEPLOY_HOST == ''
+        run: echo "::notice::DEPLOY_HOST secret이 없어 이미지만 올리고 서버 배포는 건너뜁니다 (docs/배포.md)"
+      - name: SSH 준비
+        if: env.DEPLOY_HOST != ''
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # 서버 지문은 secret으로 고정 (없으면 처음 본 지문을 믿음)
+          if [ -n "$KNOWN_HOSTS" ]; then printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" > ~/.ssh/known_hosts; fi
+      - name: 배포 파일 복사
+        if: env.DEPLOY_HOST != ''
+        run: |
+          tar -C deploy -czf - compose.yml deploy.sh caddy .env.example \
+            | ssh -i ~/.ssh/deploy -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+              "mkdir -p '$DEPLOY_PATH' && tar -C '$DEPLOY_PATH' -xzf - && chmod +x '$DEPLOY_PATH/deploy.sh' && test -f '$DEPLOY_PATH/.env' || { echo '$DEPLOY_PATH/.env가 없습니다 (.env.example 참고)'; exit 1; }"
+      - name: blue-green 배포
+        if: env.DEPLOY_HOST != ''
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh_() { ssh -i ~/.ssh/deploy -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "$@"; }
+          # 이 작업 동안만 유효한 토큰으로 로그인해서 비공개 이미지를 받고, 끝나면 로그아웃
+          printf '%s' "$GHCR_TOKEN" | ssh_ "docker login ghcr.io -u '${{ github.actor }}' --password-stdin" > /dev/null
+          status=0
+          ssh_ "cd '$DEPLOY_PATH' && TAG='${{ github.sha }}' ./deploy.sh" || status=$?
+          ssh_ "docker logout ghcr.io" > /dev/null || true
+          exit $status

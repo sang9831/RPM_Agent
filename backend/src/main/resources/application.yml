@@ -1,7 +1,11 @@
 server:
   port: 8080
+  # 배포 때 새 요청은 받지 않고 처리 중인 요청(추천은 30~60초)을 끝낸 뒤 내려감 (#35 blue-green)
+  shutdown: graceful
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 70s
   config:
     # 로컬 개발용 backend/.env (KEY=VALUE). 없으면 건너뜀. OS 환경변수가 있으면 그쪽이 우선
     import: optional:file:.env[.properties]
