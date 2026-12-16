@@ -40,6 +40,9 @@ public class AgentService {
 
     public record ChatMessage(String role, String content) {}
 
+    private static final java.util.regex.Pattern BROKEN_UNICODE_ESCAPE =
+            java.util.regex.Pattern.compile("\\\\u(?![0-9a-fA-F]{4})[0-9a-fA-F]{0,3}");
+
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -130,7 +133,9 @@ public class AgentService {
                                AgentResult.Status defaultStatus) {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
-            return new AgentResult(defaultStatus, safety.sanitize(text), withServerNotes(null, toolOutputs), List.of(), toolOutputs, trace);
+            // JSON 모양인데 못 읽었으면 원문(JSON)을 화면에 보내지 않음 (#25: 모델이 유니코드 이스케이프를 깨뜨린 경우)
+            String reply = text.strip().startsWith("{") ? MODEL_FAILED : safety.sanitize(text);
+            return new AgentResult(defaultStatus, reply, withServerNotes(null, List.of(), toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
                 .stream()
@@ -141,7 +146,7 @@ public class AgentService {
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
         return new AgentResult(status, safety.sanitize(answer.reply()),
-                withServerNotes(answer.assumptions(), toolOutputs), valid, toolOutputs, trace);
+                withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace);
     }
 
     /** 호출 한도에 걸리면 지금까지의 도구 결과만으로 답합니다. TODO: score_courses 결과로 상위 코스 채우기 */
@@ -166,12 +171,36 @@ public class AgentService {
                 + "- 내일은 " + d.plusDays(1) + ", 모레는 " + d.plusDays(2) + "야. 도구에 넘기는 날짜·시각은 이 기준으로 YYYY-MM-DD, YYYY-MM-DDTHH:mm으로 써.\n";
     }
 
-    /** 특보를 확인하지 못했으면 AI 답과 상관없이 안내를 붙입니다 (안전 쪽) */
-    private static List<String> withServerNotes(List<String> assumptions, Map<String, Object> toolOutputs) {
+    static final String NO_FORECAST = "아직 날씨 예보가 없는 날짜라 날씨는 반영하지 못했어요.";
+
+    /**
+     * AI가 빠뜨려도 도구 결과로 확실한 안내는 서버가 붙입니다 (#14, #25).
+     * 특보 확인 실패, 예보 없음, 코스가 원하는 거리보다 짧음, 예상 시간에 쓴 페이스 기준.
+     */
+    private List<String> withServerNotes(List<String> assumptions, List<AgentResult.Recommendation> recs,
+                                         Map<String, Object> toolOutputs) {
         List<String> out = new ArrayList<>(Optional.ofNullable(assumptions).orElse(List.of()));
-        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w && Boolean.FALSE.equals(w.get("warningChecked"))
-                && !out.contains(WeatherWarningService.CHECK_FAILED)) {
-            out.add(WeatherWarningService.CHECK_FAILED);
+        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w) {
+            if (Boolean.FALSE.equals(w.get("warningChecked")) && !out.contains(WeatherWarningService.CHECK_FAILED)) {
+                out.add(WeatherWarningService.CHECK_FAILED);
+            }
+            if (Boolean.FALSE.equals(w.get("forecastAvailable")) && out.stream().noneMatch(a -> a.contains("예보"))) {
+                out.add(NO_FORECAST);
+            }
+        }
+        Map<?, ?> segments = toolOutputs.get("cut_route") instanceof Map<?, ?> m && m.get("segments") instanceof Map<?, ?> sg ? sg : Map.of();
+        Double pace = null;
+        for (AgentResult.Recommendation r : recs) {
+            if (!(segments.get(r.courseId()) instanceof Map<?, ?> seg)) continue;
+            if (seg.get("shortBy") instanceof Number shortBy) {
+                String name = courses.findById(r.courseId()).map(c -> c.name()).orElse(r.courseId());
+                out.add(name + "는 코스 전체가 원하는 거리보다 " + shortBy + "km 짧아요. 코스를 이어 붙이는 기능은 없어요.");
+            }
+            if (pace == null && seg.get("paceMinPerKm") instanceof Number p) pace = p.doubleValue();
+        }
+        if (pace != null && out.stream().noneMatch(a -> a.contains("분/km") || a.contains("페이스"))) {
+            String v = pace == Math.floor(pace) ? String.valueOf(pace.intValue()) : String.valueOf(pace);
+            out.add(pace >= 12 ? "걷기 기준 " + v + "분/km로 계산했어요." : "예상 시간은 페이스 " + v + "분/km 기준이에요.");
         }
         return out;
     }
@@ -185,9 +214,17 @@ public class AgentService {
         int s = text.indexOf('{');
         int e = text.lastIndexOf('}');
         if (s < 0 || e <= s) return null;
+        String json = text.substring(s, e + 1);
         try {
-            return mapper.readValue(text.substring(s, e + 1), FinalAnswer.class);
+            return mapper.readValue(json, FinalAnswer.class);
         } catch (JacksonException ex) {
+            // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
+            String repaired = BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll("");
+            try {
+                if (!repaired.equals(json)) return mapper.readValue(repaired, FinalAnswer.class);
+            } catch (JacksonException ignored) {
+                // 아래에서 기록
+            }
             log.warn("최종 답 JSON 파싱 실패", ex);
             return null;
         }

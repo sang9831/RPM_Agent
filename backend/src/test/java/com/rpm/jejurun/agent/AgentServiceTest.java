@@ -144,6 +144,29 @@ class AgentServiceTest {
     }
 
     @Test
+    void 깨진_유니코드_이스케이프는_고쳐서_읽고_못_읽으면_JSON_원문을_보내지_않는다() {
+        // \\uc77 처럼 4자리가 아닌 이스케이프 (Gemini가 가끔 만듦)
+        fake.text("{\"status\": \"OK\", \"reply\": \"\\ud55c\\ub9bc \\uc77 \uCF54\uC2A4\", \"recommendations\": []}");
+        assertThat(agent.run(ask("한림")).reply()).isEqualTo("\uD55C\uB9BC  \uCF54\uC2A4");
+
+        fake.text("{\"status\": \"OK\", \"reply\": \"끝나지 않은 JSON");
+        assertThat(agent.run(ask("한림")).reply()).isEqualTo(AgentService.MODEL_FAILED);
+    }
+
+    @Test
+    void 페이스_기준과_짧은_코스_안내는_서버가_붙인다() {
+        fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 30))
+            .text("""
+                {"status": "OK", "reply": "바다 코스예요.", "assumptions": [],
+                 "recommendations": [{"courseId": "olle-15b", "reason": "해안"}]}
+                """);
+        AgentResult result = agent.run(ask("애월 30km"));
+        assertThat(result.assumptions())
+                .anySatisfy(a -> assertThat(a).contains("올레 15-B코스는 코스 전체가 원하는 거리보다").contains("짧아요"))
+                .anySatisfy(a -> assertThat(a).contains("페이스 7분/km 기준"));
+    }
+
+    @Test
     void JSON이_아닌_답은_그대로_reply로_돌려준다() {
         fake.text("어느 지역에서 달리실 건가요?");
 
