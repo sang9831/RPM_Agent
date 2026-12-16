@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import com.rpm.jejurun.external.ExternalHttp;
 import java.util.*;
 import java.util.function.BiFunction;
 
@@ -132,29 +133,19 @@ public class GeminiChatModel implements ChatModel {
         }
     }
 
+    /** 호출 한 번의 최대 대기 시간. 넘으면 AgentService가 "잠시 후 다시" 안내 */
+    static final Duration CALL_TIMEOUT = Duration.ofSeconds(60);
+
+    /** 429·5xx(일시 과부하)만 1회 재시도. 시간 초과는 기다린 시간이 두 배가 되므로 재시도하지 않음 */
     private static BiFunction<URI, String, String> defaultHttp(String apiKey) {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-        return (uri, body) -> {
-            try {
-                HttpResponse<String> res = client.send(HttpRequest.newBuilder(uri)
-                                .timeout(Duration.ofSeconds(120))
+        HttpClient client = HttpClient.newBuilder().connectTimeout(ExternalHttp.CONNECT_TIMEOUT).build();
+        return (uri, body) -> ExternalHttp.retry("Gemini", uri, 2, Duration.ofSeconds(2), false, () ->
+                ExternalHttp.body(client.send(HttpRequest.newBuilder(uri)
+                                .timeout(CALL_TIMEOUT)
                                 .header("Content-Type", "application/json")
                                 .header("x-goog-api-key", apiKey)   // 키는 URL이 아니라 헤더로 (로그에 안 남게)
                                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                                 .build(),
-                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                if (res.statusCode() != 200) {
-                    String b = res.body() == null ? "" : res.body().replaceAll("\\s+", " ");
-                    throw new IllegalStateException("Gemini API HTTP " + res.statusCode() + " "
-                            + b.substring(0, Math.min(300, b.length())));
-                }
-                return res.body();
-            } catch (java.io.IOException e) {
-                throw new IllegalStateException("Gemini API 연결 실패: " + e.getMessage(), e);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("중단됨", e);
-            }
-        };
+                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))));
     }
 }

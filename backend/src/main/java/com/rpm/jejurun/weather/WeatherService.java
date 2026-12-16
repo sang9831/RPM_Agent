@@ -1,6 +1,7 @@
 package com.rpm.jejurun.weather;
 
 import com.rpm.jejurun.config.AppProperties;
+import com.rpm.jejurun.external.ExternalHttp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +11,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -53,7 +51,7 @@ public class WeatherService {
 
     @Autowired
     public WeatherService(AppProperties props) {
-        this(props.publicData() == null ? "" : props.publicData().serviceKey(), Clock.system(KST), defaultHttp());
+        this(props.publicData() == null ? "" : props.publicData().serviceKey(), Clock.system(KST), defaultHttp("기상청 단기예보"));
     }
 
     WeatherService(String serviceKey, Clock clock, Function<URI, String> http) {
@@ -204,26 +202,8 @@ public class WeatherService {
         return out;
     }
 
-    /** 공공데이터포털 GET 요청 (기상청 API 공용) */
-    static Function<URI, String> defaultHttp() {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        return uri -> {
-            try {
-                HttpResponse<String> res = client.send(
-                        HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10)).GET().build(),
-                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                if (res.statusCode() != 200) {
-                    // 키 오류는 403과 함께 OpenAPI_ServiceResponse(errMsg)로 옴
-                    String b = res.body() == null ? "" : res.body().replaceAll("\\s+", " ");
-                    throw new IllegalStateException("HTTP " + res.statusCode() + " " + b.substring(0, Math.min(200, b.length())));
-                }
-                return res.body();
-            } catch (java.io.IOException e) {
-                throw new IllegalStateException(e.getMessage(), e);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("중단됨", e);
-            }
-        };
+    /** 공공데이터포털 GET 요청 (기상청·천문연구원 공용). 타임아웃·재시도는 ExternalHttp */
+    static Function<URI, String> defaultHttp(String apiName) {
+        return ExternalHttp.get(apiName, Map.of());
     }
 }

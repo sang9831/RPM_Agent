@@ -48,7 +48,7 @@ public class SunTimesService {
     @Autowired
     public SunTimesService(AppProperties props) {
         this(props.publicData() == null ? "" : props.publicData().serviceKey(),
-                Clock.system(WeatherService.KST), WeatherService.defaultHttp());
+                Clock.system(WeatherService.KST), WeatherService.defaultHttp("천문연구원 출몰시각"));
     }
 
     SunTimesService(String serviceKey, Clock clock, Function<URI, String> http) {

@@ -1,6 +1,7 @@
 package com.rpm.jejurun.place;
 
 import com.rpm.jejurun.config.AppProperties;
+import com.rpm.jejurun.external.ExternalHttp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,11 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -209,6 +206,7 @@ public class PlaceSearchService {
                 out.put("lat", e.getValue()[0]);
                 out.put("lng", e.getValue()[1]);
                 out.put("approximate", true);
+                out.put("message", "장소 검색을 못 해서 " + e.getKey() + " 중심의 대략 위치로 찾았어요");
                 out.put("source", "예시 좌표 (" + why + ")");
                 return out;
             }
@@ -224,23 +222,8 @@ public class PlaceSearchService {
         return out;
     }
 
+    /** 타임아웃·재시도는 ExternalHttp */
     static BiFunction<URI, String, String> defaultHttp() {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        return (uri, auth) -> {
-            try {
-                HttpResponse<String> res = client.send(
-                        HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10)).header("Authorization", auth).GET().build(),
-                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                if (res.statusCode() != 200) {
-                    throw new IllegalStateException("HTTP " + res.statusCode() + " " + res.body());
-                }
-                return res.body();
-            } catch (java.io.IOException e) {
-                throw new IllegalStateException("카카오 API 연결 실패: " + e.getMessage(), e);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("카카오 API 호출 중단", e);
-            }
-        };
+        return (uri, auth) -> ExternalHttp.get("카카오 장소 검색", Map.of("Authorization", auth)).apply(uri);
     }
 }

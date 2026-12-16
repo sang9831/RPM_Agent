@@ -28,7 +28,9 @@ public class ChatModelConfig {
      */
     @Bean
     public AnthropicClient anthropicClient(@Value("${app.anthropic.api-key:}") String apiKey) {
-        AnthropicOkHttpClient.Builder builder = AnthropicOkHttpClient.builder().fromEnv();
+        AnthropicOkHttpClient.Builder builder = AnthropicOkHttpClient.builder().fromEnv()
+                .timeout(java.time.Duration.ofSeconds(60))   // #14: Gemini와 같은 기준
+                .maxRetries(1);
         if (!apiKey.isBlank()) builder.apiKey(apiKey);
         return builder.build();
     }

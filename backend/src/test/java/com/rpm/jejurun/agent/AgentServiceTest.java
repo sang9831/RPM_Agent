@@ -140,4 +140,38 @@ class AgentServiceTest {
         assertThat(result.toolOutputs().get("get_weather").toString()).contains("제주시서부 강풍주의보");
         assertThat(fake.requests()).hasSize(1);   // 특보를 받은 뒤 모델을 다시 부르지 않음
     }
+
+    @Test
+    void AI_호출이_실패하면_500_대신_ERROR와_안내() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", false, "warningChecked", true));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26))
+            .failure(new IllegalStateException("request timed out"));
+
+        AgentResult result = agent.run(ask("한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+        assertThat(result.reply()).isEqualTo(AgentService.MODEL_FAILED);
+        assertThat(result.toolOutputs()).containsKey("get_weather");   // 그때까지 받은 날씨는 화면에 보여 줄 수 있음
+    }
+
+    @Test
+    void 특보를_확인하지_못했으면_서버가_안내를_붙인다() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", false, "warningChecked", false, "warningMessage", WeatherWarningService.CHECK_FAILED));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26))
+            .text("""
+                {"status": "OK", "reply": "한림 쪽 코스예요.", "assumptions": ["오늘 오전 출발로 가정"],
+                 "recommendations": [{"courseId": "olle-15b", "reason": "한림항 출발"}]}
+                """);
+
+        AgentResult result = agent.run(ask("한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.assumptions()).containsExactly("오늘 오전 출발로 가정", WeatherWarningService.CHECK_FAILED);
+    }
 }
