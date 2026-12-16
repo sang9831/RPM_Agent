@@ -174,4 +174,21 @@ class AgentServiceTest {
         assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
         assertThat(result.assumptions()).containsExactly("오늘 오전 출발로 가정", WeatherWarningService.CHECK_FAILED);
     }
+
+    @Test
+    void 요청마다_오늘_날짜를_알려준다() {
+        java.time.Clock clock = java.time.Clock.fixed(
+                java.time.LocalDateTime.of(2026, 12, 16, 13, 45, 30).atZone(WeatherService.KST).toInstant(), WeatherService.KST);
+        assertThat(AgentService.now(clock))
+                .contains("지금은 2026-12-16 (수) 13:45, 한국 시간이야.", "내일은 2026-12-17, 모레는 2026-12-18야.");
+
+        agent.setClock(clock);
+        try {
+            fake.text("어느 지역에서 달리실 건가요?");
+            agent.run(ask("내일 아침 달리고 싶어요"));
+            assertThat(fake.requests().getFirst().system().orElseThrow().toString()).contains("내일은 2026-12-17");
+        } finally {
+            agent.setClock(java.time.Clock.system(WeatherService.KST));
+        }
+    }
 }
