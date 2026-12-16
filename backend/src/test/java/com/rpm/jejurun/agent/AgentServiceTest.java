@@ -130,14 +130,14 @@ class AgentServiceTest {
         when(weatherService.forecast(anyDouble(), anyDouble(), any()))
                 .thenReturn(Map.of("forecastAvailable", true, "warning", false));
         when(weatherWarnings.check(anyDouble(), anyDouble()))
-                .thenReturn(Map.of("warning", true, "warningType", "제주도서부 강풍주의보", "warningChecked", true));
+                .thenReturn(Map.of("warning", true, "warningType", "제주시서부 강풍주의보", "warningChecked", true));
         fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26, "datetime", "2026-12-17T07:00"));
 
         AgentResult result = agent.run(ask("내일 아침 한림에서 달리기"));
 
         assertThat(result.status()).isEqualTo(AgentResult.Status.WEATHER_WARNING);
         assertThat(result.recommendations()).isEmpty();
-        assertThat(result.toolOutputs().get("get_weather").toString()).contains("제주도서부 강풍주의보");
+        assertThat(result.toolOutputs().get("get_weather").toString()).contains("제주시서부 강풍주의보");
         assertThat(fake.requests()).hasSize(1);   // 특보를 받은 뒤 모델을 다시 부르지 않음
     }
 }
