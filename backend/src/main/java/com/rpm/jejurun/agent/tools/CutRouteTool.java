@@ -6,6 +6,7 @@ import com.rpm.jejurun.config.EstimateProperties;
 import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.course.GeoUtils;
+import com.rpm.jejurun.course.RouteProfile;
 import com.rpm.jejurun.weather.SunTimesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -203,24 +204,12 @@ public class CutRouteTool implements AgentTool {
     }
 
     static double[] cumulativeKm(List<double[]> route) {
-        double[] cum = new double[route.size()];
-        for (int i = 1; i < route.size(); i++) {
-            double[] a = route.get(i - 1), b = route.get(i);
-            cum[i] = cum[i - 1] + GeoUtils.haversineKm(a[0], a[1], b[0], b[1]);
-        }
-        return cum;
+        return RouteProfile.cumulativeKm(route);
     }
 
     /** from~to 구간 길이 중 해안선 coastNearM 안을 지나는 비율. 데이터 없으면 null */
     Double coastRatio(Course c, double[] cum, int from, int to) {
-        List<Integer> d = c.routeCoastM();
-        if (d == null || d.size() != c.route().size() || to <= from) return null;
-        double near = 0;
-        for (int k = from + 1; k <= to; k++) {
-            if ((d.get(k - 1) + d.get(k)) / 2.0 <= est.coastNearM()) near += cum[k] - cum[k - 1];
-        }
-        double len = cum[to] - cum[from];
-        return len > 0 ? near / len : null;
+        return RouteProfile.coastRatio(c, cum, from, to, est.coastNearM());
     }
 
     /** build_courses.py elevation_gain과 같은 방식: 기준점보다 5m 이상 오르면 더하고, 5m 이상 내려가면 기준점을 낮춤 */

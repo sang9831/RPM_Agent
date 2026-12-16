@@ -34,6 +34,13 @@ app:
     range-ratio: 0.10
     coast-near-m: 300
     coast-weight-km: 3
+  # 추천 점수 규칙 (#16, 기획서 "추천 점수 규칙"). 빠진 값은 ScoreProperties 기본값
+  score:
+    strong-wind-ms: 9
+    rain-prob: 60
+    hot-c: 28
+    short-course-km: 10
+    long-coast-km: 10
   public-data:
     service-key: ${DATA_GO_KR_SERVICE_KEY:}
   kakao:
