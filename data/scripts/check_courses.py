@@ -124,6 +124,11 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
     for field in ("id", "name", "officialName", "category", "type", "region"):
         if not c.get(field):
             err(f"{field} 없음")
+    # 경로 지점별 값(#17)은 route와 길이가 같아야 구간 자르기에서 쓸 수 있다
+    for field in ("routeEle", "routeCoastM"):
+        values = c.get(field)
+        if values is not None and len(values) != len(c.get("route") or []):
+            err(f"{field} 길이 {len(values)} ≠ route 길이 {len(c.get('route') or [])}")
     if c.get("category") not in CATEGORIES:
         err(f"category 값 이상: {c.get('category')}")
     if c.get("type") not in TYPES:

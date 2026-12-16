@@ -18,7 +18,12 @@ export default function CourseCards({ warning, warningType, picks, onSelect }) {
       {picks.map((pick) => {
         const { rec, course, segment } = pick;
         const km = segment?.distanceKm ?? course.lengthKm;
-        const minutes = segment?.estMinutes;
+        // 예상 시간은 범위로 (오르막·노면 보정, ±10%). 예전 결과처럼 범위가 없으면 한 값
+        const minutes =
+          segment?.estMinutesMin != null && segment?.estMinutesMax != null
+            ? `${segment.estMinutesMin}~${segment.estMinutesMax}`
+            : segment?.estMinutes;
+        const mode = segment?.paceMinPerKm >= 12 ? "걷기" : "러닝";
         return (
           <div
             key={course.id}
@@ -31,7 +36,7 @@ export default function CourseCards({ warning, warningType, picks, onSelect }) {
             <h3>{course.name}</h3>
             <div className="meta">
               {km}km{segment?.roundTrip ? " 왕복" : ""}
-              {minutes ? ` · 러닝 약 ${minutes}분` : ""} · 오르막 {climbLabel(course.tags?.climb)}
+              {minutes ? ` · ${mode} 약 ${minutes}분` : ""} · 오르막 {climbLabel(course.tags?.climb)}
             </div>
             <p className="reason">{rec.reason}</p>
             <div className="caution">{cautionsOf(course, segment).join(" · ")}</div>

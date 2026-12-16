@@ -21,6 +21,8 @@ public record Course(
         Integer elevationGainM,    // GPX 누적 오르막 (m)
         String gpx,
         List<double[]> route,
+        List<Integer> routeEle,    // route 지점별 스무딩한 고도 m (구간 오르막 계산). 없으면 null
+        List<Integer> routeCoastM, // route 지점별 해안선까지 거리 m, 3000에서 자름 (© OpenStreetMap contributors, ODbL)
         String lengthNote,         // lengthKm와 gpxKm가 10% 넘게 다를 때 처리 기록 (없으면 null)
         String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
         String sourceUrl,          // 출처
