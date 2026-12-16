@@ -14,6 +14,7 @@
 - 태그 근거 (#6): 볼거리는 CSV 경유지·길소개에 있는 이름, 계절은 CSV에 근거 단어가 있을 때만,
   바다·섬 코스가 해수욕장을 지나면 여름, 숲길은 해안 방향 없음,
   늦은 오후 주의는 CSV 안내(오후·곶자왈)·흙길 숲길·섬 코스면 반드시 true
+- 차량 통행: carTraffic은 carSections(차도 구간)가 있을 때만 true, 구간은 경로 길이 안에서 순서대로 (#7)
 - GPX 길이와 CSV 총길이가 10% 넘게 다르면 lengthNote(처리 기록)가 있어야 함. 없으면 경고
 
 오류가 하나라도 있으면 종료 코드 1. 경고(GPX 길이와 CSV 총길이 차이 등)는 출력만 한다.
@@ -84,6 +85,22 @@ def check_tag_basis(c: dict, err) -> None:
         err("해수욕장을 지나는 바다·섬 코스인데 계절에 SUMMER 없음")
     if c.get("type") == "FOREST" and tags.get("coast"):
         err(f"숲길인데 해안 방향 {tags.get('coast')}")
+
+    sections = tags.get("carSections")
+    if not isinstance(sections, list):
+        err("tags.carSections가 목록이 아님")
+    else:
+        if tags.get("carTraffic") != bool(sections):
+            err(f"carTraffic {tags.get('carTraffic')}인데 차도 구간 {len(sections)}개")
+        gpx_km = c.get("gpxKm") or 0
+        prev = -1.0
+        for s in sections:
+            lo, hi = s.get("fromKm"), s.get("toKm")
+            if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and prev <= lo < hi <= gpx_km + 0.1):
+                err(f"차도 구간 범위 이상: {s} (경로 {gpx_km}km)")
+            if not s.get("road"):
+                err(f"차도 구간에 도로 이름 없음: {s}")
+            prev = hi if isinstance(hi, (int, float)) else prev
 
     reasons = []
     if "오후" in (c.get("description") or ""):

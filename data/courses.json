@@ -46,6 +46,23 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 2.6,
+            "toKm": 2.8,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 8.5,
+            "toKm": 8.7,
+            "road": "종달로1길"
+          },
+          {
+            "fromKm": 9.8,
+            "toKm": 10.0,
+            "road": "해맞이해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "별방진",
@@ -815,6 +832,18 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 3.3,
+            "toKm": 5.1,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 16.2,
+            "toKm": 16.5,
+            "road": "해맞이해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "김녕리해수욕장",
@@ -1958,6 +1987,28 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.7,
+            "toKm": 2.2,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 3.4,
+            "toKm": 3.9,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 4.9,
+            "toKm": 5.4,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 11.1,
+            "toKm": 11.6,
+            "road": "조천우회로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "함덕해수욕장",
@@ -3220,7 +3271,19 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.1,
+            "toKm": 0.8,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 9.1,
+            "toKm": 9.9,
+            "road": "추자로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "장작평사몽돌해변",
@@ -4105,7 +4168,29 @@
         "coast": "WEST",
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 3.7,
+            "toKm": 4.1,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 4.6,
+            "toKm": 4.8,
+            "road": "오지박길"
+          },
+          {
+            "fromKm": 7.3,
+            "toKm": 8.2,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 10.8,
+            "toKm": 11.2,
+            "road": "1114번 도로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "봉글레산",
@@ -4998,6 +5083,13 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 7.3,
+            "toKm": 8.9,
+            "road": "감수북길"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "사라봉",
@@ -6067,6 +6159,38 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "광성로"
+          },
+          {
+            "fromKm": 5.4,
+            "toKm": 6.1,
+            "road": "태우해안로"
+          },
+          {
+            "fromKm": 6.7,
+            "toKm": 7.3,
+            "road": "태우해안로"
+          },
+          {
+            "fromKm": 7.8,
+            "toKm": 8.7,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 10.4,
+            "toKm": 11.5,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 12.5,
+            "toKm": 14.8,
+            "road": "서해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "무수천",
@@ -6952,6 +7076,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 1.5,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 2.6,
+            "toKm": 4.7,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 11.2,
+            "toKm": 11.6,
+            "road": "항파두리로"
+          },
+          {
+            "fromKm": 15.4,
+            "toKm": 15.7,
+            "road": "광성로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "구엄리돌염전",
@@ -8411,6 +8557,23 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 2.7,
+            "toKm": 5.0,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 12.4,
+            "toKm": 12.8,
+            "road": "애월해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "곽지해수욕장",
@@ -9370,7 +9533,34 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 1.6,
+            "toKm": 1.9,
+            "road": "대원10길"
+          },
+          {
+            "fromKm": 8.7,
+            "toKm": 9.1,
+            "road": "중산간서로"
+          },
+          {
+            "fromKm": 10.9,
+            "toKm": 11.6,
+            "road": "애납로"
+          },
+          {
+            "fromKm": 14.7,
+            "toKm": 14.9,
+            "road": "고내로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "납읍숲길",
@@ -10326,6 +10516,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "저지곶자왈",
@@ -11335,6 +11526,23 @@
         ],
         "surface": "TRAIL",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.2,
+            "toKm": 1.5,
+            "road": "용금로"
+          },
+          {
+            "fromKm": 15.6,
+            "toKm": 15.9,
+            "road": "한림로"
+          },
+          {
+            "fromKm": 18.6,
+            "toKm": 18.8,
+            "road": "한림해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "월령선인장자생지",
@@ -13014,7 +13222,19 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 6.7,
+            "toKm": 7.6,
+            "road": "낙원로"
+          },
+          {
+            "fromKm": 14.4,
+            "toKm": 14.7,
+            "road": "중산간서로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "순례자의교회",
@@ -14419,7 +14639,49 @@
         "coast": "WEST",
         "seasons": [],
         "surface": "ROCKY",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.7,
+            "toKm": 1.0,
+            "road": "암반수마농로"
+          },
+          {
+            "fromKm": 4.5,
+            "toKm": 4.9,
+            "road": "무릉도원로"
+          },
+          {
+            "fromKm": 6.3,
+            "toKm": 6.7,
+            "road": "도원남로"
+          },
+          {
+            "fromKm": 8.1,
+            "toKm": 8.3,
+            "road": "노을해안로"
+          },
+          {
+            "fromKm": 8.6,
+            "toKm": 8.9,
+            "road": "도원로"
+          },
+          {
+            "fromKm": 9.7,
+            "toKm": 10.3,
+            "road": "도원로17번길"
+          },
+          {
+            "fromKm": 12.3,
+            "toKm": 14.1,
+            "road": "노을해안로"
+          },
+          {
+            "fromKm": 15.9,
+            "toKm": 16.1,
+            "road": "한경해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "녹남봉",
@@ -15392,7 +15654,29 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 2.4,
+            "toKm": 2.7,
+            "road": "동일하모로149번길"
+          },
+          {
+            "fromKm": 6.7,
+            "toKm": 7.1,
+            "road": "추사로247번길"
+          },
+          {
+            "fromKm": 9.3,
+            "toKm": 10.1,
+            "road": "추사로247번길"
+          },
+          {
+            "fromKm": 16.7,
+            "toKm": 17.4,
+            "road": "중산간서로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "모슬봉",
@@ -16893,6 +17177,7 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "가파도",
@@ -17303,6 +17588,28 @@
         ],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.2,
+            "road": "화순해안로"
+          },
+          {
+            "fromKm": 3.4,
+            "toKm": 5.0,
+            "road": "형제해안로"
+          },
+          {
+            "fromKm": 6.1,
+            "toKm": 7.2,
+            "road": "형제해안로"
+          },
+          {
+            "fromKm": 13.9,
+            "toKm": 14.4,
+            "road": "최남단해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "산방연대",
@@ -18369,7 +18676,14 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 11.2,
+            "toKm": 11.8,
+            "road": "화순해안로106번길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "군산오름",
@@ -19323,6 +19637,33 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 7.5,
+            "toKm": 7.7,
+            "road": "중문관광로"
+          },
+          {
+            "fromKm": 9.1,
+            "toKm": 10.0,
+            "road": "중문관광로72번길"
+          },
+          {
+            "fromKm": 10.5,
+            "toKm": 10.7,
+            "road": "중문관광로"
+          },
+          {
+            "fromKm": 12.2,
+            "toKm": 12.6,
+            "road": "예래로141번길"
+          },
+          {
+            "fromKm": 18.1,
+            "toKm": 18.4,
+            "road": "난드르로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "대포주상절리",
@@ -20495,6 +20836,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.6,
+            "road": "김정문화로"
+          },
+          {
+            "fromKm": 8.2,
+            "toKm": 9.4,
+            "road": "서호호근로"
+          },
+          {
+            "fromKm": 11.3,
+            "toKm": 11.7,
+            "road": "호근서호로"
+          },
+          {
+            "fromKm": 13.1,
+            "toKm": 13.8,
+            "road": "하논로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "엉또폭포",
@@ -21565,6 +21928,13 @@
         "seasons": [],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.4,
+            "road": "태평로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "외돌개",
@@ -25026,6 +25396,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 2.2,
+            "road": "쇠소깍로"
+          },
+          {
+            "fromKm": 4.0,
+            "toKm": 4.2,
+            "road": "보목로70번길"
+          },
+          {
+            "fromKm": 8.2,
+            "toKm": 8.7,
+            "road": "소암로"
+          },
+          {
+            "fromKm": 9.7,
+            "toKm": 10.1,
+            "road": "중정로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "쇠소깍",
@@ -25895,6 +26287,13 @@
         ],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 11.8,
+            "toKm": 12.2,
+            "road": "하신로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "큰엉",
@@ -27156,6 +27555,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.4,
+            "toKm": 2.6,
+            "road": "민속해안로"
+          },
+          {
+            "fromKm": 3.0,
+            "toKm": 6.2,
+            "road": "민속해안로"
+          },
+          {
+            "fromKm": 9.5,
+            "toKm": 9.8,
+            "road": "토산중앙로"
+          },
+          {
+            "fromKm": 11.6,
+            "toKm": 12.5,
+            "road": "태신해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "당케포구",
@@ -28612,6 +29033,23 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.2,
+            "toKm": 0.6,
+            "road": "환해장성로"
+          },
+          {
+            "fromKm": 2.7,
+            "toKm": 5.5,
+            "road": "환해장성로"
+          },
+          {
+            "fromKm": 13.4,
+            "toKm": 13.7,
+            "road": "표선백사로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "신산환해장성",
@@ -29400,7 +29838,34 @@
           "AUTUMN"
         ],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.1,
+            "toKm": 0.8,
+            "road": "온평포구로62번길"
+          },
+          {
+            "fromKm": 7.9,
+            "toKm": 8.2,
+            "road": "독자봉로"
+          },
+          {
+            "fromKm": 11.7,
+            "toKm": 12.5,
+            "road": "삼달로"
+          },
+          {
+            "fromKm": 13.8,
+            "toKm": 14.1,
+            "road": "일주동로"
+          },
+          {
+            "fromKm": 18.3,
+            "toKm": 18.9,
+            "road": "일주동로5661번길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "통오름",
@@ -30766,7 +31231,19 @@
           "WINTER"
         ],
         "surface": "PAVED",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 4.7,
+            "toKm": 5.1,
+            "road": "고성동서로"
+          },
+          {
+            "fromKm": 10.7,
+            "toKm": 11.2,
+            "road": "혼인지로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "식산봉",
@@ -31672,6 +32149,28 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.6,
+            "toKm": 2.4,
+            "road": "우도해안길"
+          },
+          {
+            "fromKm": 2.8,
+            "toKm": 3.1,
+            "road": "우도해안길"
+          },
+          {
+            "fromKm": 5.2,
+            "toKm": 7.9,
+            "road": "조일길"
+          },
+          {
+            "fromKm": 10.2,
+            "toKm": 10.4,
+            "road": "우도해안길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "하고수동해수욕장",
@@ -32366,6 +32865,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 5.2,
+            "toKm": 6.0,
+            "road": "용눈이오름로"
+          },
+          {
+            "fromKm": 9.0,
+            "toKm": 9.4,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 9.8,
+            "toKm": 10.5,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 10.9,
+            "toKm": 11.4,
+            "road": "한도로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "말미오름",
@@ -33490,6 +34011,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "천아계곡",
@@ -34534,6 +35056,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "돌오름",
@@ -35280,6 +35803,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "도순천",
@@ -36278,6 +36802,7 @@
         ],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "시오름",
@@ -37861,6 +38386,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "수악",
@@ -39792,6 +40318,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "시험림길",
@@ -40599,6 +41126,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "사려니숲길"
@@ -41263,6 +41791,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "사려니숲길주차장",
@@ -41781,6 +42310,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "셋개오리",
