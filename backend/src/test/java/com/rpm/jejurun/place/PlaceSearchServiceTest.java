@@ -1,81 +1,102 @@
 package com.rpm.jejurun.place;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import org.assertj.core.api.InstanceOfAssertFactories;
+import java.util.function.BiFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** 실제 카카오 응답(2026-12-16 조회)을 src/test/resources/kakao에 두고 씀 */
 class PlaceSearchServiceTest {
 
-    /** 카카오 키워드 검색 응답 형식 (x=경도, y=위도 문자열). 값은 형식 확인용 */
-    private static String docs(String... docs) {
-        return """
-                {"documents":[%s],"meta":{"is_end":true,"pageable_count":%d,"total_count":%d}}"""
-                .formatted(String.join(",", docs), docs.length, docs.length);
-    }
-
-    private static String doc(String name, String road, String addr, double lat, double lng) {
-        return """
-                {"address_name":"%s","category_group_code":"","category_name":"여행 > 관광,명소","distance":"","id":"1",
-                 "phone":"","place_name":"%s","place_url":"","road_address_name":"%s","x":"%s","y":"%s"}"""
-                .formatted(addr, name, road, lng, lat);
+    private static String resource(String name) {
+        try (InputStream in = PlaceSearchServiceTest.class.getClassLoader().getResourceAsStream("kakao/" + name)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String query(URI uri) {
         return URLDecoder.decode(uri.getRawQuery(), StandardCharsets.UTF_8);
     }
 
-    @Test
-    void 제주_범위로_찾아_상위_1개와_후보를_준다() {
-        List<URI> calls = new ArrayList<>();
-        List<String> auths = new ArrayList<>();
-        String body = docs(
-                doc("협재해수욕장", "", "제주특별자치도 제주시 한림읍 협재리 2497-1", 33.394, 126.239),
-                doc("협재해수욕장 주차장", "제주특별자치도 제주시 한림읍 한림로 329-10", "", 33.393, 126.240));
-        PlaceSearchService s = new PlaceSearchService("rest-key", (uri, auth) -> { calls.add(uri); auths.add(auth); return body; });
-
-        Map<String, Object> r = s.geocode("협재해수욕장");
-        assertThat(r).containsEntry("found", true).containsEntry("name", "협재해수욕장")
-                .containsEntry("lat", 33.394).containsEntry("lng", 126.239)
-                .containsEntry("address", "제주특별자치도 제주시 한림읍 협재리 2497-1")
-                .containsEntry("source", "카카오 장소 검색");
-        assertThat(r.get("candidates")).asInstanceOf(InstanceOfAssertFactories.LIST)
-                .containsExactly("협재해수욕장 주차장 (제주특별자치도 제주시 한림읍 한림로 329-10)");
-
-        s.geocode("협재해수욕장");   // 캐시
-        assertThat(calls).hasSize(1);
-        assertThat(auths).containsExactly("KakaoAK rest-key");
-        assertThat(calls.getFirst().getPath()).isEqualTo("/v2/local/search/keyword.json");
-        assertThat(query(calls.getFirst())).contains("query=협재해수욕장", "rect=126.0,33.0,127.0,34.05", "size=5");
+    /** 요청 주소·검색어로 실제 응답 파일을 고름 */
+    private static BiFunction<URI, String, String> kakao(List<URI> calls) {
+        return (uri, auth) -> {
+            calls.add(uri);
+            assertThat(auth).isEqualTo("KakaoAK rest-key");
+            String q = query(uri);
+            boolean address = uri.getPath().endsWith("/address.json"), rect = q.contains("rect=");
+            if (q.contains("query=애월")) return resource("address-aewol.json");
+            if (q.contains("query=성산")) return resource("address-seongsan.json");
+            if (q.contains("query=협재해수욕장")) {
+                return resource(address ? "address-empty.json" : rect ? "keyword-hyeopjae-jeju.json" : "keyword-hyeopjae-all.json");
+            }
+            if (q.contains("query=해운대")) {
+                return resource(address ? "address-haeundae.json" : rect ? "keyword-haeundae-jeju.json" : "keyword-haeundae-all.json");
+            }
+            return resource(address ? "address-empty.json" : "keyword-empty.json");
+        };
     }
 
     @Test
-    void 제주에_없고_제주_밖에서_나오면_outsideJeju() {
+    void 지역_이름은_읍면동_중심_좌표() {
         List<URI> calls = new ArrayList<>();
-        PlaceSearchService s = new PlaceSearchService("k", (uri, auth) -> {
-            calls.add(uri);
-            return uri.getRawQuery().contains("rect=") ? docs()
-                    : docs(doc("해운대해수욕장", "", "부산 해운대구 우동", 35.1587, 129.1604));
-        });
-        Map<String, Object> r = s.geocode("해운대");
+        PlaceSearchService s = new PlaceSearchService("rest-key", kakao(calls));
+
+        // 키워드 검색이면 "올레길 16코스" 시작점이 먼저 나오는 경우
+        assertThat(s.geocode("애월")).containsEntry("found", true).containsEntry("region", true)
+                .containsEntry("name", "제주특별자치도 제주시 애월읍");
+        // 서울 성산동 등 다른 지역이 먼저 나와도 제주 성산읍을 고름
+        assertThat(s.geocode("성산")).containsEntry("name", "제주특별자치도 서귀포시 성산읍");
+        assertThat(calls).hasSize(2);
+        assertThat(calls.getFirst().getPath()).isEqualTo("/v2/local/search/address.json");
+    }
+
+    @Test
+    void 장소_이름은_제주_상위_1개와_후보() {
+        List<URI> calls = new ArrayList<>();
+        PlaceSearchService s = new PlaceSearchService("rest-key", kakao(calls));
+
+        Map<String, Object> r = s.geocode("협재해수욕장");
+        assertThat(r).containsEntry("found", true).containsEntry("name", "협재해수욕장")
+                .containsEntry("address", "제주특별자치도 제주시 한림읍 협재리")
+                .containsEntry("source", "카카오 장소 검색");
+        assertThat((double) r.get("lat")).isBetween(33.39, 33.40);
+        assertThat((double) r.get("lng")).isBetween(126.23, 126.25);
+        assertThat(r.get("candidates")).asInstanceOf(InstanceOfAssertFactories.LIST).hasSize(4)
+                .first().asString().startsWith("협재해수욕장 1주차장");
+
+        s.geocode("협재해수욕장");   // 캐시
+        assertThat(calls).hasSize(3);   // 주소 1 + 키워드(제주, 전국) 2
+        assertThat(query(calls.get(1))).contains("rect=126.0,33.0,127.0,34.05", "size=5");
+        assertThat(query(calls.get(2))).doesNotContain("rect=");
+    }
+
+    @Test
+    void 전국_결과가_훨씬_많고_1위가_제주_밖이면_outsideJeju() {
+        // 제주 범위로는 "해운대양곱창" 등 4건, 전국은 해운대해수욕장 등 28,484건
+        Map<String, Object> r = new PlaceSearchService("rest-key", kakao(new ArrayList<>())).geocode("해운대");
         assertThat(r).containsEntry("found", false).containsEntry("outsideJeju", true)
                 .containsEntry("outsideName", "해운대해수욕장 (부산 해운대구 우동)");
-        assertThat(calls).hasSize(2);
-        assertThat(query(calls.get(1))).doesNotContain("rect=");
+        assertThat(r.get("jejuCandidates")).asInstanceOf(InstanceOfAssertFactories.LIST).hasSize(4);
     }
 
     @Test
     void 어디에도_없으면_found_false() {
-        PlaceSearchService s = new PlaceSearchService("k", (uri, auth) -> docs());
-        assertThat(s.geocode("없는장소이름")).containsEntry("found", false).doesNotContainKey("outsideJeju");
+        assertThat(new PlaceSearchService("rest-key", kakao(new ArrayList<>())).geocode("없는장소이름xyz"))
+                .containsEntry("found", false).doesNotContainKey("outsideJeju");
     }
 
     @Test
@@ -88,14 +109,16 @@ class PlaceSearchServiceTest {
         int[] n = {0};
         PlaceSearchService failing = new PlaceSearchService("k", (uri, auth) -> {
             n[0]++;
-            throw new IllegalStateException("HTTP 401 {\"errorType\":\"AccessDeniedError\"}");
+            throw new IllegalStateException("HTTP 401");
         });
         assertThat(failing.geocode("성산일출봉")).containsEntry("name", "성산")
                 .containsEntry("source", "예시 좌표 (카카오 장소 검색 실패)");
         failing.geocode("성산일출봉");
         assertThat(n[0]).isEqualTo(2);   // 실패는 캐시하지 않음
 
-        PlaceSearchService errorBody = new PlaceSearchService("k", (uri, auth) -> "{\"errorType\":\"AccessDeniedError\",\"message\":\"cannot find appKey\"}");
-        assertThat(errorBody.geocode("중문")).containsEntry("approximate", true);
+        // 실제로 받은 오류: 앱의 카카오맵 사용 설정이 꺼져 있을 때 (HTTP 403)
+        String disabled = "{\"errorType\":\"NotAuthorizedError\",\"message\":\"App(test) disabled OPEN_MAP_AND_LOCAL service.\"}";
+        assertThat(new PlaceSearchService("k", (uri, auth) -> disabled).geocode("중문"))
+                .containsEntry("approximate", true);
     }
 }

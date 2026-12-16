@@ -1,0 +1,135 @@
+{
+ "documents": [
+  {
+   "address": {
+    "address_name": "서울 마포구 성산동",
+    "b_code": "1144012500",
+    "h_code": "",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "서울",
+    "region_2depth_name": "마포구",
+    "region_3depth_h_name": "",
+    "region_3depth_name": "성산동",
+    "sub_address_no": "",
+    "x": "126.909284812172",
+    "y": "37.5628827605386"
+   },
+   "address_name": "서울 마포구 성산동",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "126.909284812172",
+   "y": "37.5628827605386"
+  },
+  {
+   "address": {
+    "address_name": "서울 마포구 성산1동",
+    "b_code": "",
+    "h_code": "1144072000",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "서울",
+    "region_2depth_name": "마포구",
+    "region_3depth_h_name": "성산1동",
+    "region_3depth_name": "",
+    "sub_address_no": "",
+    "x": "126.907889758423",
+    "y": "37.5633862382559"
+   },
+   "address_name": "서울 마포구 성산1동",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "126.907889758423",
+   "y": "37.5633862382559"
+  },
+  {
+   "address": {
+    "address_name": "서울 마포구 성산2동",
+    "b_code": "",
+    "h_code": "1144073000",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "서울",
+    "region_2depth_name": "마포구",
+    "region_3depth_h_name": "성산2동",
+    "region_3depth_name": "",
+    "sub_address_no": "",
+    "x": "126.908969977715",
+    "y": "37.5686128513415"
+   },
+   "address_name": "서울 마포구 성산2동",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "126.908969977715",
+   "y": "37.5686128513415"
+  },
+  {
+   "address": {
+    "address_name": "강원특별자치도 강릉시 성산면",
+    "b_code": "5115031000",
+    "h_code": "5115031000",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "강원특별자치도",
+    "region_2depth_name": "강릉시",
+    "region_3depth_h_name": "성산면",
+    "region_3depth_name": "성산면",
+    "sub_address_no": "",
+    "x": "128.832100896917",
+    "y": "37.7187235115627"
+   },
+   "address_name": "강원특별자치도 강릉시 성산면",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "128.832100896917",
+   "y": "37.7187235115627"
+  },
+  {
+   "address": {
+    "address_name": "경남 창원시 성산구",
+    "b_code": "4812300000",
+    "h_code": "4812300000",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "경남",
+    "region_2depth_name": "창원시 성산구",
+    "region_3depth_h_name": "",
+    "region_3depth_name": "",
+    "sub_address_no": "",
+    "x": "128.702788308501",
+    "y": "35.1984113027034"
+   },
+   "address_name": "경남 창원시 성산구",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "128.702788308501",
+   "y": "35.1984113027034"
+  },
+  {
+   "address": {
+    "address_name": "제주특별자치도 서귀포시 성산읍",
+    "b_code": "5013025900",
+    "h_code": "5013025900",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "제주특별자치도",
+    "region_2depth_name": "서귀포시",
+    "region_3depth_h_name": "성산읍",
+    "region_3depth_name": "성산읍",
+    "sub_address_no": "",
+    "x": "126.911008568553",
+    "y": "33.4422319176823"
+   },
+   "address_name": "제주특별자치도 서귀포시 성산읍",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "126.911008568553",
+   "y": "33.4422319176823"
+  }
+ ],
+ "meta": {
+  "is_end": true,
+  "pageable_count": 6,
+  "total_count": 6
+ }
+}

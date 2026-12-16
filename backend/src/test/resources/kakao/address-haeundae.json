@@ -1,0 +1,30 @@
+{
+ "documents": [
+  {
+   "address": {
+    "address_name": "부산 해운대구",
+    "b_code": "2635000000",
+    "h_code": "2635000000",
+    "main_address_no": "",
+    "mountain_yn": "N",
+    "region_1depth_name": "부산",
+    "region_2depth_name": "해운대구",
+    "region_3depth_h_name": "",
+    "region_3depth_name": "",
+    "sub_address_no": "",
+    "x": "129.163596084009",
+    "y": "35.1630666685464"
+   },
+   "address_name": "부산 해운대구",
+   "address_type": "REGION",
+   "road_address": null,
+   "x": "129.163596084009",
+   "y": "35.1630666685464"
+  }
+ ],
+ "meta": {
+  "is_end": true,
+  "pageable_count": 1,
+  "total_count": 1
+ }
+}
