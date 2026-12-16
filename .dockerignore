@@ -1,0 +1,13 @@
+# docker build 컨텍스트(저장소 루트)에서 뺄 것
+.git
+.github
+.claude
+**/node_modules
+frontend/dist
+backend/build
+backend/.gradle
+data/raw
+**/.env
+**/.env.*
+!**/.env.example
+docs

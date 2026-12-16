@@ -1,0 +1,43 @@
+# 서버에서 쓰는 compose (#35). deploy.sh가 이 파일로 blue-green 배포를 합니다.
+# 직접 `docker compose up -d`(서비스 이름 없이)를 하면 blue·green이 같이 새로 떠서 무중단이 깨지니
+# 배포는 항상 ./deploy.sh로 하세요.
+name: rpm-agent
+
+x-backend: &backend
+  image: ghcr.io/sang9831/rpm-agent-backend:${TAG:-latest}
+  restart: unless-stopped
+  env_file: .env
+  # graceful shutdown(70초)보다 길게: 처리 중인 추천 요청을 끝내고 내려가도록
+  stop_grace_period: 80s
+  mem_limit: ${BACKEND_MEM_LIMIT:-1g}
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?deploy/.env에 DOMAIN을 넣어 주세요 (예: 140-238-1-2.sslip.io)}
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - site:/srv/site:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  backend-blue: *backend
+  backend-green: *backend
+
+  # 화면 파일을 site 볼륨에 복사하고 끝나는 컨테이너 (deploy.sh가 run --rm으로 실행)
+  web:
+    image: ghcr.io/sang9831/rpm-agent-web:${TAG:-latest}
+    profiles: ["publish"]
+    volumes:
+      - site:/srv/site
+
+volumes:
+  site:
+  caddy_data:   # 인증서. 지우면 다시 발급받음 (Let's Encrypt 발급 횟수 제한 주의)
+  caddy_config:
