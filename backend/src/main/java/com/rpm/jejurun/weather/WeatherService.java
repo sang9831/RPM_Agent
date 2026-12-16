@@ -21,10 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * 날씨·일출일몰.
+ * 날씨. (일출·일몰은 SunTimesService, 기상특보는 WeatherWarningService)
  * 날씨는 기상청 단기예보 조회서비스(공공데이터포털, DATA_GO_KR_SERVICE_KEY)로 가져옵니다 (#10).
  * TODO
- *  - 한국천문연구원 출몰시각 정보 (#12)
  *  - 타임아웃·재시도·대체 응답 (#14)
  */
 @Service
@@ -97,11 +96,6 @@ public class WeatherService {
         out.put("warningType", null);
         out.put("source", "기상청 단기예보 " + base.format(YMD) + " " + base.format(HM) + " 발표");
         return out;
-    }
-
-    public Map<String, Object> sunTimes(String date) {
-        LocalDate d = date == null ? LocalDate.now(clock) : LocalDate.parse(date);
-        return Map.of("date", d.toString(), "sunrise", "07:30", "sunset", "17:30", "sampleData", true);
     }
 
     // ---- 기상청 단기예보 ----
