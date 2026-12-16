@@ -11,7 +11,12 @@ app:
     api-key: ${ANTHROPIC_API_KEY:}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   data-dir: ${DATA_DIR:../data}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
   agent:
+    # anthropic | gemini. 비우면 Gemini 키만 있을 때 gemini (ChatModelConfig)
+    provider: ${AGENT_PROVIDER:}
     model: claude-opus-5-5
     max-tokens: 16000
     max-tool-calls: 15

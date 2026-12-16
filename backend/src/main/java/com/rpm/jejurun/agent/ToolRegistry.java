@@ -1,7 +1,5 @@
 package com.rpm.jejurun.agent;
 
-import com.anthropic.core.JsonValue;
-import com.anthropic.models.messages.Tool;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,9 +16,9 @@ public class ToolRegistry {
         this.tools = tools.stream().collect(Collectors.toMap(AgentTool::name, Function.identity()));
     }
 
-    /** Claude API에 넘길 도구 정의 */
-    public List<Tool> definitions() {
-        return tools.values().stream().map(this::toDefinition).toList();
+    /** 모델에 넘길 도구 목록 (형식 변환은 ChatModel 구현체가 함) */
+    public List<AgentTool> all() {
+        return List.copyOf(tools.values());
     }
 
     public Object execute(String name, Map<String, Object> input) {
@@ -29,18 +27,5 @@ public class ToolRegistry {
             throw new IllegalArgumentException("알 수 없는 도구: " + name);
         }
         return tool.execute(input);
-    }
-
-    private Tool toDefinition(AgentTool tool) {
-        Tool.InputSchema.Properties.Builder props = Tool.InputSchema.Properties.builder();
-        tool.properties().forEach((k, v) -> props.putAdditionalProperty(k, JsonValue.from(v)));
-        return Tool.builder()
-                .name(tool.name())
-                .description(tool.description())
-                .inputSchema(Tool.InputSchema.builder()
-                        .properties(props.build())
-                        .required(tool.required())
-                        .build())
-                .build();
     }
 }
