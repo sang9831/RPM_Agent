@@ -25,7 +25,7 @@ const toLatLng = (kakao, [lat, lng]) => new kakao.maps.LatLng(lat, lng);
 
 /**
  * routes: [[ [lat, lng], ... ], ...]  추천 순서대로 색을 나눠 그림
- * stations: [{ name, lat, lng }]
+ * stations: [{ name, lat, lng, locationNote? }]
  * focusRoute: 지도를 맞출 경로
  */
 export default function KakaoMap({ routes, stations, focusRoute }) {
@@ -81,7 +81,9 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     const overlays = stations.map((s) => {
       const content = document.createElement("div");
       content.className = "station-label";
-      content.textContent = `RPM ${s.name}`;
+      // 좌표가 확정 전 추정값이면 "예시 위치"를 붙이고, 마우스를 올리면 근거를 보여 줌
+      content.textContent = `RPM ${s.name}${s.locationNote ? " · 예시 위치" : ""}`;
+      if (s.locationNote) content.title = s.locationNote;
       return new kakao.maps.CustomOverlay({
         map,
         position: new kakao.maps.LatLng(s.lat, s.lng),

@@ -33,7 +33,7 @@ public class CourseRepository {
     record CourseFile(List<Course> courses) {}
 
     @PostConstruct
-    void load() throws IOException {
+    public void load() throws IOException {
         Path dir = Path.of(props.dataDir());
         Path file = Files.exists(dir.resolve("courses.json"))
                 ? dir.resolve("courses.json")
