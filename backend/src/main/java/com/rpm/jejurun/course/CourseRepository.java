@@ -19,9 +19,6 @@ import java.util.*;
 @Repository
 public class CourseRepository {
 
-    /** 확인 전까지 추천에서 제외할 코스 (기획서: 데이터 확인이 필요한 코스) */
-    private static final Set<String> EXCLUDED = Set.of("dulle-3");
-
     private final AppProperties props;
     private final JsonMapper mapper = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -36,15 +33,13 @@ public class CourseRepository {
     record CourseFile(List<Course> courses) {}
 
     @PostConstruct
-    void load() throws IOException {
+    public void load() throws IOException {
         Path dir = Path.of(props.dataDir());
         Path file = Files.exists(dir.resolve("courses.json"))
                 ? dir.resolve("courses.json")
                 : dir.resolve("courses.sample.json");
         CourseFile data = mapper.readValue(file.toFile(), CourseFile.class);
-        data.courses().stream()
-                .filter(c -> !EXCLUDED.contains(c.id()))
-                .forEach(c -> courses.put(c.id(), c));
+        data.courses().forEach(c -> courses.put(c.id(), c));
     }
 
     public List<Course> findAll() {

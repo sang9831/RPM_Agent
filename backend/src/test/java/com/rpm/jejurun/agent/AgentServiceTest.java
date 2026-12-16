@@ -1,0 +1,194 @@
+package com.rpm.jejurun.agent;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.models.messages.MessageParam;
+import com.rpm.jejurun.support.FakeAnthropic;
+import com.rpm.jejurun.support.TestData;
+import com.rpm.jejurun.weather.WeatherService;
+import com.rpm.jejurun.weather.WeatherWarningService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.when;
+
+/**
+ * 스프링 컨텍스트 전체를 띄우되 Claude API는 FakeAnthropic으로 바꿔서, API 키 없이 에이전트 루프를 돌려 봅니다.
+ * 코스 데이터는 샘플 3개(olle-14, olle-15b, dulle-1)입니다.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class AgentServiceTest {
+
+    @DynamicPropertySource
+    static void testData(DynamicPropertyRegistry registry) {
+        registry.add("app.data-dir", () -> TestData.dataDir().toString());
+        // backend/.env에 Gemini 키가 있어도 이 테스트는 가짜 Claude로 돌림
+        registry.add("app.agent.provider", () -> "anthropic");
+    }
+
+    @MockitoBean
+    AnthropicClient anthropicClient;
+
+    /** 테스트 중 실제 기상청 API를 부르지 않도록 */
+    @MockitoBean
+    WeatherService weatherService;
+
+    @MockitoBean
+    WeatherWarningService weatherWarnings;
+
+    @Autowired
+    AgentService agent;
+
+    private FakeAnthropic fake;
+
+    @BeforeEach
+    void setUp() {
+        fake = new FakeAnthropic(anthropicClient);
+    }
+
+    private static List<AgentService.ChatMessage> ask(String text) {
+        return List.of(new AgentService.ChatMessage("user", text));
+    }
+
+    @Test
+    void 최종_JSON_답에서_목록에_없는_코스는_버린다() {
+        fake.text("""
+                {"status": "OK", "reply": "서쪽 바다 코스예요.", "assumptions": ["오늘 오전 출발로 가정"],
+                 "recommendations": [
+                   {"courseId": "olle-14", "reason": "평탄한 해안길"},
+                   {"courseId": "olle-99", "reason": "없는 코스"}
+                 ]}
+                """);
+
+        AgentResult result = agent.run(ask("서쪽 바다 보면서 달리고 싶어요"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("서쪽 바다 코스예요.");
+        assertThat(result.assumptions()).containsExactly("오늘 오전 출발로 가정");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId)
+                .containsExactly("olle-14");
+        assertThat(fake.requests()).hasSize(1);
+    }
+
+    @Test
+    void 도구를_부르면_결과를_돌려주고_다음_답을_받는다() {
+        fake.toolUse("search_courses", Map.of("types", List.of("SEA"), "region", "JEJU_WEST"))
+            .text("""
+                {"status": "OK", "reply": "한림 쪽 코스예요.",
+                 "recommendations": [{"courseId": "olle-15b", "reason": "한림항 출발"}]}
+                """);
+
+        AgentResult result = agent.run(ask("한림 근처 바다 코스"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.trace()).containsExactly("search_courses");
+        assertThat(result.toolOutputs()).containsKey("search_courses");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId)
+                .containsExactly("olle-15b");
+
+        // 두 번째 요청: 사용자 질문 → 도구 호출(assistant) → 도구 결과(user)
+        List<MessageParam> second = fake.requests().get(1).messages();
+        assertThat(second).hasSize(3);
+        MessageParam toolResult = second.get(2);
+        assertThat(toolResult.role()).isEqualTo(MessageParam.Role.USER);
+        assertThat(toolResult.content().asContentBlockParams())
+                .anySatisfy(block -> assertThat(block.isToolResult()).isTrue());
+        assertThat(fake.remaining()).isZero();
+    }
+
+    @Test
+    void JSON이_아닌_답은_그대로_reply로_돌려준다() {
+        fake.text("어느 지역에서 달리실 건가요?");
+
+        AgentResult result = agent.run(ask("달리고 싶어요"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("어느 지역에서 달리실 건가요?");
+        assertThat(result.recommendations()).isEmpty();
+    }
+
+    @Test
+    void 거절_응답이면_ERROR() {
+        fake.refusal();
+
+        AgentResult result = agent.run(ask("..."));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+    }
+
+    @Test
+    void 기상특보가_있으면_추천을_멈춘다() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", true, "warningType", "제주시서부 강풍주의보", "warningChecked", true));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26, "datetime", "2026-12-17T07:00"));
+
+        AgentResult result = agent.run(ask("내일 아침 한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.WEATHER_WARNING);
+        assertThat(result.recommendations()).isEmpty();
+        assertThat(result.toolOutputs().get("get_weather").toString()).contains("제주시서부 강풍주의보");
+        assertThat(fake.requests()).hasSize(1);   // 특보를 받은 뒤 모델을 다시 부르지 않음
+    }
+
+    @Test
+    void AI_호출이_실패하면_500_대신_ERROR와_안내() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", false, "warningChecked", true));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26))
+            .failure(new IllegalStateException("request timed out"));
+
+        AgentResult result = agent.run(ask("한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+        assertThat(result.reply()).isEqualTo(AgentService.MODEL_FAILED);
+        assertThat(result.toolOutputs()).containsKey("get_weather");   // 그때까지 받은 날씨는 화면에 보여 줄 수 있음
+    }
+
+    @Test
+    void 특보를_확인하지_못했으면_서버가_안내를_붙인다() {
+        when(weatherService.forecast(anyDouble(), anyDouble(), any()))
+                .thenReturn(Map.of("forecastAvailable", true, "warning", false));
+        when(weatherWarnings.check(anyDouble(), anyDouble()))
+                .thenReturn(Map.of("warning", false, "warningChecked", false, "warningMessage", WeatherWarningService.CHECK_FAILED));
+        fake.toolUse("get_weather", Map.of("lat", 33.42, "lng", 126.26))
+            .text("""
+                {"status": "OK", "reply": "한림 쪽 코스예요.", "assumptions": ["오늘 오전 출발로 가정"],
+                 "recommendations": [{"courseId": "olle-15b", "reason": "한림항 출발"}]}
+                """);
+
+        AgentResult result = agent.run(ask("한림에서 달리기"));
+
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.assumptions()).containsExactly("오늘 오전 출발로 가정", WeatherWarningService.CHECK_FAILED);
+    }
+
+    @Test
+    void 요청마다_오늘_날짜를_알려준다() {
+        java.time.Clock clock = java.time.Clock.fixed(
+                java.time.LocalDateTime.of(2026, 12, 16, 13, 45, 30).atZone(WeatherService.KST).toInstant(), WeatherService.KST);
+        assertThat(AgentService.now(clock))
+                .contains("지금은 2026-12-16 (수) 13:45, 한국 시간이야.", "내일은 2026-12-17, 모레는 2026-12-18야.");
+
+        agent.setClock(clock);
+        try {
+            fake.text("어느 지역에서 달리실 건가요?");
+            agent.run(ask("내일 아침 달리고 싶어요"));
+            assertThat(fake.requests().getFirst().system().orElseThrow().toString()).contains("내일은 2026-12-17");
+        } finally {
+            agent.setClock(java.time.Clock.system(WeatherService.KST));
+        }
+    }
+}

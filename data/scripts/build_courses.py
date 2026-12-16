@@ -7,6 +7,10 @@
     data/raw/jeju_trails.csv        제주특별자치도_길관광정보.csv (UTF-8, CP949도 읽음)
     data/raw/gpx/<원본 파일명>.gpx   내려받은 이름 그대로 넣는다. 어떤 파일을 어떤 코스에 쓰는지는 COURSE_GPX가 정한다.
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
+                                    carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
+                                    km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
+                                    (차도: trunk~tertiary)와 GPX를 겹쳐 200m 넘게 이어지는 구간만 기록 (#7).
+                                    도로 데이터 © OpenStreetMap contributors (ODbL)
 
 출력: backend Course 레코드(com.rpm.jejurun.course.Course)와 같은 모양의 courses.json
 
@@ -16,8 +20,12 @@ GPX ↔ CSV 대응은 2026-12-15에 파일을 하나씩 대조해 정했다.
 - 올레 7코스는 해안도로 공사로 서귀포버스터미널까지 임시 우회 중이다 (2028년 월평 복구 예정).
   가진 GPX는 모두 원래 경로(월평)라서 두머니물까지만 쓰고, 두머니물 → 터미널 약 3km는 비어 있다.
 
-TODO
+거리를 GPX로 바꾼 코스(LENGTH_FROM_GPX)는 CSV 소요시간도 믿을 수 없어서,
+같은 분류(올레/둘레길) 다른 코스의 km당 소요시간 중앙값으로 다시 계산한다.
+
+TODO(#8)
 - 올레 7코스 두머니물 → 법환초 → 월드컵경기장 → 서귀포버스터미널 약 3km 채우기
+  (우회 경로 GPX를 구하면 COURSE_GPX에 이어 붙이고 routeIncomplete·missingSection을 지운다)
 """
 from __future__ import annotations
 
@@ -26,6 +34,7 @@ import csv
 import json
 import math
 import re
+import statistics
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -44,6 +53,10 @@ COLUMN_MAP = {
 }
 
 GPX_NS = {"g": "http://www.topografix.com/GPX/1/1"}
+
+# 모든 코스에 붙는 출처와 확인 날짜 (CSV ↔ GPX 대응과 이상 코스를 하나씩 확인한 날)
+SOURCE_URL = "https://www.data.go.kr/data/15017321/standard.do"
+DATA_CHECKED_AT = "2026-12-15"
 
 # ---------------------------------------------------------------------------
 # 코스 ID → GPX 파일 (data/raw/gpx/ 안의 원본 파일명). CSV 38행과 일대일.
@@ -119,10 +132,10 @@ NOTES: dict[str, dict] = {
         "routeIncomplete": True,
         "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
         "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
-        "originalGpx": "제주올레 7코스__20220108_1407.gpx",
     },
+    # CSV 총길이 0.2km는 오류라 GPX 거리를 쓴다(LENGTH_FROM_GPX). 그 GPX에 휴양림 순환 구간이 들어 있다.
     "dulle-3": {
-        "notice": "GPX에는 서귀포자연휴양림 순환 구간이 포함되어 있어 CSV 길이와 다름",
+        "notice": "서귀포자연휴양림 안 순환 구간이 포함된 거리예요",
     },
 }
 
@@ -133,6 +146,44 @@ END_COORD = {
 
 # CSV 길이가 명백히 틀려 GPX 거리를 쓰는 코스
 LENGTH_FROM_GPX = {"dulle-3"}  # CSV 0.2km
+
+# GPX 거리(gpxKm)와 CSV 총길이가 10% 넘게 차이 나는 코스의 처리 기록 (2026-12-16 확인).
+# 원칙: lengthKm(거리 필터·예상 시간)은 공공데이터 CSV 값을 쓰고, 지도 경로와 구간 자르기는 GPX를 쓴다.
+# 이유를 적은 코스는 check_courses.py가 경고 대신 '기록됨'으로 센다.
+# GPX 점 간격: 올레 GPX는 점 사이 중앙값 40~60m라 커브를 직선으로 잘라 실제보다 짧게 잡힌다 (둘레길은 30m 안팎).
+SPARSE_GPX = "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용"
+LENGTH_NOTES: dict[str, str] = {
+    "olle-2": SPARSE_GPX,
+    "olle-17": SPARSE_GPX + " (제주올레 안내 19.5km와 일치)",
+    "olle-21": SPARSE_GPX,
+    "olle-1-1": SPARSE_GPX + ". 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
+    "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
+    "olle-7": "GPX가 두머니물에서 끝나 약 3km 비어 있음(#8). 공공데이터 총길이 사용",
+    "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
+    "dulle-1": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-2": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-4": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-5": "GPX가 더 김(산정화구 왕복 포함으로 추정). 공공데이터 총길이 사용",
+    "dulle-6": "GPX가 더 짧음(점 간격은 촘촘함). 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-8": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
+}
+LENGTH_WARN_RATIO = 0.10  # check_courses.py와 같은 기준
+
+# ---------------------------------------------------------------------------
+# 오르막 계산 (2026-12-16 정함, #5)
+# GPS 고도는 평지에서도 몇 m씩 흔들려서, 점마다 오른 만큼을 그냥 더하면 바다길도 오르막이 크게 잡힌다.
+#  1) 스무딩: 고도를 앞뒤 2점씩(5점) 중앙값으로 바꿔 튀는 점을 없앤다
+#  2) 임계값: 마지막 기준점보다 5m 이상 오르면 그만큼 더하고, 5m 이상 내려가면 기준점을 낮춘다 (5m 미만 흔들림 무시)
+# 이렇게 구한 값이 elevationGainM이고, 예상 시간의 오르막 보정(100m마다 +8분)에도 쓴다.
+# 오르막 정도(tags.climb)는 코스 길이에 따라 달라지지 않게 km당 오르막(elevationGainM / gpxKm)으로 나눈다.
+#   LOW  평탄  10m/km 미만  (평균 경사 1% 미만, 해안길 대부분)
+#   MID  조금  10~25m/km   (오름·언덕이 한두 번)
+#   HIGH 많음  25m/km 이상 (평균 경사 2.5% 이상, 오름을 넘거나 계속 오르는 숲길)
+# 분포 (38개): LOW 13 · MID 19 · HIGH 6. 바다길은 HIGH 없음, 숲길 LOW는 절물조릿대길·3A코스·15-A코스
+ELE_MEDIAN_WINDOW = 5
+ELE_THRESHOLD_M = 5.0
+CLIMB_LOW_MAX = 10.0   # m/km 미만이면 LOW
+CLIMB_MID_MAX = 25.0   # m/km 미만이면 MID, 이상이면 HIGH
 
 GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
 THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
@@ -237,18 +288,44 @@ def thin(points: list[dict], min_m: float = THIN_M) -> list[dict]:
     return kept
 
 
+def smooth_elevations(points: list[dict], window: int = ELE_MEDIAN_WINDOW) -> list[float]:
+    """고도가 있는 점만 모아 window개 중앙값으로 바꾼다 (손으로 그린 점의 고도 없음은 건너뜀)."""
+    ele = [p["ele"] for p in points if p["ele"] is not None]
+    half = window // 2
+    return [statistics.median(ele[max(0, i - half): i + half + 1]) for i in range(len(ele))]
+
+
+def elevation_gain(elevations: list[float], threshold: float = ELE_THRESHOLD_M) -> float:
+    """threshold 이상 오른 만큼만 더한다. 그보다 작은 오르내림은 고도 오차로 본다."""
+    if not elevations:
+        return 0.0
+    gain = 0.0
+    ref = elevations[0]
+    for e in elevations[1:]:
+        if e - ref >= threshold:
+            gain += e - ref
+            ref = e
+        elif ref - e >= threshold:
+            ref = e
+    return gain
+
+
+def climb_level(gain_m: float, km: float) -> str | None:
+    if km <= 0:
+        return None
+    per_km = gain_m / km
+    return "LOW" if per_km < CLIMB_LOW_MAX else "MID" if per_km < CLIMB_MID_MAX else "HIGH"
+
+
 def route_stats(points: list[dict]) -> dict:
     dist = 0.0
-    gain = 0.0
     max_gap = 0.0
     for p, q in zip(points, points[1:]):
         step = haversine_km(_xy(p), _xy(q))
         dist += step
         max_gap = max(max_gap, step)
-        if p["ele"] is not None and q["ele"] is not None and q["ele"] > p["ele"]:
-            gain += q["ele"] - p["ele"]
-    climb = "LOW" if gain < 100 else "MID" if gain < 300 else "HIGH"
-    stats = {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb}
+    gain = elevation_gain(smooth_elevations(points))
+    stats = {"gpxKm": round(dist, 2), "elevationGainM": round(gain), "climb": climb_level(gain, dist)}
     if max_gap >= GAP_KM:
         stats["routeGapKm"] = round(max_gap, 2)
     return stats
@@ -265,11 +342,20 @@ def read_csv_rows(path: Path) -> list[dict]:
 
 
 def load_tags(path: Path) -> dict[str, dict]:
-    """course_tags.csv → {id: {type, region, coast, seasons, surface, carTraffic, lateAfternoonCaution, sights}}"""
+    """course_tags.csv → {id: {type, region, coast, seasons, surface, carTraffic, carSections, lateAfternoonCaution, sights}}"""
     if not path.exists():
         return {}
     def as_list(v: str) -> list[str]:
         return [x.strip() for x in (v or "").split(";") if x.strip()]
+
+    def as_sections(v: str) -> list[dict]:
+        sections = []
+        for item in as_list(v):
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\s+(.+)", item)
+            if not m:
+                raise ValueError(f"carSections 형식 오류: {item!r} (예: 5.2-6.0 해맞이해안로)")
+            sections.append({"fromKm": float(m.group(1)), "toKm": float(m.group(2)), "road": m.group(3)})
+        return sections
     tags = {}
     with path.open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
@@ -280,6 +366,7 @@ def load_tags(path: Path) -> dict[str, dict]:
                 "seasons": as_list(row["seasons"]),
                 "surface": row["surface"],
                 "carTraffic": row["carTraffic"].strip().lower() == "true",
+                "carSections": as_sections(row.get("carSections", "")),
                 "lateAfternoonCaution": row["lateAfternoonCaution"].strip().lower() == "true",
                 "sights": as_list(row["sights"]),
             }
@@ -330,7 +417,7 @@ def main() -> None:
         if tag is None:
             problems.append(f"{course_id}: 태그 없음")
             tag = {"type": None, "region": None, "coast": None, "seasons": [], "surface": None,
-                   "carTraffic": False, "lateAfternoonCaution": False, "sights": []}
+                   "carTraffic": False, "carSections": [], "lateAfternoonCaution": False, "sights": []}
 
         length = to_float(src.get("lengthKm"))
         if course_id in LENGTH_FROM_GPX and stats:
@@ -362,6 +449,7 @@ def main() -> None:
                 "seasons": tag["seasons"],
                 "surface": tag["surface"],
                 "carTraffic": tag["carTraffic"],
+                "carSections": tag["carSections"],
                 "lateAfternoonCaution": tag["lateAfternoonCaution"],
                 "sights": tag["sights"],
             },
@@ -371,7 +459,23 @@ def main() -> None:
             "route": [[round(p["lat"], 6), round(p["lng"], 6)] for p in thin(points)],
         }
         item.update(NOTES.get(course_id, {}))
+        if course_id in LENGTH_NOTES:
+            item["lengthNote"] = LENGTH_NOTES[course_id]
+        elif length and stats and abs(stats["gpxKm"] - length) / length > LENGTH_WARN_RATIO:
+            problems.append(f"{course_id}: GPX {stats['gpxKm']}km, CSV {length}km 차이 10% 초과인데 LENGTH_NOTES에 처리 기록 없음")
+        item["dataCheckedAt"] = DATA_CHECKED_AT
+        item["sourceUrl"] = SOURCE_URL
         courses.append(item)
+
+    # 거리를 GPX로 바꾼 코스는 소요시간도 같은 분류의 km당 소요시간 중앙값으로 다시 잡는다 (10분 단위)
+    for c in courses:
+        if c["id"] not in LENGTH_FROM_GPX or not c["lengthKm"]:
+            continue
+        paces = [o["walkMinutes"] / o["lengthKm"] for o in courses
+                 if o["category"] == c["category"] and o["id"] not in LENGTH_FROM_GPX
+                 and o["walkMinutes"] and o["lengthKm"]]
+        if paces:
+            c["walkMinutes"] = int(round(c["lengthKm"] * statistics.median(paces) / 10) * 10)
 
     # 대응 점검: CSV에 없는 ID, 폴더에 있지만 어디에도 쓰지 않는 파일
     csv_ids = {c["id"] for c in courses}

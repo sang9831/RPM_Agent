@@ -2,8 +2,10 @@ package com.rpm.jejurun.agent.tools;
 
 import com.rpm.jejurun.agent.AgentTool;
 import com.rpm.jejurun.weather.WeatherService;
+import com.rpm.jejurun.weather.WeatherWarningService;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,9 +13,11 @@ import java.util.Map;
 public class GetWeatherTool implements AgentTool {
 
     private final WeatherService weather;
+    private final WeatherWarningService warnings;
 
-    public GetWeatherTool(WeatherService weather) {
+    public GetWeatherTool(WeatherService weather, WeatherWarningService warnings) {
         this.weather = weather;
+        this.warnings = warnings;
     }
 
     @Override public String name() { return "get_weather"; }
@@ -33,9 +37,11 @@ public class GetWeatherTool implements AgentTool {
     @Override public List<String> required() { return List.of("lat", "lng", "datetime"); }
 
     @Override public Object execute(Map<String, Object> input) {
-        return weather.forecast(
-                AgentTool.num(input, "lat", 33.38),
-                AgentTool.num(input, "lng", 126.55),
-                AgentTool.str(input, "datetime", null));
+        double lat = AgentTool.num(input, "lat", 33.38);
+        double lng = AgentTool.num(input, "lng", 126.55);
+        Map<String, Object> out = new LinkedHashMap<>(weather.forecast(lat, lng, AgentTool.str(input, "datetime", null)));
+        // 기상특보는 예보와 따로 지금 발효 중인지 확인. warning=true면 AgentService가 추천을 멈춤
+        out.putAll(warnings.check(lat, lng));
+        return out;
     }
 }

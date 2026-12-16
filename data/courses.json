@@ -41,9 +41,28 @@
       "tags": {
         "climb": "MID",
         "coast": "EAST",
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 2.6,
+            "toKm": 2.8,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 8.5,
+            "toKm": 8.7,
+            "road": "종달로1길"
+          },
+          {
+            "fromKm": 9.8,
+            "toKm": 10.0,
+            "road": "해맞이해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "별방진",
@@ -52,7 +71,7 @@
         ]
       },
       "gpxKm": 10.07,
-      "elevationGainM": 216,
+      "elevationGainM": 162,
       "gpx": "제주올레길 21구간 (하도-종달).gpx",
       "route": [
         [
@@ -755,7 +774,10 @@
           33.488714,
           126.905546
         ]
-      ]
+      ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-20",
@@ -803,22 +825,34 @@
       ],
       "description": "제주 북동부 바다의 아름다움을 오롯이 담은 길로 제주의 바람을 맞으며 제주해녀의 강인한 역사를 되돌아 보게 해준다. 제주의 북동쪽 바닷가 김녕서포구에서 시작한 길은 바람을 타고 호젓한 마을의 돌담 사이로 들어갔다 다시 바다로 이어진다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "EAST",
         "seasons": [
           "SUMMER"
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 3.3,
+            "toKm": 5.1,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 16.2,
+            "toKm": 16.5,
+            "road": "해맞이해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
-          "김녕해수욕장",
+          "김녕리해수욕장",
           "월정리해수욕장",
           "세화해수욕장"
         ]
       },
       "gpxKm": 16.67,
-      "elevationGainM": 111,
+      "elevationGainM": 34,
       "gpx": "제주올레길 20구간 (김녕-하도).gpx",
       "route": [
         [
@@ -1897,7 +1931,9 @@
           33.523315,
           126.86248
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-19",
@@ -1944,14 +1980,36 @@
       ],
       "description": "서우봉 오르는 길에서만 숨을 잘 고른다면 전구간이 대체로 평탄하다 19코스는 바다와 오름. 곶자왈. 마을과 밭 등 제주의 여러가지 모습을 보여주는 풍성한 길.. 항일운동과 4.3항쟁 등 제주의 근현대사의 굴곡도 함께 느끼게 해주는 길이다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "SUMMER"
         ],
         "surface": "PAVED",
         "carTraffic": true,
-        "lateAfternoonCaution": false,
+        "carSections": [
+          {
+            "fromKm": 1.7,
+            "toKm": 2.2,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 3.4,
+            "toKm": 3.9,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 4.9,
+            "toKm": 5.4,
+            "road": "조함해안로"
+          },
+          {
+            "fromKm": 11.1,
+            "toKm": 11.6,
+            "road": "조천우회로"
+          }
+        ],
+        "lateAfternoonCaution": true,
         "sights": [
           "함덕해수욕장",
           "서우봉",
@@ -1959,7 +2017,7 @@
         ]
       },
       "gpxKm": 18.33,
-      "elevationGainM": 237,
+      "elevationGainM": 142,
       "gpx": "제주올레길 19구간 (조천-김녕).gpx",
       "route": [
         [
@@ -3170,7 +3228,9 @@
           33.557652,
           126.7449
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-18-2",
@@ -3211,7 +3271,19 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.1,
+            "toKm": 0.8,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 9.1,
+            "toKm": 9.9,
+            "road": "추자로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "장작평사몽돌해변",
@@ -3220,7 +3292,7 @@
         ]
       },
       "gpxKm": 9.9,
-      "elevationGainM": 198,
+      "elevationGainM": 179,
       "gpx": "18-2코스 신양항-대왕산-추자면사무소 10.2km.gpx",
       "route": [
         [
@@ -4051,7 +4123,9 @@
           33.963387,
           126.296101
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-18-1",
@@ -4094,7 +4168,29 @@
         "coast": "WEST",
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 3.7,
+            "toKm": 4.1,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 4.6,
+            "toKm": 4.8,
+            "road": "오지박길"
+          },
+          {
+            "fromKm": 7.3,
+            "toKm": 8.2,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 10.8,
+            "toKm": 11.2,
+            "road": "1114번 도로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "봉글레산",
@@ -4104,7 +4200,7 @@
         ]
       },
       "gpxKm": 11.38,
-      "elevationGainM": 541,
+      "elevationGainM": 386,
       "gpx": "18-1코스 추자면사무소-돈대산-신양항 11.4km.gpx",
       "route": [
         [
@@ -4927,7 +5023,9 @@
           33.945171,
           126.328636
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-18",
@@ -4978,11 +5076,20 @@
       ],
       "description": "거리는 짧지않지만 크게 어려운 구간은 없다. 사라봉과 별도봉은 마을 사람들이 운동삼아 오르는 오름으로 산책로가 조성되어 있다. 18코스의 숨은 비경은 시비코지이다. 사람들에게 잘 알려지지 않았던 곳으로 제주올레에서 개척하여 이름을 알리며 아름다움을 자랑하게되었다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 7.3,
+            "toKm": 8.9,
+            "road": "감수북길"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "사라봉",
@@ -4992,7 +5099,7 @@
         ]
       },
       "gpxKm": 17.26,
-      "elevationGainM": 329,
+      "elevationGainM": 206,
       "gpx": "제주올레길 18구간 (산지천-조천).gpx",
       "route": [
         [
@@ -5995,7 +6102,9 @@
           33.539411,
           126.641466
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-17",
@@ -6043,13 +6152,45 @@
       ],
       "description": "17코스는 제주시 도심으로 들어가는 관문이다 계곡을 따라 숲길을 만끽하고 계곡의 물줄기와 바다가 만나는 물길을 지나 긴 해안도로 코스를 이어가다가 고항을 지나며 제주시 도심으로 들어서는 코스이다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "WEST",
         "seasons": [
           "SUMMER"
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "광성로"
+          },
+          {
+            "fromKm": 5.4,
+            "toKm": 6.1,
+            "road": "태우해안로"
+          },
+          {
+            "fromKm": 6.7,
+            "toKm": 7.3,
+            "road": "태우해안로"
+          },
+          {
+            "fromKm": 7.8,
+            "toKm": 8.7,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 10.4,
+            "toKm": 11.5,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 12.5,
+            "toKm": 14.8,
+            "road": "서해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "무수천",
@@ -6059,7 +6200,7 @@
         ]
       },
       "gpxKm": 16.76,
-      "elevationGainM": 151,
+      "elevationGainM": 44,
       "gpx": "제주올레길 17구간 (광령-산지천).gpx",
       "route": [
         [
@@ -6878,7 +7019,10 @@
           33.512457,
           126.524035
         ]
-      ]
+      ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용 (제주올레 안내 19.5km와 일치)",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-16",
@@ -6927,11 +7071,33 @@
       ],
       "description": "특별히 난이도가 높은 구간은 없으며 고내포구에서 구엄포구까지 애월 바다의 소박한 아름다움을 만끽하고 구엄포구에서 길을 틀어 중산간올레로 이어지는 코스이다. 애월앞바다에는 돌고래들이 종종 나타나니 운이 좋다면 뜻밖의 바다 친구들을 만날수 있다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": "WEST",
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 1.5,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 2.6,
+            "toKm": 4.7,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 11.2,
+            "toKm": 11.6,
+            "road": "항파두리로"
+          },
+          {
+            "fromKm": 15.4,
+            "toKm": 15.7,
+            "road": "광성로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "구엄리돌염전",
@@ -6940,7 +7106,7 @@
         ]
       },
       "gpxKm": 15.69,
-      "elevationGainM": 465,
+      "elevationGainM": 328,
       "gpx": "제주올레길 16구간 (고내-광령).gpx",
       "route": [
         [
@@ -8343,7 +8509,9 @@
           33.460898,
           126.439106
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-15b",
@@ -8389,6 +8557,23 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 2.7,
+            "toKm": 5.0,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 12.4,
+            "toKm": 12.8,
+            "road": "애월해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "곽지해수욕장",
@@ -8397,7 +8582,7 @@
         ]
       },
       "gpxKm": 12.81,
-      "elevationGainM": 75,
+      "elevationGainM": 11,
       "gpx": "제주올레길 15-B구간 (한림-고내).gpx",
       "route": [
         [
@@ -9296,7 +9481,9 @@
           33.467055,
           126.33747
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-15a",
@@ -9342,22 +9529,48 @@
       ],
       "description": "한림항은 사람의 항구이자 새들의 항구. 사람들보다 먼저 갈매기와 기러기들이 올레꾼을 맞이하곤 한다. 한림 앞바다에는 15코스의 상징인 비양도가 있는데 제주에서 가장 늦게 생긴 화산섬으로 약 1천여년 전 생겨난 섬이다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.9,
+            "road": "한림해안로"
+          },
+          {
+            "fromKm": 1.6,
+            "toKm": 1.9,
+            "road": "대원10길"
+          },
+          {
+            "fromKm": 8.7,
+            "toKm": 9.1,
+            "road": "중산간서로"
+          },
+          {
+            "fromKm": 10.9,
+            "toKm": 11.6,
+            "road": "애납로"
+          },
+          {
+            "fromKm": 14.7,
+            "toKm": 14.9,
+            "road": "고내로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
-          "납읍난대림",
+          "납읍숲길",
+          "금산공원",
           "과오름",
           "고내봉"
         ]
       },
       "gpxKm": 15.35,
-      "elevationGainM": 260,
+      "elevationGainM": 153,
       "gpx": "제주올레길 15-A구간 (한림-고내).gpx",
       "route": [
         [
@@ -10264,7 +10477,9 @@
           33.466409,
           126.338475
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-14-1",
@@ -10298,11 +10513,10 @@
       "tags": {
         "climb": "MID",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "저지곶자왈",
@@ -10311,7 +10525,7 @@
         ]
       },
       "gpxKm": 9.8,
-      "elevationGainM": 197,
+      "elevationGainM": 146,
       "gpx": "제주올레길 14-1구간 (저지-무릉).gpx",
       "route": [
         [
@@ -11258,7 +11472,9 @@
           33.306186,
           126.290732
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-14",
@@ -11310,15 +11526,32 @@
         ],
         "surface": "TRAIL",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.2,
+            "toKm": 1.5,
+            "road": "용금로"
+          },
+          {
+            "fromKm": 15.6,
+            "toKm": 15.9,
+            "road": "한림로"
+          },
+          {
+            "fromKm": 18.6,
+            "toKm": 18.8,
+            "road": "한림해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "월령선인장자생지",
-          "금능해수욕장",
+          "금능포구",
           "협재해수욕장"
         ]
       },
       "gpxKm": 18.87,
-      "elevationGainM": 89,
+      "elevationGainM": 18,
       "gpx": "제주올레길 14구간 (저지-한림).gpx",
       "route": [
         [
@@ -12941,7 +13174,9 @@
           33.418906,
           126.262367
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-13",
@@ -12983,20 +13218,32 @@
       ],
       "description": "수백개의 의자들이 기다리는 의자마을과 여러 개의 숲길. 제주의 중산간을 지나는 코스",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 6.7,
+            "toKm": 7.6,
+            "road": "낙원로"
+          },
+          {
+            "fromKm": 14.4,
+            "toKm": 14.7,
+            "road": "중산간서로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "순례자의교회",
-          "낙천의자마을",
+          "의자마을",
           "저지오름"
         ]
       },
       "gpxKm": 14.73,
-      "elevationGainM": 342,
+      "elevationGainM": 235,
       "gpx": "제주올레길 13구간 (용수-저지).gpx",
       "route": [
         [
@@ -14343,7 +14590,9 @@
           33.333667,
           126.256311
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-12",
@@ -14390,7 +14639,49 @@
         "coast": "WEST",
         "seasons": [],
         "surface": "ROCKY",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.7,
+            "toKm": 1.0,
+            "road": "암반수마농로"
+          },
+          {
+            "fromKm": 4.5,
+            "toKm": 4.9,
+            "road": "무릉도원로"
+          },
+          {
+            "fromKm": 6.3,
+            "toKm": 6.7,
+            "road": "도원남로"
+          },
+          {
+            "fromKm": 8.1,
+            "toKm": 8.3,
+            "road": "노을해안로"
+          },
+          {
+            "fromKm": 8.6,
+            "toKm": 8.9,
+            "road": "도원로"
+          },
+          {
+            "fromKm": 9.7,
+            "toKm": 10.3,
+            "road": "도원로17번길"
+          },
+          {
+            "fromKm": 12.3,
+            "toKm": 14.1,
+            "road": "노을해안로"
+          },
+          {
+            "fromKm": 15.9,
+            "toKm": 16.1,
+            "road": "한경해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "녹남봉",
@@ -14400,7 +14691,7 @@
         ]
       },
       "gpxKm": 16.3,
-      "elevationGainM": 239,
+      "elevationGainM": 179,
       "gpx": "제주올레길 12구간 (무릉-용수).gpx",
       "route": [
         [
@@ -15319,7 +15610,9 @@
           33.323617,
           126.166826
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-11",
@@ -15361,7 +15654,29 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 2.4,
+            "toKm": 2.7,
+            "road": "동일하모로149번길"
+          },
+          {
+            "fromKm": 6.7,
+            "toKm": 7.1,
+            "road": "추사로247번길"
+          },
+          {
+            "fromKm": 9.3,
+            "toKm": 10.1,
+            "road": "추사로247번길"
+          },
+          {
+            "fromKm": 16.7,
+            "toKm": 17.4,
+            "road": "중산간서로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "모슬봉",
@@ -15370,7 +15685,7 @@
         ]
       },
       "gpxKm": 17.43,
-      "elevationGainM": 291,
+      "elevationGainM": 226,
       "gpx": "제주올레길 11구간 (모슬포-무릉).gpx",
       "route": [
         [
@@ -16817,7 +17132,9 @@
           33.274556,
           126.234026
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-10-1",
@@ -16857,11 +17174,10 @@
       "tags": {
         "climb": "LOW",
         "coast": "WEST",
-        "seasons": [
-          "SPRING"
-        ],
+        "seasons": [],
         "surface": "PAVED",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "가파도",
@@ -16869,7 +17185,7 @@
         ]
       },
       "gpxKm": 4.82,
-      "elevationGainM": 35,
+      "elevationGainM": 10,
       "gpx": "제주올레길 10-1구간 (가파도).gpx",
       "route": [
         [
@@ -17220,7 +17536,10 @@
           33.16718,
           126.274256
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-10",
@@ -17262,13 +17581,35 @@
       ],
       "description": "초반에 산방연대와 용머리해안을 지나고 이후 송악산 오르막이 포함되어 있다. 그뒤는 평탄한 길이 이어진다",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "WEST",
         "seasons": [
-          "SPRING"
+          "SUMMER"
         ],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.2,
+            "road": "화순해안로"
+          },
+          {
+            "fromKm": 3.4,
+            "toKm": 5.0,
+            "road": "형제해안로"
+          },
+          {
+            "fromKm": 6.1,
+            "toKm": 7.2,
+            "road": "형제해안로"
+          },
+          {
+            "fromKm": 13.9,
+            "toKm": 14.4,
+            "road": "최남단해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "산방연대",
@@ -17278,7 +17619,7 @@
         ]
       },
       "gpxKm": 15.57,
-      "elevationGainM": 180,
+      "elevationGainM": 98,
       "gpx": "10코스 화순금모래-섯알오름-하모체육공원 15.6km.gpx",
       "route": [
         [
@@ -18289,7 +18630,9 @@
           33.219189,
           126.25278
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-9",
@@ -18333,7 +18676,14 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 11.2,
+            "toKm": 11.8,
+            "road": "화순해안로106번길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "군산오름",
@@ -18341,7 +18691,7 @@
         ]
       },
       "gpxKm": 11.82,
-      "elevationGainM": 504,
+      "elevationGainM": 340,
       "gpx": "제주올레길 09구간 (대평-화순).gpx",
       "route": [
         [
@@ -19232,7 +19582,9 @@
           33.240034,
           126.33545
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-8",
@@ -19278,13 +19630,40 @@
       ],
       "description": "월평아왜남목에서 시작한 8코스는 대포주상절리를 지나 베릿내오름을 오르게된다 베릿내오름은 남쪽바다와 제주 동서를 조망할 수 있는 명소이다. 베릿내오름을 지나면 어려움이 없다 절반은 포장도로이며 특히 논짓물부터 대평포구까지는 유모차도 다닐 수 있는 평탄한 길이다.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [
           "SUMMER"
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 7.5,
+            "toKm": 7.7,
+            "road": "중문관광로"
+          },
+          {
+            "fromKm": 9.1,
+            "toKm": 10.0,
+            "road": "중문관광로72번길"
+          },
+          {
+            "fromKm": 10.5,
+            "toKm": 10.7,
+            "road": "중문관광로"
+          },
+          {
+            "fromKm": 12.2,
+            "toKm": 12.6,
+            "road": "예래로141번길"
+          },
+          {
+            "fromKm": 18.1,
+            "toKm": 18.4,
+            "road": "난드르로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "대포주상절리",
@@ -19294,7 +19673,7 @@
         ]
       },
       "gpxKm": 18.47,
-      "elevationGainM": 346,
+      "elevationGainM": 205,
       "gpx": "제주올레길 08구간 (월평-대평).gpx",
       "route": [
         [
@@ -20409,7 +20788,9 @@
           33.237086,
           126.361414
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-7-1",
@@ -20455,6 +20836,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.6,
+            "road": "김정문화로"
+          },
+          {
+            "fromKm": 8.2,
+            "toKm": 9.4,
+            "road": "서호호근로"
+          },
+          {
+            "fromKm": 11.3,
+            "toKm": 11.7,
+            "road": "호근서호로"
+          },
+          {
+            "fromKm": 13.1,
+            "toKm": 13.8,
+            "road": "하논로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "엉또폭포",
@@ -20464,7 +20867,7 @@
         ]
       },
       "gpxKm": 15.33,
-      "elevationGainM": 478,
+      "elevationGainM": 396,
       "gpx": "7-1코스 서귀포터미널-고근산정상-서귀포올레센터 15.7km.gpx",
       "route": [
         [
@@ -21475,7 +21878,9 @@
           33.247523,
           126.558756
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-7",
@@ -21518,11 +21923,18 @@
       ],
       "description": "올레꾼들의 베이스캠프인 제주올레여행자센터에서 출발하는 7코스는칠십리 시공원을 지나 삼매봉. 외돌개. 돔베낭골. 속골. 수봉로. 법환포구. 두머니물 을 거치는 코스로 서귀포버스터미널까지 이어지는 코스이다. 원래는 월평마을까지 이어지는 코스이나 해안도로 공사로 인해 막혔으나 `28년도에 다시 8코스 시작점과 이어질 예정.",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 0.4,
+            "road": "태평로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "외돌개",
@@ -21532,7 +21944,7 @@
         ]
       },
       "gpxKm": 10.04,
-      "elevationGainM": 399,
+      "elevationGainM": 216,
       "gpx": "제주올레 7코스__20220108_1407.gpx",
       "route": [
         [
@@ -24931,7 +25343,9 @@
       "routeIncomplete": true,
       "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
       "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
-      "originalGpx": "제주올레 7코스__20220108_1407.gpx"
+      "lengthNote": "GPX가 두머니물에서 끝나 약 3km 비어 있음(#8). 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-6",
@@ -24982,6 +25396,28 @@
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.0,
+            "toKm": 2.2,
+            "road": "쇠소깍로"
+          },
+          {
+            "fromKm": 4.0,
+            "toKm": 4.2,
+            "road": "보목로70번길"
+          },
+          {
+            "fromKm": 8.2,
+            "toKm": 8.7,
+            "road": "소암로"
+          },
+          {
+            "fromKm": 9.7,
+            "toKm": 10.1,
+            "road": "중정로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "쇠소깍",
@@ -24991,7 +25427,7 @@
         ]
       },
       "gpxKm": 10.14,
-      "elevationGainM": 264,
+      "elevationGainM": 152,
       "gpx": "제주올레길 06구간 (쇠소깍-외돌개).gpx",
       "route": [
         [
@@ -25802,7 +26238,9 @@
           33.24758,
           126.559214
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-5",
@@ -25842,13 +26280,20 @@
       ],
       "description": "일출봉이 아스라이 보이는 남원포구에서 시작해 대한민국에서 가장 아름다운 해안 산책로로 꼽히는 큰엉 경승지 산책길을 지나 민물과 바닷물이 만나는 쇠소깍까지 이어지는 길. 전체적으로 평탄한 바당올레와 마을올레. 험한바윗길 구간이 조금 있지만 전체 거리도 길지않아 초보 여행자에게도 적당한 올레",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "WINTER"
         ],
         "surface": "ROCKY",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 11.8,
+            "toKm": 12.2,
+            "road": "하신로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "큰엉",
@@ -25857,7 +26302,7 @@
         ]
       },
       "gpxKm": 12.94,
-      "elevationGainM": 175,
+      "elevationGainM": 54,
       "gpx": "제주올레길 05구간 (남원-쇠소깍).gpx",
       "route": [
         [
@@ -27060,7 +27505,9 @@
           33.258354,
           126.623666
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-4",
@@ -27103,20 +27550,42 @@
       ],
       "description": "절반은 아름다운 해안 올레고. 나머지 절반은 오름과 중산간 올레. 가마리 해녀올레는 세계최초의 전문직 여성으로 불리는 제주해녀들의 삶을 다시 보게 하는 의미 깊은 길이다. 해녀들이 물질할때 이용하는 해녀작업장 옆으로 길을 내고 해녀들이 바다로 내려가던 옛길을 복원하는 등 길에 얽힌 이야기를 들으면 길에대한 애틋함이 더해진다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": "EAST",
         "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.4,
+            "toKm": 2.6,
+            "road": "민속해안로"
+          },
+          {
+            "fromKm": 3.0,
+            "toKm": 6.2,
+            "road": "민속해안로"
+          },
+          {
+            "fromKm": 9.5,
+            "toKm": 9.8,
+            "road": "토산중앙로"
+          },
+          {
+            "fromKm": 11.6,
+            "toKm": 12.5,
+            "road": "태신해안로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
-          "표선해수욕장",
+          "당케포구",
           "가마리해녀올레",
           "토산산책로"
         ]
       },
       "gpxKm": 18.88,
-      "elevationGainM": 129,
+      "elevationGainM": 42,
       "gpx": "제주올레길 04구간 (표선-남원).gpx",
       "route": [
         [
@@ -28519,7 +28988,9 @@
           33.277962,
           126.7197
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-3b",
@@ -28557,9 +29028,28 @@
       "tags": {
         "climb": "LOW",
         "coast": "EAST",
-        "seasons": [],
+        "seasons": [
+          "SUMMER"
+        ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.2,
+            "toKm": 0.6,
+            "road": "환해장성로"
+          },
+          {
+            "fromKm": 2.7,
+            "toKm": 5.5,
+            "road": "환해장성로"
+          },
+          {
+            "fromKm": 13.4,
+            "toKm": 13.7,
+            "road": "표선백사로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "신산환해장성",
@@ -28568,7 +29058,7 @@
         ]
       },
       "gpxKm": 14.42,
-      "elevationGainM": 85,
+      "elevationGainM": 11,
       "gpx": "3B코스 온평-신산리-표선해수욕장 14.5km.gpx",
       "route": [
         [
@@ -29303,7 +29793,9 @@
           33.325249,
           126.84288
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-3a",
@@ -29340,13 +29832,40 @@
       ],
       "description": "장장 20.9km에 걸친 중산간 길의 고즈넉함을 만끽할 수 있는 올레. 통오름은 모양이 물통처럼 움푹 패어있다하여 붙는 이름인데 동쪽사면을 제외하면 완만하고시야가 활짝 열려있어 수월하게 오를수 있다. 패랭이. 갯 쑥부쟁이. 꽃향유 등 들꽃들이 자생하여 가을이면 온통 보랏빛 꽃밭이다. 통오름 정상에서 바라보면 제주 동쪽지역의 많은 오름들이 한눈에 들어온다.",
       "tags": {
-        "climb": "MID",
+        "climb": "LOW",
         "coast": null,
         "seasons": [
           "AUTUMN"
         ],
         "surface": "TRAIL",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.1,
+            "toKm": 0.8,
+            "road": "온평포구로62번길"
+          },
+          {
+            "fromKm": 7.9,
+            "toKm": 8.2,
+            "road": "독자봉로"
+          },
+          {
+            "fromKm": 11.7,
+            "toKm": 12.5,
+            "road": "삼달로"
+          },
+          {
+            "fromKm": 13.8,
+            "toKm": 14.1,
+            "road": "일주동로"
+          },
+          {
+            "fromKm": 18.3,
+            "toKm": 18.9,
+            "road": "일주동로5661번길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "통오름",
@@ -29355,7 +29874,7 @@
         ]
       },
       "gpxKm": 20.86,
-      "elevationGainM": 211,
+      "elevationGainM": 163,
       "gpx": "3A코스 온평포구-김영갑갤러리-표선해수욕장 20.9km.gpx",
       "route": [
         [
@@ -30670,7 +31189,9 @@
           33.325246,
           126.842897
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-2",
@@ -30710,7 +31231,19 @@
           "WINTER"
         ],
         "surface": "PAVED",
-        "carTraffic": false,
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 4.7,
+            "toKm": 5.1,
+            "road": "고성동서로"
+          },
+          {
+            "fromKm": 10.7,
+            "toKm": 11.2,
+            "road": "혼인지로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "식산봉",
@@ -30719,7 +31252,7 @@
         ]
       },
       "gpxKm": 13.54,
-      "elevationGainM": 224,
+      "elevationGainM": 158,
       "gpx": "제주올레길 02구간 (광치기-온평).gpx",
       "route": [
         [
@@ -31570,7 +32103,10 @@
           33.404914,
           126.904409
         ]
-      ]
+      ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-1-1",
@@ -31613,6 +32149,28 @@
         ],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 1.6,
+            "toKm": 2.4,
+            "road": "우도해안길"
+          },
+          {
+            "fromKm": 2.8,
+            "toKm": 3.1,
+            "road": "우도해안길"
+          },
+          {
+            "fromKm": 5.2,
+            "toKm": 7.9,
+            "road": "조일길"
+          },
+          {
+            "fromKm": 10.2,
+            "toKm": 10.4,
+            "road": "우도해안길"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "하고수동해수욕장",
@@ -31621,7 +32179,7 @@
         ]
       },
       "gpxKm": 10.49,
-      "elevationGainM": 165,
+      "elevationGainM": 113,
       "gpx": "제주올레길 01-1구간 (우도).gpx",
       "route": [
         [
@@ -32260,7 +32818,10 @@
           33.492287,
           126.952
         ]
-      ]
+      ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용. 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "olle-1",
@@ -32301,11 +32862,31 @@
       "tags": {
         "climb": "MID",
         "coast": "EAST",
-        "seasons": [
-          "SPRING"
-        ],
+        "seasons": [],
         "surface": "PAVED",
         "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 5.2,
+            "toKm": 6.0,
+            "road": "용눈이오름로"
+          },
+          {
+            "fromKm": 9.0,
+            "toKm": 9.4,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 9.8,
+            "toKm": 10.5,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 10.9,
+            "toKm": 11.4,
+            "road": "한도로"
+          }
+        ],
         "lateAfternoonCaution": false,
         "sights": [
           "말미오름",
@@ -32315,7 +32896,7 @@
         ]
       },
       "gpxKm": 15.01,
-      "elevationGainM": 236,
+      "elevationGainM": 174,
       "gpx": "제주올레길 01구간 (시흥-광치기).gpx",
       "route": [
         [
@@ -33394,7 +33975,9 @@
           33.452029,
           126.924304
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-1",
@@ -33425,11 +34008,10 @@
       "tags": {
         "climb": "HIGH",
         "coast": null,
-        "seasons": [
-          "AUTUMN"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "천아계곡",
@@ -33437,7 +34019,7 @@
         ]
       },
       "gpxKm": 10.56,
-      "elevationGainM": 398,
+      "elevationGainM": 360,
       "gpx": "한라산둘레길 1구간 (천아숲길).gpx",
       "route": [
         [
@@ -34436,7 +35018,10 @@
           33.335312,
           126.432917
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-2",
@@ -34471,6 +35056,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "돌오름",
@@ -34478,7 +35064,7 @@
         ]
       },
       "gpxKm": 5.44,
-      "elevationGainM": 123,
+      "elevationGainM": 68,
       "gpx": "한라산둘레길 2구간 (돌오름길).gpx",
       "route": [
         [
@@ -35181,7 +35767,10 @@
           33.312067,
           126.455687
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-3",
@@ -35191,7 +35780,7 @@
       "type": "FOREST",
       "region": "SEOGWIPO_WEST",
       "lengthKm": 6.26,
-      "walkMinutes": 60,
+      "walkMinutes": 140,
       "start": {
         "name": "서귀포자연휴양림 입구",
         "lat": 33.312502,
@@ -35209,11 +35798,12 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "MID",
+        "climb": "HIGH",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "도순천",
@@ -35221,7 +35811,7 @@
         ]
       },
       "gpxKm": 6.26,
-      "elevationGainM": 271,
+      "elevationGainM": 198,
       "gpx": "한라산둘레길 3구간 (자연휴양길).gpx",
       "route": [
         [
@@ -36173,7 +36763,10 @@
           126.459265
         ]
       ],
-      "notice": "GPX에는 서귀포자연휴양림 순환 구간이 포함되어 있어 CSV 길이와 다름"
+      "notice": "서귀포자연휴양림 안 순환 구간이 포함된 거리예요",
+      "lengthNote": "CSV 0.2km 오류라 GPX 거리 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-4",
@@ -36202,13 +36795,14 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [
           "WINTER"
         ],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "시오름",
@@ -36216,7 +36810,7 @@
         ]
       },
       "gpxKm": 12.84,
-      "elevationGainM": 450,
+      "elevationGainM": 230,
       "gpx": "한라산둘레길 4구간 (동백길).gpx",
       "route": [
         [
@@ -37755,7 +38349,10 @@
           33.313949,
           126.57153
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-5",
@@ -37784,11 +38381,12 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "HIGH",
+        "climb": "MID",
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "수악",
@@ -37796,7 +38394,7 @@
         ]
       },
       "gpxKm": 15.28,
-      "elevationGainM": 424,
+      "elevationGainM": 259,
       "gpx": "한라산둘레길 5구간 (수악산).gpx",
       "route": [
         [
@@ -39683,7 +40281,10 @@
           33.330927,
           126.650108
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 김(산정화구 왕복 포함으로 추정). 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-6",
@@ -39717,6 +40318,7 @@
         "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "시험림길",
@@ -39724,7 +40326,7 @@
         ]
       },
       "gpxKm": 7.45,
-      "elevationGainM": 217,
+      "elevationGainM": 172,
       "gpx": "한라산둘레길 6구간 (시험림길) (국가숲길-산림청).gpx",
       "route": [
         [
@@ -40487,7 +41089,10 @@
           33.39287,
           126.642265
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 짧음(점 간격은 촘촘함). 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-7",
@@ -40518,19 +41123,17 @@
       "tags": {
         "climb": "MID",
         "coast": null,
-        "seasons": [
-          "SUMMER",
-          "AUTUMN"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "사려니숲길"
         ]
       },
       "gpxKm": 10.13,
-      "elevationGainM": 264,
+      "elevationGainM": 232,
       "gpx": "한라산둘레길 7구간 (사려니숲길) (국가숲길-산림청).gpx",
       "route": [
         [
@@ -41153,7 +41756,9 @@
           33.422958,
           126.626086
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-8",
@@ -41183,11 +41788,10 @@
       "tags": {
         "climb": "LOW",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
           "사려니숲길주차장",
@@ -41195,7 +41799,7 @@
         ]
       },
       "gpxKm": 3.74,
-      "elevationGainM": 61,
+      "elevationGainM": 12,
       "gpx": "한라산둘레길 8구간 절몰조릿대길 (국가숲길-산림청).gpx",
       "route": [
         [
@@ -41670,7 +42274,10 @@
           33.440206,
           126.630167
         ]
-      ]
+      ],
+      "lengthNote": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
     {
       "id": "dulle-9",
@@ -41698,21 +42305,20 @@
       ],
       "description": "해발 600~800m의 국유림 일대를 둘러싸고 있는 80km의 한라산 환상숲길",
       "tags": {
-        "climb": "MID",
+        "climb": "HIGH",
         "coast": null,
-        "seasons": [
-          "SUMMER"
-        ],
+        "seasons": [],
         "surface": "TRAIL",
         "carTraffic": false,
+        "carSections": [],
         "lateAfternoonCaution": true,
         "sights": [
-          "셋개오리오름",
+          "셋개오리",
           "한라생태숲"
         ]
       },
       "gpxKm": 6.33,
-      "elevationGainM": 254,
+      "elevationGainM": 173,
       "gpx": "한라산둘레길 9구간 (숫모르편백숲길).gpx",
       "route": [
         [
@@ -42743,7 +43349,9 @@
           33.430515,
           126.596219
         ]
-      ]
+      ],
+      "dataCheckedAt": "2026-12-15",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     }
   ]
 }

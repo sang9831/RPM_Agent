@@ -1,0 +1,70 @@
+{
+ "documents": [
+  {
+   "address_name": "제주특별자치도 제주시 노형동 701-3",
+   "category_group_code": "FD6",
+   "category_group_name": "음식점",
+   "category_name": "음식점 > 한식 > 육류,고기 > 곱창,막창",
+   "distance": "",
+   "id": "969606834",
+   "phone": "",
+   "place_name": "해운대양곱창",
+   "place_url": "http://place.map.kakao.com/969606834",
+   "road_address_name": "제주특별자치도 제주시 1100로 3228",
+   "x": "126.484054793605",
+   "y": "33.4745892918816"
+  },
+  {
+   "address_name": "제주특별자치도 제주시 삼양이동 2171-10",
+   "category_group_code": "",
+   "category_group_name": "",
+   "category_name": "스포츠,레저 > 스포츠시설 > 헬스클럽",
+   "distance": "",
+   "id": "1476259392",
+   "phone": "0503-7152-3047",
+   "place_name": "해운대PT 삼화지구점",
+   "place_url": "http://place.map.kakao.com/1476259392",
+   "road_address_name": "제주특별자치도 제주시 삼봉로2길 62",
+   "x": "126.581279197433",
+   "y": "33.5195271263269"
+  },
+  {
+   "address_name": "제주특별자치도 제주시 이도일동 1349-29",
+   "category_group_code": "",
+   "category_group_name": "",
+   "category_name": "가정,생활 > 식품판매 > 수산물판매",
+   "distance": "",
+   "id": "11534278",
+   "phone": "",
+   "place_name": "명품해운대활어직매장",
+   "place_url": "http://place.map.kakao.com/11534278",
+   "road_address_name": "제주특별자치도 제주시 중앙로11길 13",
+   "x": "126.5262063188888",
+   "y": "33.512465815145724"
+  },
+  {
+   "address_name": "제주특별자치도 제주시 조천읍 와흘리 870",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 테마파크",
+   "distance": "",
+   "id": "11714326",
+   "phone": "064-784-8800",
+   "place_name": "제주도 카트 제주레포츠랜드",
+   "place_url": "http://place.map.kakao.com/11714326",
+   "road_address_name": "제주특별자치도 제주시 조천읍 와흘상서2길 47",
+   "x": "126.6387551242765",
+   "y": "33.48206819907232"
+  }
+ ],
+ "meta": {
+  "is_end": true,
+  "pageable_count": 4,
+  "same_name": {
+   "keyword": "해운대",
+   "region": [],
+   "selected_region": ""
+  },
+  "total_count": 4
+ }
+}

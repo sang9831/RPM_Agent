@@ -1,13 +1,14 @@
 package com.rpm.jejurun.agent;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.models.messages.*;
+import com.rpm.jejurun.agent.llm.ChatModel;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import com.rpm.jejurun.config.AppProperties;
 import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.weather.WeatherService;
+import com.rpm.jejurun.weather.WeatherWarningService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
@@ -15,10 +16,14 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
- * 에이전트 루프 (Claude API tool use, 수동 루프).
+ * 에이전트 루프 (tool use 수동 루프). 모델 호출은 ChatModel(Claude 또는 Gemini)이 맡습니다.
  *
  * 안전장치 (기획서 "에이전트 안전장치"):
  *  - 기상특보: get_weather 결과에 warning=true면 서버가 즉시 루프를 멈춤 (AI 판단에 맡기지 않음)
@@ -26,6 +31,7 @@ import java.util.*;
  *  - 최종 코스 ID가 목록에 있는지 서버가 확인
  *  - 금지 표현 검사
  *  - 기어 드롭은 초안까지만 (신청은 사용자가 화면에서 버튼으로)
+ *  - 외부 API 실패 (#14): AI 호출 실패는 500 대신 ERROR와 안내, 특보 확인 실패는 서버가 안내 문구를 붙임
  */
 @Service
 public class AgentService {
@@ -34,11 +40,13 @@ public class AgentService {
 
     public record ChatMessage(String role, String content) {}
 
+    static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     record FinalAnswer(String status, String reply, List<String> assumptions,
                        List<AgentResult.Recommendation> recommendations) {}
 
-    private final AnthropicClient client;
+    private final ChatModel model;
     private final ToolRegistry tools;
     private final CourseRepository courses;
     private final SafetyGuard safety;
@@ -47,10 +55,12 @@ public class AgentService {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
     private final String systemPrompt;
+    /** 모델은 오늘 날짜를 모르므로 요청마다 알려 줌 ("내일"을 2025년으로 넘기던 문제) */
+    private Clock clock = Clock.system(WeatherService.KST);
 
-    public AgentService(AnthropicClient client, ToolRegistry tools, CourseRepository courses,
+    public AgentService(ChatModel model, ToolRegistry tools, CourseRepository courses,
                         SafetyGuard safety, AppProperties props) throws IOException {
-        this.client = client;
+        this.model = model;
         this.tools = tools;
         this.courses = courses;
         this.safety = safety;
@@ -60,17 +70,7 @@ public class AgentService {
     }
 
     public AgentResult run(List<ChatMessage> history) {
-        MessageCreateParams.Builder params = MessageCreateParams.builder()
-                .model(props.agent().model())
-                .maxTokens(props.agent().maxTokens())
-                .system(systemPrompt)
-                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).build());
-        tools.definitions().forEach(params::addTool);
-
-        for (ChatMessage m : history) {
-            if ("assistant".equals(m.role())) params.addAssistantMessage(m.content());
-            else params.addUserMessage(m.content());
-        }
+        ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
         List<String> trace = new ArrayList<>();
@@ -78,28 +78,25 @@ public class AgentService {
         int toolCalls = 0;
 
         while (true) {
-            Message response = client.messages().create(params.build());
-            params.addMessage(response);
-
-            StopReason stop = response.stopReason().orElse(null);
-            if (StopReason.REFUSAL.equals(stop)) {
+            ChatModel.Reply reply;
+            try {
+                reply = conversation.next();
+            } catch (RuntimeException e) {
+                log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
+                return error(MODEL_FAILED, toolOutputs, trace);
+            }
+            if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
-            if (!StopReason.TOOL_USE.equals(stop)) {
-                return finish(textOf(response), toolOutputs, trace, AgentResult.Status.OK);
+            if (reply.toolCalls().isEmpty()) {
+                return finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
             }
 
-            List<ContentBlockParam> results = new ArrayList<>();
-            for (ContentBlock block : response.content()) {
-                Optional<ToolUseBlock> maybeUse = block.toolUse();
-                if (maybeUse.isEmpty()) continue;
-                ToolUseBlock use = maybeUse.get();
-
+            List<ChatModel.ToolResult> results = new ArrayList<>();
+            for (ChatModel.ToolCall call : reply.toolCalls()) {
                 toolCalls++;
-                @SuppressWarnings("unchecked")
-                Map<String, Object> input = (Map<String, Object>) use._input().convert(Map.class);
-                String callKey = use.name() + ":" + input;
-                trace.add(use.name());
+                String callKey = call.name() + ":" + call.input();
+                trace.add(call.name());
 
                 if (toolCalls > props.agent().maxToolCalls() || !seenCalls.add(callKey)) {
                     log.warn("도구 호출 중단: count={}, call={}", toolCalls, callKey);
@@ -109,9 +106,9 @@ public class AgentService {
                 String content;
                 boolean isError = false;
                 try {
-                    Object output = tools.execute(use.name(), input);
-                    toolOutputs.put(use.name(), output);
-                    if ("get_weather".equals(use.name()) && hasWarning(output)) {
+                    Object output = tools.execute(call.name(), call.input());
+                    toolOutputs.put(call.name(), output);
+                    if ("get_weather".equals(call.name()) && hasWarning(output)) {
                         return AgentResult.weatherWarning(toolOutputs, trace);
                     }
                     content = mapper.writeValueAsString(output);
@@ -119,14 +116,10 @@ public class AgentService {
                     isError = true;
                     content = "도구 실행 실패: " + e.getMessage();
                 }
-                results.add(ContentBlockParam.ofToolResult(ToolResultBlockParam.builder()
-                        .toolUseId(use.id())
-                        .content(content)
-                        .isError(isError)
-                        .build()));
+                results.add(new ChatModel.ToolResult(call, content, isError));
             }
-            // 병렬 호출 결과는 한 user 메시지에 모아서 돌려줍니다.
-            params.addMessage(MessageParam.ofUserOfContentBlockParams(results));
+            // 병렬 호출 결과는 한 메시지에 모아서 돌려줍니다.
+            conversation.addToolResults(results);
         }
     }
 
@@ -134,7 +127,7 @@ public class AgentService {
                                AgentResult.Status defaultStatus) {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
-            return new AgentResult(defaultStatus, safety.sanitize(text), List.of(), List.of(), toolOutputs, trace);
+            return new AgentResult(defaultStatus, safety.sanitize(text), withServerNotes(null, toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
                 .stream()
@@ -145,7 +138,7 @@ public class AgentService {
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
         return new AgentResult(status, safety.sanitize(answer.reply()),
-                Optional.ofNullable(answer.assumptions()).orElse(List.of()), valid, toolOutputs, trace);
+                withServerNotes(answer.assumptions(), toolOutputs), valid, toolOutputs, trace);
     }
 
     /** 호출 한도에 걸리면 지금까지의 도구 결과만으로 답합니다. TODO: score_courses 결과로 상위 코스 채우기 */
@@ -154,16 +147,34 @@ public class AgentService {
                 "확인한 정보까지로 코스를 골라 봤어요.", List.of(), List.of(), toolOutputs, trace);
     }
 
-    private AgentResult error(String reply, Map<String, Object> toolOutputs, List<String> trace) {
-        return new AgentResult(AgentResult.Status.ERROR, reply, List.of(), List.of(), toolOutputs, trace);
+    void setClock(Clock clock) {
+        this.clock = clock;
     }
 
-    private String textOf(Message response) {
-        StringBuilder sb = new StringBuilder();
-        for (ContentBlock block : response.content()) {
-            block.text().ifPresent(t -> sb.append(t.text()));
+    private static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
+
+    /** 시스템 프롬프트 끝에 붙이는 현재 시각 (한국 시간). 바뀌는 값이라 고정된 프롬프트 뒤에 둠 */
+    static String now(Clock clock) {
+        LocalDateTime t = LocalDateTime.now(clock);
+        LocalDate d = t.toLocalDate();
+        return "\n\n## 지금\n"
+                + "- 지금은 " + d + " (" + DAYS[d.getDayOfWeek().getValue() - 1] + ") "
+                + t.toLocalTime().truncatedTo(ChronoUnit.MINUTES) + ", 한국 시간이야.\n"
+                + "- 내일은 " + d.plusDays(1) + ", 모레는 " + d.plusDays(2) + "야. 도구에 넘기는 날짜·시각은 이 기준으로 YYYY-MM-DD, YYYY-MM-DDTHH:mm으로 써.\n";
+    }
+
+    /** 특보를 확인하지 못했으면 AI 답과 상관없이 안내를 붙입니다 (안전 쪽) */
+    private static List<String> withServerNotes(List<String> assumptions, Map<String, Object> toolOutputs) {
+        List<String> out = new ArrayList<>(Optional.ofNullable(assumptions).orElse(List.of()));
+        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w && Boolean.FALSE.equals(w.get("warningChecked"))
+                && !out.contains(WeatherWarningService.CHECK_FAILED)) {
+            out.add(WeatherWarningService.CHECK_FAILED);
         }
-        return sb.toString();
+        return out;
+    }
+
+    private AgentResult error(String reply, Map<String, Object> toolOutputs, List<String> trace) {
+        return new AgentResult(AgentResult.Status.ERROR, reply, List.of(), List.of(), toolOutputs, trace);
     }
 
     /** 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다. */

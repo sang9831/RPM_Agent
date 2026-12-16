@@ -1,4 +1,4 @@
-# 달리는 제주 (가제) — 제주 자연 맞춤 러닝 코스 추천 AI
+# 뛰멍쉬멍 — 제주 자연 맞춤 러닝 코스 추천 AI
 
 > 제주 콘텐츠 AI 부트캠프 · 러너패스 RPM 기업과제
 
@@ -10,10 +10,14 @@
 
 ```
 RPM_Agent/
-├── frontend/              # 화면 (HTML·CSS·JS, Vercel 배포)
-│   ├── index.html         # 채팅 + 지도 + 추천 카드 + 기어 드롭 신청
-│   ├── css/style.css
-│   └── js/                # config.js, api.js, map.js(카카오맵), app.js
+├── frontend/              # 화면 (React + Vite, Vercel 배포)
+│   ├── index.html
+│   ├── vite.config.js     # 개발 서버 3000번, /api → localhost:8080 프록시
+│   └── src/
+│       ├── App.jsx        # 화면 흐름과 상태 (채팅 → 카드·지도 → 상세 → 기어 드롭)
+│       ├── api.js, config.js
+│       ├── lib/cautions.js
+│       └── components/    # ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
 ├── backend/               # 서버 (Spring Boot, Oracle Cloud 배포)
 │   └── src/main/java/com/rpm/jejurun/
 │       ├── agent/         # 에이전트 루프, 도구 레지스트리, 안전장치
@@ -50,20 +54,57 @@ RPM_Agent/
 
 ```powershell
 cd backend
-copy ..\.env.example .env   # 값 채우기
+copy ..\.env.example .env   # 값 채우기 (아래 "환경변수" 표)
 .\gradlew.bat bootRun
+.\gradlew.bat test          # API 키 없이 실행됨 (Claude는 가짜 클라이언트로 대체)
 ```
 
-Claude API 인증: `ANTHROPIC_API_KEY` 환경변수 (서버 환경변수에만 보관, 화면에는 절대 두지 않음).
+`backend/.env`는 `bootRun`을 실행한 폴더(backend)에서 읽습니다. 같은 이름의 OS 환경변수가 있으면 그 값이 우선입니다.
 
 ### 프론트엔드
 
-`frontend/js/config.js`에 카카오맵 JavaScript 키와 서버 주소를 넣고 `frontend/index.html`을 정적 서버로 엽니다.
+필요: Node.js LTS.
 
 ```powershell
 cd frontend
-npx serve .
+copy .env.example .env.local   # VITE_KAKAO_JS_KEY 채우기
+npm install
+npm run dev                    # http://localhost:3000
 ```
+
+개발 중에는 `/api` 요청을 Vite가 `localhost:8080`(백엔드)으로 넘기므로 `VITE_API_BASE`는 비워 둡니다.
+배포(Vercel)는 루트 디렉터리를 `frontend`, 프레임워크를 Vite로 두고, 환경변수 `VITE_API_BASE`(서버 HTTPS 주소 + `/api`)와 `VITE_KAKAO_JS_KEY`를 넣습니다.
+`VITE_`로 시작하는 값은 빌드 결과에 그대로 들어가므로 비밀값은 넣지 않습니다.
+
+## 환경변수
+
+원칙: **API 키와 비밀번호는 서버 환경변수에만 둡니다.** 화면에는 공개돼도 되는 값(서버 주소, 도메인 제한을 건 카카오맵 JavaScript 키)만 둡니다.
+`VITE_`로 시작하는 값은 빌드된 JS에 그대로 들어가 누구나 볼 수 있습니다.
+
+### 서버 (`backend/.env` 또는 OS 환경변수, 예시: [.env.example](.env.example))
+
+| 이름 | 필요 | 용도 | 발급처 |
+| --- | --- | --- | --- |
+| `ANTHROPIC_API_KEY` | 에이전트 키 (이것 또는 `GEMINI_API_KEY`) | 에이전트(Claude API, 유료). 둘 다 없으면 `/api/chat` 실패 | [Claude Console](https://console.anthropic.com/) → API Keys |
+| `GEMINI_API_KEY` | 에이전트 키 (이것 또는 `ANTHROPIC_API_KEY`) | 에이전트(Google Gemini API, 무료 티어 있음). 이 키만 있으면 자동으로 Gemini 사용. 무료 티어는 호출 횟수 제한이 있고 입력이 Google 서비스 개선에 쓰일 수 있음 | [Google AI Studio](https://aistudio.google.com/) → Get API key |
+| `AGENT_PROVIDER` | 선택 (기본: 키가 있는 쪽) | 에이전트 AI 고르기: `anthropic` 또는 `gemini`. 두 키가 다 있으면 기본은 `anthropic` | — |
+| `GEMINI_MODEL` | 선택 (기본 `gemini-3.5-flash`) | Gemini 모델 이름 | — |
+| `DATA_GO_KR_SERVICE_KEY` | 날씨·일몰 기능 | 기상청 단기예보·기상특보, 한국천문연구원 출몰시각 조회 (`get_weather`, `get_sun_times`) | [공공데이터포털](https://www.data.go.kr/)에서 각 API 활용신청 → 마이페이지의 일반 인증키(Decoding). 키 하나로 세 API 모두 사용 |
+| `KAKAO_REST_API_KEY` | 장소 검색 | 카카오 로컬 키워드 검색으로 장소 이름 → 좌표 (`geocode_place`) | [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션 → 앱 키의 REST API 키 |
+| `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 Vercel 주소로 | — |
+| `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
+| `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 아직 안 씀 (#33) | 코스·신청 데이터 DB (PostgreSQL + PostGIS) | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
+
+선택 값은 `.env`에 빈 값으로 적으면 기본값 대신 빈 값이 들어가므로, 쓰지 않을 때는 줄을 지우거나 주석으로 둡니다.
+
+### 화면 (`frontend/.env.local` 또는 Vercel 환경변수, 예시: [frontend/.env.example](frontend/.env.example))
+
+| 이름 | 용도 | 발급처 |
+| --- | --- | --- |
+| `VITE_API_BASE` | 서버 API 주소. 개발 중에는 비움(`/api` → Vite 프록시), 배포 때 `https://서버도메인/api` | — |
+| `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 JavaScript 키. 플랫폼 → Web에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
+
+카카오 REST 키와 JavaScript 키는 같은 앱에서 나오지만, REST 키는 서버에만 둡니다.
 
 ## 현재 상태 (뼈대)
 

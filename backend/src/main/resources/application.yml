@@ -1,10 +1,22 @@
 server:
   port: 8080
 
+spring:
+  config:
+    # 로컬 개발용 backend/.env (KEY=VALUE). 없으면 건너뜀. OS 환경변수가 있으면 그쪽이 우선
+    import: optional:file:.env[.properties]
+
 app:
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   data-dir: ${DATA_DIR:../data}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash}
   agent:
+    # anthropic | gemini. 비우면 Gemini 키만 있을 때 gemini (ChatModelConfig)
+    provider: ${AGENT_PROVIDER:}
     model: claude-opus-5-5
     max-tokens: 16000
     max-tool-calls: 15

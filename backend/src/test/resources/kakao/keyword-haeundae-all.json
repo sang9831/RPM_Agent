@@ -1,0 +1,84 @@
+{
+ "documents": [
+  {
+   "address_name": "부산 해운대구 우동",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 해수욕장,해변",
+   "distance": "",
+   "id": "7913306",
+   "phone": "051-749-7612",
+   "place_name": "해운대해수욕장",
+   "place_url": "http://place.map.kakao.com/7913306",
+   "road_address_name": "",
+   "x": "129.159854668484",
+   "y": "35.1585232170784"
+  },
+  {
+   "address_name": "부산 해운대구 우동 708-3",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 섬 > 섬(내륙)",
+   "distance": "",
+   "id": "8257954",
+   "phone": "",
+   "place_name": "동백섬",
+   "place_url": "http://place.map.kakao.com/8257954",
+   "road_address_name": "",
+   "x": "129.152289970167",
+   "y": "35.1539431141198"
+  },
+  {
+   "address_name": "부산 해운대구 중동 1019-2",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 테마파크",
+   "distance": "",
+   "id": "188403018",
+   "phone": "051-701-5548",
+   "place_name": "해운대블루라인파크 미포정거장",
+   "place_url": "http://place.map.kakao.com/188403018",
+   "road_address_name": "부산 해운대구 달맞이길62번길 13",
+   "x": "129.17281473802996",
+   "y": "35.15815259880406"
+  },
+  {
+   "address_name": "부산 해운대구 송정동",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 해수욕장,해변",
+   "distance": "",
+   "id": "20541735",
+   "phone": "051-749-7612",
+   "place_name": "송정해수욕장",
+   "place_url": "http://place.map.kakao.com/20541735",
+   "road_address_name": "",
+   "x": "129.1997054846296",
+   "y": "35.17859143461757"
+  },
+  {
+   "address_name": "부산 해운대구 중동 555-2",
+   "category_group_code": "AT4",
+   "category_group_name": "관광명소",
+   "category_name": "여행 > 관광,명소 > 테마파크",
+   "distance": "",
+   "id": "321220117",
+   "phone": "051-701-5548",
+   "place_name": "해운대블루라인파크 청사포정거장",
+   "place_url": "http://place.map.kakao.com/321220117",
+   "road_address_name": "부산 해운대구 청사포로 116",
+   "x": "129.1913753203648",
+   "y": "35.16122444597384"
+  }
+ ],
+ "meta": {
+  "is_end": false,
+  "pageable_count": 45,
+  "same_name": {
+   "keyword": "",
+   "region": [],
+   "selected_region": "부산 해운대구"
+  },
+  "total_count": 28484
+ }
+}

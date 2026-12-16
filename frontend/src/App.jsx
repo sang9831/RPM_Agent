@@ -1,0 +1,139 @@
+// 화면 흐름: 채팅 입력 → 추천 결과(카드·지도) → 코스 상세 → 기어 드롭 신청
+import { useEffect, useMemo, useState } from "react";
+import * as Api from "./api.js";
+import ChatPanel from "./components/ChatPanel.jsx";
+import CourseCards from "./components/CourseCards.jsx";
+import DetailDialog from "./components/DetailDialog.jsx";
+import GearDropDialog from "./components/GearDropDialog.jsx";
+import KakaoMap from "./components/KakaoMap.jsx";
+import WeatherBar from "./components/WeatherBar.jsx";
+
+const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
+
+export default function App() {
+  const [history, setHistory] = useState([]); // 서버로 보내는 [{ role, content }]
+  const [messages, setMessages] = useState([GREETING]); // 화면에 보이는 말풍선
+  const [courses, setCourses] = useState({}); // id → course
+  const [rpm, setRpm] = useState(null);
+  const [result, setResult] = useState(null); // 마지막 AgentResult
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState(null); // { course, segment }
+  const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
+  const [focusRoute, setFocusRoute] = useState(null);
+
+  useEffect(() => {
+    Promise.all([Api.fetchCourses(), Api.fetchRpm()])
+      .then(([courseList, rpmData]) => {
+        setCourses(Object.fromEntries(courseList.map((c) => [c.id, c])));
+        setRpm(rpmData);
+      })
+      .catch((e) => console.warn("서버에 연결하지 못했어요", e));
+  }, []);
+
+  // 추천 카드와 지도에 같이 쓰는 값: 코스, 자른 구간, 그릴 경로
+  const picks = useMemo(() => {
+    if (!result || result.status === "WEATHER_WARNING") return [];
+    const segments = result.toolOutputs?.cut_route?.segments || {};
+    return (result.recommendations || [])
+      .map((rec) => {
+        const course = courses[rec.courseId];
+        if (!course) return null;
+        const segment = segments[rec.courseId];
+        return { rec, course, segment, route: segment?.route || course.route };
+      })
+      .filter(Boolean);
+  }, [result, courses]);
+
+  const routes = useMemo(() => picks.map((p) => p.route), [picks]);
+  const stations = useMemo(() => rpm?.stations || [], [rpm]);
+
+  useEffect(() => {
+    setFocusRoute(picks[0]?.route || null);
+  }, [picks]);
+
+  const addMessage = (role, text, assumptions = []) =>
+    setMessages((prev) => [...prev, { role, text, assumptions }]);
+
+  async function send(text) {
+    if (!text.trim() || busy) return;
+    addMessage("user", text);
+    const nextHistory = [...history, { role: "user", content: text }];
+    setHistory(nextHistory);
+    setBusy(true);
+    try {
+      const res = await Api.chat(nextHistory);
+      setResult(res);
+      addMessage("assistant", res.reply, res.assumptions);
+      setHistory([...nextHistory, { role: "assistant", content: res.reply }]);
+    } catch (e) {
+      addMessage("assistant", "잠시 문제가 생겼어요. 다시 시도해 주세요.");
+      console.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openDetail(pick) {
+    setSelected({ course: pick.course, segment: pick.segment });
+    setFocusRoute(pick.route);
+    setDialog("detail");
+  }
+
+  async function handleGearDropSubmit(payload) {
+    const saved = await Api.submitGearDrop({ ...payload, courseId: selected?.course.id });
+    setDialog(null);
+    addMessage(
+      "assistant",
+      `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경은 ${saved.contact}로 문의해 주세요.`,
+    );
+  }
+
+  return (
+    <>
+      <header className="topbar">
+        <h1>뛰멍쉬멍</h1>
+        <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
+      </header>
+
+      <main className="layout">
+        <ChatPanel
+          messages={messages}
+          showExamples={history.length === 0}
+          busy={busy}
+          onSend={send}
+          header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
+        >
+          <CourseCards
+            warning={result?.status === "WEATHER_WARNING"}
+            warningType={result?.toolOutputs?.get_weather?.warningType}
+            picks={picks}
+            onSelect={openDetail}
+          />
+        </ChatPanel>
+
+        <section className="map-wrap">
+          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
+        </section>
+      </main>
+
+      <DetailDialog
+        open={dialog === "detail"}
+        selected={selected}
+        nearStation={Boolean(result?.toolOutputs?.find_station?.near)}
+        onGearDrop={() => setDialog("geardrop")}
+        onClose={() => setDialog(null)}
+      />
+
+      {dialog === "geardrop" && (
+        <GearDropDialog
+          course={selected?.course}
+          catalog={rpm?.gearCatalog || []}
+          suggested={result?.toolOutputs?.suggest_gear?.items || []}
+          draft={result?.toolOutputs?.draft_gear_drop}
+          onSubmit={handleGearDropSubmit}
+          onClose={() => setDialog(null)}
+        />
+      )}
+    </>
+  );
+}

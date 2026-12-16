@@ -31,7 +31,7 @@ public class SearchCoursesTool implements AgentTool {
         p.put("types", Map.of("type", "array", "items", Map.of("type", "string", "enum", List.of("SEA", "FOREST", "ISLAND")),
                 "description", "코스 유형. 비우면 전체"));
         p.put("region", AgentTool.enumProp("지역. CHUJA는 추자도(제주항에서 배로 1~2시간)", "JEJU_EAST", "JEJU_WEST", "SEOGWIPO_EAST", "SEOGWIPO_WEST", "CHUJA"));
-        p.put("maxClimb", AgentTool.enumProp("허용하는 최대 오르막 정도", "LOW", "MID", "HIGH"));
+        p.put("maxClimb", AgentTool.enumProp("허용하는 최대 오르막 정도. km당 오르막 기준 LOW=평탄(10m 미만), MID=조금(10~25m), HIGH=많음(25m 이상)", "LOW", "MID", "HIGH"));
         p.put("includeIsland", AgentTool.prop("boolean", "섬 코스(우도·가파도·추자도) 포함 여부. 사용자가 원할 때만 true"));
         p.put("lat", AgentTool.prop("number", "기준 위치 위도"));
         p.put("lng", AgentTool.prop("number", "기준 위치 경도"));
