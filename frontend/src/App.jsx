@@ -99,7 +99,12 @@ export default function App() {
         <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
       </header>
 
+      {/* 제주도는 가로로 길어서 지도를 위에 넓게, 채팅은 아래에 */}
       <main className="layout">
+        <section className="map-wrap">
+          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
+        </section>
+
         <ChatPanel
           messages={messages}
           showExamples={history.length === 0}
@@ -115,9 +120,6 @@ export default function App() {
           />
         </ChatPanel>
 
-        <section className="map-wrap">
-          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
-        </section>
       </main>
 
       <DetailDialog
