@@ -30,7 +30,7 @@ public class WeatherService {
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
 
     static final String VILAGE_FCST_URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst";
-    static final ZoneId KST = ZoneId.of("Asia/Seoul");
+    public static final ZoneId KST = ZoneId.of("Asia/Seoul");
     /** 발표 시각 (02시부터 3시간마다). 발표 뒤 약 10분 지나야 조회됨 */
     private static final int[] BASE_HOURS = {2, 5, 8, 11, 14, 17, 20, 23};
     private static final Duration PUBLISH_DELAY = Duration.ofMinutes(10);

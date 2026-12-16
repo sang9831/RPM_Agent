@@ -7,6 +7,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import com.rpm.jejurun.config.AppProperties;
 import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.weather.WeatherService;
 import com.rpm.jejurun.weather.WeatherWarningService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -50,6 +55,8 @@ public class AgentService {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
     private final String systemPrompt;
+    /** 모델은 오늘 날짜를 모르므로 요청마다 알려 줌 ("내일"을 2025년으로 넘기던 문제) */
+    private Clock clock = Clock.system(WeatherService.KST);
 
     public AgentService(ChatModel model, ToolRegistry tools, CourseRepository courses,
                         SafetyGuard safety, AppProperties props) throws IOException {
@@ -63,7 +70,7 @@ public class AgentService {
     }
 
     public AgentResult run(List<ChatMessage> history) {
-        ChatModel.Conversation conversation = model.start(systemPrompt, tools.all(), history);
+        ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
         List<String> trace = new ArrayList<>();
@@ -138,6 +145,22 @@ public class AgentService {
     private AgentResult finishWithPartial(Map<String, Object> toolOutputs, List<String> trace) {
         return new AgentResult(AgentResult.Status.LIMIT_REACHED,
                 "확인한 정보까지로 코스를 골라 봤어요.", List.of(), List.of(), toolOutputs, trace);
+    }
+
+    void setClock(Clock clock) {
+        this.clock = clock;
+    }
+
+    private static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
+
+    /** 시스템 프롬프트 끝에 붙이는 현재 시각 (한국 시간). 바뀌는 값이라 고정된 프롬프트 뒤에 둠 */
+    static String now(Clock clock) {
+        LocalDateTime t = LocalDateTime.now(clock);
+        LocalDate d = t.toLocalDate();
+        return "\n\n## 지금\n"
+                + "- 지금은 " + d + " (" + DAYS[d.getDayOfWeek().getValue() - 1] + ") "
+                + t.toLocalTime().truncatedTo(ChronoUnit.MINUTES) + ", 한국 시간이야.\n"
+                + "- 내일은 " + d.plusDays(1) + ", 모레는 " + d.plusDays(2) + "야. 도구에 넘기는 날짜·시각은 이 기준으로 YYYY-MM-DD, YYYY-MM-DDTHH:mm으로 써.\n";
     }
 
     /** 특보를 확인하지 못했으면 AI 답과 상관없이 안내를 붙입니다 (안전 쪽) */
