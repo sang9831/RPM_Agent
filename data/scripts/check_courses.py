@@ -9,6 +9,8 @@
 - 경로(route)가 2점 이상이고 모든 점이 제주 범위 안
 - course_tags.csv의 id와 courses.json의 id가 같은 집합
 - 데이터 메모(notice, routeIncomplete, missingSection)와 출처·확인 날짜(sourceUrl, dataCheckedAt)
+- GPX 통계(gpxKm, elevationGainM)가 모든 코스에 있음, officialName·description 문자열
+- GPX 길이와 CSV 총길이가 10% 넘게 다르면 lengthNote(처리 기록)가 있어야 함. 없으면 경고
 
 오류가 하나라도 있으면 종료 코드 1. 경고(GPX 길이와 CSV 총길이 차이 등)는 출력만 한다.
 """
@@ -47,13 +49,13 @@ def haversine_km(a, b) -> float:
     return 6371.0 * 2 * math.asin(math.sqrt(h))
 
 
-def check_course(c: dict, errors: list[str], warnings: list[str]) -> None:
+def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[str]) -> None:
     cid = c.get("id") or "<id 없음>"
 
     def err(msg: str) -> None:
         errors.append(f"{cid}: {msg}")
 
-    for field in ("id", "name", "category", "type", "region"):
+    for field in ("id", "name", "officialName", "category", "type", "region"):
         if not c.get(field):
             err(f"{field} 없음")
     if c.get("category") not in CATEGORIES:
@@ -68,6 +70,18 @@ def check_course(c: dict, errors: list[str], warnings: list[str]) -> None:
         err(f"lengthKm 값 이상: {length}")
     if not isinstance(c.get("walkMinutes"), int) or c["walkMinutes"] <= 0:
         err(f"walkMinutes 값 이상: {c.get('walkMinutes')}")
+
+    if not isinstance(c.get("description"), str):
+        err(f"description이 문자열이 아님: {c.get('description')!r}")
+    gpx_km = c.get("gpxKm")
+    if not isinstance(gpx_km, (int, float)) or isinstance(gpx_km, bool) or gpx_km <= 0:
+        err(f"gpxKm 값 이상: {gpx_km!r}")
+    gain = c.get("elevationGainM")
+    if not isinstance(gain, int) or isinstance(gain, bool) or gain < 0:
+        err(f"elevationGainM 값 이상: {gain!r}")
+    length_note = c.get("lengthNote")
+    if length_note is not None and (not isinstance(length_note, str) or not length_note.strip()):
+        err(f"lengthNote는 빈 값이 아닌 문자열이어야 함: {length_note!r}")
 
     notice = c.get("notice")
     if notice is not None and (not isinstance(notice, str) or not notice.strip()):
@@ -118,9 +132,15 @@ def check_course(c: dict, errors: list[str], warnings: list[str]) -> None:
         err(f"route 점 {len(outside)}개가 형식이 틀리거나 제주 범위 밖 (예: {outside[0]})")
         return
 
-    gpx_km = sum(haversine_km(route[i], route[i + 1]) for i in range(len(route) - 1))
-    if isinstance(length, (int, float)) and length > 0 and abs(gpx_km - length) / length > LENGTH_WARN_RATIO:
-        warnings.append(f"{cid}: 경로 길이 {gpx_km:.1f}km, CSV 총길이 {length}km (차이 10% 초과)")
+    # gpxKm은 GPX 전체 점으로 잰 값. 없으면 줄인 route로 잰다
+    measured = gpx_km if isinstance(gpx_km, (int, float)) and gpx_km > 0 else \
+        sum(haversine_km(route[i], route[i + 1]) for i in range(len(route) - 1))
+    if isinstance(length, (int, float)) and length > 0 and abs(measured - length) / length > LENGTH_WARN_RATIO:
+        msg = f"{cid}: GPX {measured:.1f}km, CSV 총길이 {length}km (차이 10% 초과)"
+        if length_note:
+            noted.append(f"{msg} → {length_note}")
+        else:
+            warnings.append(f"{msg}, 처리 기록(lengthNote) 없음")
 
 
 def main() -> int:
@@ -134,6 +154,7 @@ def main() -> int:
     courses = data.get("courses") if isinstance(data, dict) else data
     errors: list[str] = []
     warnings: list[str] = []
+    noted: list[str] = []
 
     if not isinstance(courses, list):
         print("courses 배열이 없어요", file=sys.stderr)
@@ -147,7 +168,7 @@ def main() -> int:
         errors.append(f"id 중복: {dupes}")
 
     for c in courses:
-        check_course(c, errors, warnings)
+        check_course(c, errors, warnings, noted)
 
     if args.tags:
         with args.tags.open(encoding="utf-8-sig", newline="") as f:
@@ -159,11 +180,13 @@ def main() -> int:
         if only_tags:
             errors.append(f"courses.json에 없는 태그 행: {only_tags}")
 
+    for n in noted:
+        print(f"기록됨  {n}")
     for w in warnings:
         print(f"경고  {w}")
     for e in errors:
         print(f"오류  {e}")
-    print(f"코스 {len(courses)}개 검사 · 오류 {len(errors)} · 경고 {len(warnings)}")
+    print(f"코스 {len(courses)}개 검사 · 오류 {len(errors)} · 경고 {len(warnings)} · 길이 차이 기록됨 {len(noted)}")
     return 1 if errors else 0
 
 

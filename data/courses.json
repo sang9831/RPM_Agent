@@ -756,6 +756,7 @@
           126.905546
         ]
       ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -6891,6 +6892,7 @@
           126.524035
         ]
       ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용 (제주올레 안내 19.5km와 일치)",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -17251,6 +17253,7 @@
           126.274256
         ]
       ],
+      "lengthNote": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -24971,7 +24974,7 @@
       "routeIncomplete": true,
       "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
       "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
-      "originalGpx": "제주올레 7코스__20220108_1407.gpx",
+      "lengthNote": "GPX가 두머니물에서 끝나 약 3km 비어 있음(#8). 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -31623,6 +31626,7 @@
           126.904409
         ]
       ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -32315,6 +32319,7 @@
           126.952
         ]
       ],
+      "lengthNote": "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용. 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -34495,6 +34500,7 @@
           126.432917
         ]
       ],
+      "lengthNote": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -35242,6 +35248,7 @@
           126.455687
         ]
       ],
+      "lengthNote": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -36236,6 +36243,7 @@
         ]
       ],
       "notice": "서귀포자연휴양림 안 순환 구간이 포함된 거리예요",
+      "lengthNote": "CSV 0.2km 오류라 GPX 거리 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -37820,6 +37828,7 @@
           126.57153
         ]
       ],
+      "lengthNote": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -39750,6 +39759,7 @@
           126.650108
         ]
       ],
+      "lengthNote": "GPX가 더 김(산정화구 왕복 포함으로 추정). 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -40556,6 +40566,7 @@
           126.642265
         ]
       ],
+      "lengthNote": "GPX가 더 짧음(점 간격은 촘촘함). 구간 기준 차이로 추정. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
@@ -41743,6 +41754,7 @@
           126.630167
         ]
       ],
+      "lengthNote": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
       "dataCheckedAt": "2026-12-15",
       "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do"
     },
