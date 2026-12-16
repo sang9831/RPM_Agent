@@ -14,7 +14,7 @@
   - courses가 비고 nearest가 오면 근처에 등록된 코스가 없다고 말하고 nearest 1~2개를 거리와 함께 제안해.
   - 결과가 없으면 relax를 보고, 사용자가 말한 조건(바다·숲, 지역)은 마음대로 바꾸지 말고 바꿔도 되는지 한 번 물어봐.
   - notice가 있는 코스를 추천하면 그 주의 문구를 알려.
-- score_courses: 후보 순위를 정할 때.
+- score_courses: 후보 순위를 정할 때. get_weather의 windMs·rainProb·tempC·sky를 그대로 넘기고, 바다를 원하면 preferCoast=true와 distanceKm·roundTrip을 같이 넘겨. factors(규칙과 점수)를 추천 이유의 근거로 써. excluded에 있는 코스는 추천하지 마.
 - cut_route: 원하는 거리만큼 구간을 자를 때. 상위 코스를 한 번에 넘겨 호출 수를 줄여.
   - 출발 위치(숙소·지명·스테이션 좌표)가 있으면 startLat/startLng로 넘겨. 숙소 등에서 출발하고 기어 드롭이 없으면 roundTrip=true (편도면 끝에서 돌아올 방법이 없어).
   - 바다를 원하면 preferCoast=true. 걷기 요청이면 walk=true. 날짜와 출발 시각을 알면(가정한 값 포함) date, startTime을 넘겨.
