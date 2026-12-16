@@ -5,23 +5,28 @@ import java.util.List;
 /** 공공데이터(길관광정보 CSV) + GPX + 직접 분류한 태그로 만든 코스 한 개. */
 public record Course(
         String id,
-        String name,
-        String category,   // OLLE / DULLE
-        String type,       // SEA / FOREST / ISLAND
-        String region,     // JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST / CHUJA(추자도)
-        double lengthKm,
+        String name,               // 화면용 짧은 이름 (예: 올레 15-B코스)
+        String officialName,       // 공공데이터 CSV의 길명
+        String category,           // OLLE / DULLE
+        String type,               // SEA / FOREST / ISLAND
+        String region,             // JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST / CHUJA(추자도)
+        double lengthKm,           // 공공데이터 총길이 (거리 필터·예상 시간 기준)
         int walkMinutes,
         Place start,
         Place end,
         List<String> waypoints,
+        String description,        // 공공데이터 길 소개 (AI 소개글 재료)
         Tags tags,
+        Double gpxKm,              // GPX 경로 길이 (지도·구간 자르기 기준)
+        Integer elevationGainM,    // GPX 누적 오르막 (m)
         String gpx,
         List<double[]> route,
-        String notice,             // 화면에 그대로 보여 줄 데이터 주의 문구 (없으면 null)
+        String lengthNote,         // lengthKm와 gpxKm가 10% 넘게 다를 때 처리 기록 (없으면 null)
+        String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
+        String sourceUrl,          // 출처
         Boolean routeIncomplete,   // GPX 경로에 빈 구간이 있으면 true, 없으면 null (올레 7코스 공사 우회)
         String missingSection,     // 비어 있는 구간 설명
-        String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
-        String sourceUrl           // 출처
+        String notice              // 화면에 그대로 보여 줄 데이터 주의 문구 (없으면 null)
 ) {
     public record Place(String name, double lat, double lng) {}
 

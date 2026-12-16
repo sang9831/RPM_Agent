@@ -128,7 +128,6 @@ NOTES: dict[str, dict] = {
         "routeIncomplete": True,
         "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
         "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정)",
-        "originalGpx": "제주올레 7코스__20220108_1407.gpx",
     },
     # CSV 총길이 0.2km는 오류라 GPX 거리를 쓴다(LENGTH_FROM_GPX). 그 GPX에 휴양림 순환 구간이 들어 있다.
     "dulle-3": {
@@ -143,6 +142,28 @@ END_COORD = {
 
 # CSV 길이가 명백히 틀려 GPX 거리를 쓰는 코스
 LENGTH_FROM_GPX = {"dulle-3"}  # CSV 0.2km
+
+# GPX 거리(gpxKm)와 CSV 총길이가 10% 넘게 차이 나는 코스의 처리 기록 (2026-12-16 확인).
+# 원칙: lengthKm(거리 필터·예상 시간)은 공공데이터 CSV 값을 쓰고, 지도 경로와 구간 자르기는 GPX를 쓴다.
+# 이유를 적은 코스는 check_courses.py가 경고 대신 '기록됨'으로 센다.
+# GPX 점 간격: 올레 GPX는 점 사이 중앙값 40~60m라 커브를 직선으로 잘라 실제보다 짧게 잡힌다 (둘레길은 30m 안팎).
+SPARSE_GPX = "GPX 점 간격이 넓어(중앙값 약 50m) 커브가 직선으로 잘려 짧게 계산됨. 공공데이터 총길이 사용"
+LENGTH_NOTES: dict[str, str] = {
+    "olle-2": SPARSE_GPX,
+    "olle-17": SPARSE_GPX + " (제주올레 안내 19.5km와 일치)",
+    "olle-21": SPARSE_GPX,
+    "olle-1-1": SPARSE_GPX + ". 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
+    "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
+    "olle-7": "GPX가 두머니물에서 끝나 약 3km 비어 있음(#8). 공공데이터 총길이 사용",
+    "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
+    "dulle-1": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-2": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-4": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-5": "GPX가 더 김(산정화구 왕복 포함으로 추정). 공공데이터 총길이 사용",
+    "dulle-6": "GPX가 더 짧음(점 간격은 촘촘함). 구간 기준 차이로 추정. 공공데이터 총길이 사용",
+    "dulle-8": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
+}
+LENGTH_WARN_RATIO = 0.10  # check_courses.py와 같은 기준
 
 GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
 THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
@@ -381,6 +402,10 @@ def main() -> None:
             "route": [[round(p["lat"], 6), round(p["lng"], 6)] for p in thin(points)],
         }
         item.update(NOTES.get(course_id, {}))
+        if course_id in LENGTH_NOTES:
+            item["lengthNote"] = LENGTH_NOTES[course_id]
+        elif length and stats and abs(stats["gpxKm"] - length) / length > LENGTH_WARN_RATIO:
+            problems.append(f"{course_id}: GPX {stats['gpxKm']}km, CSV {length}km 차이 10% 초과인데 LENGTH_NOTES에 처리 기록 없음")
         item["dataCheckedAt"] = DATA_CHECKED_AT
         item["sourceUrl"] = SOURCE_URL
         courses.append(item)
