@@ -23,8 +23,11 @@ import java.util.function.Function;
  * 기상청 기상특보 조회서비스(특보코드조회 getPwnCd)로 제주 특보를 확인합니다 (#11).
  * 강풍·호우·태풍·대설 주의보/경보가 좌표가 속한 특보구역에 발효 중이면 warning=true → 서버가 추천을 멈춥니다.
  *
- * 특보구역은 코드 대신 응답의 구역 이름(areaName)으로 맞춥니다 (포털에 제주 구역 코드표가 없음).
- * 좌표 → 구역은 한라산 정상 기준의 근사 판정입니다 ({@link #zonesOf}).
+ * 실제 응답 확인 (2026-12-16):
+ *  - 제주 특보도 전국 stnId=108로 조회됨 (184는 NO_DATA)
+ *  - 제주 육상 특보구역 10개: {@link #JEJU_ZONES}. 바다 구역(제주도동부앞바다 등)과 헷갈리지 않게 코드로 맞춤
+ *  - 조회 기간은 오늘부터 60일 전까지
+ * 좌표 → 구역은 근사 판정입니다 ({@link #zonesOf}).
  */
 @Service
 public class WeatherWarningService {
@@ -32,8 +35,13 @@ public class WeatherWarningService {
     private static final Logger log = LoggerFactory.getLogger(WeatherWarningService.class);
 
     static final String PWN_CD_URL = "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnCd";
-    /** 제주지방기상청 */
-    static final int JEJU_STN_ID = 184;
+    /** 전국 (제주 특보도 여기로 나옴) */
+    static final int STN_ID = 108;
+    /** 제주 육상 특보구역 코드 → 이름 */
+    static final Map<String, String> JEJU_ZONES = Map.of(
+            "L1091320", "제주시북부", "L1091330", "제주시동부", "L1091310", "제주시서부", "L1091340", "제주시중산간",
+            "L1091420", "서귀포시남부", "L1091430", "서귀포시동부", "L1091410", "서귀포시서부", "L1091440", "서귀포시중산간",
+            "L1090500", "제주도산지", "L1091000", "추자도");
     /** 러닝을 멈추는 특보 종류: 1 강풍, 2 호우, 7 태풍, 8 대설 */
     static final Map<String, String> STOP_TYPES = Map.of("1", "강풍", "2", "호우", "7", "태풍", "8", "대설");
     /** 발효 상태로 보는 특보발표코드: 1 발표, 3 연장, 6 정정, 7 변경발표 (2 해제, 8 변경해제는 끝) */
@@ -42,8 +50,10 @@ public class WeatherWarningService {
     private static final DateTimeFormatter YMD = DateTimeFormatter.BASIC_ISO_DATE;
     private static final DateTimeFormatter YMDHM = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
-    /** 한라산 정상. 여기서 10km 안은 제주도산지로도 봄 */
+    /** 한라산 정상 */
     private static final double HALLA_LAT = 33.3617, HALLA_LNG = 126.5292;
+    /** 구역 경계 근처면 양쪽 구역 특보를 모두 봄 (km) */
+    private static final double MARGIN_KM = 3.0;
 
     public record Active(String area, String type, String stress, LocalDateTime since) {
         public String label() { return area + " " + type + stress; }
@@ -86,7 +96,7 @@ public class WeatherWarningService {
         }
         Set<String> zones = zonesOf(lat, lng);
         List<String> hits = active.stream()
-                .filter(a -> zones.stream().anyMatch(z -> a.area().contains(z)))
+                .filter(a -> zones.contains(a.area()))
                 .map(Active::label).distinct().toList();
         out.put("warning", !hits.isEmpty());
         out.put("warningType", hits.isEmpty() ? null : String.join(", ", hits));
@@ -96,8 +106,11 @@ public class WeatherWarningService {
     }
 
     /**
-     * 좌표가 속한 제주 특보구역 (근사). 추자도는 위도로, 나머지는 한라산 정상 기준 동·서·남·북으로 나누고,
-     * 정상에서 10km 안이면 산지도 함께 넣습니다 (둘레길처럼 산지 경계 코스는 두 구역 특보를 모두 봄).
+     * 좌표가 속한 제주 특보구역 (근사). 경계 근처는 양쪽을 다 넣어 특보를 놓치지 않게 합니다.
+     *  - 추자도: 위도 33.85 이상
+     *  - 제주시/서귀포시: 한라산 정상을 지나는 시 경계 근사선(서쪽 고산 ~ 정상 ~ 동쪽 성산 북쪽)의 북쪽/남쪽
+     *  - 해안 구역: 정상에서 10km 밖. 경도 126.42 이하 서부, 126.62 이상 동부, 그 사이는 제주시북부/서귀포시남부
+     *  - 중산간: 정상에서 5~12km, 산지: 정상에서 10km 안
      */
     static Set<String> zonesOf(double lat, double lng) {
         Set<String> zones = new LinkedHashSet<>();
@@ -105,12 +118,28 @@ public class WeatherWarningService {
             zones.add("추자도");
             return zones;
         }
-        if (lng >= 126.72) zones.add("제주도동부");
-        else if (lng <= 126.36) zones.add("제주도서부");
-        else zones.add(lat >= HALLA_LAT ? "제주도북부" : "제주도남부");
-        double dy = (lat - HALLA_LAT) * 110.574;
-        double dx = (lng - HALLA_LNG) * 111.320 * Math.cos(Math.toRadians(HALLA_LAT));
-        if (Math.hypot(dx, dy) <= 10.0) zones.add("제주도산지");
+        double kx = 111.320 * Math.cos(Math.toRadians(HALLA_LAT)), ky = 110.574;
+        double r = Math.hypot((lng - HALLA_LNG) * kx, (lat - HALLA_LAT) * ky);
+
+        // 시 경계까지 남북 거리(km): 양수면 제주시 쪽
+        double boundaryLat = lng <= HALLA_LNG
+                ? 33.29 + (lng - 126.16) / (HALLA_LNG - 126.16) * (HALLA_LAT - 33.29)
+                : HALLA_LAT + (lng - HALLA_LNG) / (126.90 - HALLA_LNG) * (33.48 - HALLA_LAT);
+        double north = (lat - boundaryLat) * ky;
+        List<String> cities = new ArrayList<>();
+        if (north > -MARGIN_KM) cities.add("제주시");
+        if (north < MARGIN_KM) cities.add("서귀포시");
+
+        double marginLng = MARGIN_KM / kx;
+        for (String city : cities) {
+            if (r >= 10) {
+                if (lng <= 126.42 + marginLng) zones.add(city + "서부");
+                if (lng >= 126.62 - marginLng) zones.add(city + "동부");
+                if (lng > 126.42 - marginLng && lng < 126.62 + marginLng) zones.add(city + ("제주시".equals(city) ? "북부" : "남부"));
+            }
+            if (r >= 5 && r <= 12) zones.add(city + "중산간");
+        }
+        if (r <= 10) zones.add("제주도산지");
         return zones;
     }
 
@@ -132,8 +161,8 @@ public class WeatherWarningService {
 
     URI uri(LocalDate from, LocalDate to) {
         String k = serviceKey.contains("%") ? serviceKey : URLEncoder.encode(serviceKey, StandardCharsets.UTF_8);
-        return URI.create(PWN_CD_URL + "?serviceKey=" + k + "&pageNo=1&numOfRows=500&dataType=JSON"
-                + "&stnId=" + JEJU_STN_ID + "&fromTmFc=" + from.format(YMD) + "&toTmFc=" + to.format(YMD));
+        return URI.create(PWN_CD_URL + "?serviceKey=" + k + "&pageNo=1&numOfRows=1000&dataType=JSON"
+                + "&stnId=" + STN_ID + "&fromTmFc=" + from.format(YMD) + "&toTmFc=" + to.format(YMD));
     }
 
     /**
@@ -155,11 +184,17 @@ public class WeatherWarningService {
             throw new IllegalStateException("resultCode=" + code + " " + header.path("resultMsg").asString("") + err);
         }
         Map<String, JsonNode> latest = new HashMap<>();
-        for (JsonNode item : root.path("response").path("body").path("items").path("item")) {
+        JsonNode items = root.path("response").path("body").path("items").path("item");
+        // 1건이면 배열이 아니라 객체로 올 수 있음
+        List<JsonNode> list = new ArrayList<>();
+        if (items.isArray()) items.forEach(list::add); else if (items.isObject()) list.add(items);
+        for (JsonNode item : list) {
+            String zone = JEJU_ZONES.get(item.path("areaCode").asString(""));
+            if (zone == null) continue;   // 제주 육상 구역만 (바다·다른 지역 제외)
             if ("1".equals(item.path("cancel").asString("0"))) continue;
             String var = item.path("warnVar").asString("");
             if (!STOP_TYPES.containsKey(var)) continue;
-            String key = item.path("areaName").asString("") + "|" + var;
+            String key = zone + "|" + var;
             JsonNode prev = latest.get(key);
             if (prev == null || order(item).compareTo(order(prev)) >= 0) latest.put(key, item);
         }
@@ -167,7 +202,7 @@ public class WeatherWarningService {
         for (JsonNode item : latest.values()) {
             if (!ACTIVE_COMMANDS.contains(item.path("command").asString(""))) continue;
             String stress = "1".equals(item.path("warnStress").asString("0")) ? "경보" : "주의보";
-            active.add(new Active(item.path("areaName").asString(""),
+            active.add(new Active(JEJU_ZONES.get(item.path("areaCode").asString("")),
                     STOP_TYPES.get(item.path("warnVar").asString("")), stress, time(item.path("startTime").asString(""))));
         }
         active.sort(Comparator.comparing(Active::area).thenComparing(Active::type));
