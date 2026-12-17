@@ -10,6 +10,7 @@ import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
+import { nearStation } from "./lib/route.js";
 
 const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
 
@@ -21,7 +22,7 @@ export default function App() {
   const [result, setResult] = useState(null); // 마지막 AgentResult
   const [busy, setBusy] = useState(false);
   const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
-  const [selected, setSelected] = useState(null); // { course, segment }
+  const [selected, setSelected] = useState(null); // { course, segment, near }
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
   const [focusRoute, setFocusRoute] = useState(null);
   const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
@@ -40,6 +41,8 @@ export default function App() {
       .catch((e) => console.warn("서버에 연결하지 못했어요", e));
   }, []);
 
+  const stations = useMemo(() => rpm?.stations || [], [rpm]);
+
   // 추천 카드와 지도에 같이 쓰는 값: 코스, 자른 구간, 그릴 경로
   const picks = useMemo(() => {
     if (!result || result.status === "WEATHER_WARNING") return [];
@@ -50,13 +53,13 @@ export default function App() {
         const course = courses[rec.courseId];
         if (!course) return null;
         const segment = segments[rec.courseId];
-        return { rec, course, segment, route: segment?.route || course.route };
+        const route = segment?.route || course.route;
+        return { rec, course, segment, route, near: nearStation(route, stations) };
       })
       .filter(Boolean);
-  }, [result, courses]);
+  }, [result, courses, stations]);
 
   const routes = useMemo(() => picks.map((p) => p.route), [picks]);
-  const stations = useMemo(() => rpm?.stations || [], [rpm]);
 
   // 새 추천이 나오면 추천 경로가 모두 보이게 맞춤 (#27). 카드를 누르면 그 코스로 (openDetail)
   useEffect(() => {
@@ -99,7 +102,7 @@ export default function App() {
   }
 
   function openDetail(pick) {
-    setSelected({ course: pick.course, segment: pick.segment });
+    setSelected({ course: pick.course, segment: pick.segment, near: pick.near });
     setFocusRoute(pick.route);
     setDialog("detail");
   }
@@ -153,7 +156,6 @@ export default function App() {
       <DetailDialog
         open={dialog === "detail"}
         selected={selected}
-        nearStation={Boolean(result?.toolOutputs?.find_station?.near)}
         walking={isWalk(pace)}
         onGearDrop={() => setDialog("geardrop")}
         onClose={() => setDialog(null)}
