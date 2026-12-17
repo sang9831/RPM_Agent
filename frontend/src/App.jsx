@@ -8,6 +8,7 @@ import GearDropDialog from "./components/GearDropDialog.jsx";
 import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
+import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
 
 const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
 
@@ -21,6 +22,12 @@ export default function App() {
   const [selected, setSelected] = useState(null); // { course, segment }
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
   const [focusRoute, setFocusRoute] = useState(null);
+  const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
+
+  function changePace(value) {
+    setPace(value);
+    savePace(value);
+  }
 
   useEffect(() => {
     Promise.all([Api.fetchCourses(), Api.fetchRpm()])
@@ -72,6 +79,9 @@ export default function App() {
         }
         return { ...res, prevSegments };
       });
+      // 채팅에서 걷기나 "5km 30분"처럼 말해 서버가 기본값과 다른 페이스로 계산했으면 그 값을 고름 (#38)
+      const serverPace = Object.values(res.toolOutputs?.cut_route?.segments || {})[0]?.paceMinPerKm;
+      if (serverPace && serverPace !== DEFAULT_PACE) changePace(serverPace);
       addMessage("assistant", res.reply, res.assumptions);
       // 서버가 만든 직전 추천·조건 요약(#20)을 붙여 보내야 다음 턴에 "조금 더 짧게", "2번"을 알아들음
       const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
@@ -126,6 +136,9 @@ export default function App() {
             warning={result?.status === "WEATHER_WARNING"}
             warningType={result?.toolOutputs?.get_weather?.warningType}
             picks={picks}
+            pace={pace}
+            sunset={result?.toolOutputs?.get_sun_times?.sunset}
+            onPace={changePace}
             onSelect={openDetail}
           />
         </ChatPanel>
@@ -136,6 +149,7 @@ export default function App() {
         open={dialog === "detail"}
         selected={selected}
         nearStation={Boolean(result?.toolOutputs?.find_station?.near)}
+        walking={isWalk(pace)}
         onGearDrop={() => setDialog("geardrop")}
         onClose={() => setDialog(null)}
       />
