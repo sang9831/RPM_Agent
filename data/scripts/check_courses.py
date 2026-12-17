@@ -129,6 +129,13 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
         values = c.get(field)
         if values is not None and len(values) != len(c.get("route") or []):
             err(f"{field} 길이 {len(values)} ≠ route 길이 {len(c.get('route') or [])}")
+    # 경로 근처 지점과 화장실 (#78)
+    for mark in c.get("landmarks") or []:
+        if not mark.get("name") or not in_jeju(mark.get("lat", 0), mark.get("lng", 0)):
+            err(f"landmarks 값 이상: {mark}")
+    for toilet in c.get("toilets") or []:
+        if len(toilet) != 2 or not in_jeju(*toilet):
+            err(f"toilets 값 이상: {toilet}")
     if c.get("category") not in CATEGORIES:
         err(f"category 값 이상: {c.get('category')}")
     if c.get("type") not in TYPES:

@@ -24,8 +24,10 @@ export default function RunSummary({ pick, pace, sunset, onStation, onGearDrop, 
         <dt>거리</dt>
         <dd>{km}km {shape} · {mode} 약 {est.min}~{est.max}분</dd>
         <dt>출발점</dt>
-        {/* 자른 구간은 출발점 이름이 아직 없음 (#78) */}
-        <dd>{segment ? "지도의 출발 표시" : course.start.name}</dd>
+        <dd>
+          {segment ? segment.startName || "지도의 출발 표시" : course.start.name}
+          {segment?.startToiletM != null && ` · 화장실 약 ${segment.startToiletM}m`}
+        </dd>
         <dt>출발 시각</dt>
         <dd>{start ? `${start} 전 출발 (해가 지기 전에 마치도록)` : "일몰 시각을 확인하지 못했어요. 해가 지기 전에 마쳐 주세요."}</dd>
         <dt>주의할 점</dt>

@@ -45,10 +45,14 @@ class GeoUtilsTest {
     }
 
     @Test
-    void 가장_가까운_점까지의_거리() {
-        List<double[]> route = List.of(new double[]{33.0, 126.5}, new double[]{34.0, 126.5});
-        assertThat(GeoUtils.nearestKm(route, 33.0, 126.5)).isZero();
-        assertThat(GeoUtils.nearestKm(route, 33.9, 126.5)).isCloseTo(11.12, within(0.01));
+    void 점이_아니라_선분까지의_거리() {   // #78
+        List<double[]> route = List.of(new double[]{33.40, 126.50}, new double[]{33.42, 126.50});   // 점 사이 2.2km
+        assertThat(GeoUtils.nearestKm(route, 33.40, 126.50)).isZero();
+        assertThat(GeoUtils.nearestKm(route, 33.41, 126.50)).as("두 점 가운데").isCloseTo(0, within(0.001));
+        double side = GeoUtils.haversineKm(33.41, 126.50, 33.41, 126.51);
+        assertThat(GeoUtils.nearestKm(route, 33.41, 126.51)).as("옆").isCloseTo(side, within(0.001));
+        assertThat(GeoUtils.nearestKm(route, 33.43, 126.50)).as("끝을 지나면 끝점까지").isCloseTo(1.112, within(0.001));
+        assertThat(GeoUtils.nearestKm(List.of(new double[]{33.40, 126.50}), 33.41, 126.50)).isCloseTo(1.112, within(0.001));
     }
 
     @Test

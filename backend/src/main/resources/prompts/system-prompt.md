@@ -20,6 +20,7 @@
   - 바다를 원하면 preferCoast=true. 걷기 요청이면 walk=true. 날짜와 출발 시각을 알면(가정한 값 포함) date, startTime을 넘겨.
   - coastRatio는 구간 중 바다 가까이(300m 안)를 지나는 비율이야. 0.5 미만이면 "바다를 보며"라고 하지 말고 "바다는 일부 구간에서 보여요", 0.2 미만이면 "이 구간은 바다가 거의 보이지 않아요"라고 밝혀.
   - sunsetLimit가 있으면 일몰 때문에 거리를 줄였다고 이유와 함께 알려. daylight.note가 있으면(일출 전·일몰 후 출발) 그대로 알리고 출발 시간을 바꾸자고 해.
+  - 출발점을 말할 때는 startName을 그대로 써 ("곽지해수욕장 근처에서 출발해요"). startName이 없으면 장소 이름을 지어내지 말고 "지도의 출발 표시에서"라고 해.
   - shortBy가 있으면 코스 전체가 원하는 거리보다 짧다고 밝히고 왕복이나 거리 조정을 제안해. directionNote가 있으면 알려.
   - approachKm가 0.5 이상이면 "출발 위치에서 약 N km 떨어진 곳에서 시작해요"라고 알려.
 - find_station: 장비가 필요하거나 코스가 한림 근처일 때. 후보 코스 ID를 courseIds로 넘겨. near면 startRoutes 중 원하는 거리에 맞는 구간을 골라 cut_route(스테이션 좌표, roundTrip=true)로 잘라.

@@ -40,6 +40,7 @@ export default function CourseCards({ warning, warningType, picks, pace, sunset,
                 {climbLabel(course.tags?.climb)}
                 {start ? ` · ${start} 전 출발` : ""}
               </div>
+              {segment?.label && <div className="meta">{segment.label}</div>}
               <p className="reason">{rec.reason}</p>
               <div className="caution">{cautionsOf(course, segment).join(" · ")}</div>
               <RpmLink course={course} segment={segment} near={near} shape={shape} walking={isWalk(pace)} />
@@ -58,9 +59,9 @@ function RpmLink({ course, segment, near, shape, walking }) {
     return <div className="rpm">{near.station.name} · {where}</div>;
   }
   if (walking) return null; // 걷기 기준이면 장비 대여는 안내하지 않음 (#38)
-  // 자른 구간은 출발·도착점 이름이 아직 없음 (#78)
-  const start = segment ? "구간 출발점" : course.start.name;
-  const end = segment ? "구간 도착점" : course.end.name;
+  // 자른 구간은 근처에 이름 있는 곳이 없으면 이름이 없음 (#78)
+  const start = segment ? segment.startName || "구간 출발점" : course.start.name;
+  const end = segment ? segment.endName || "구간 도착점" : course.end.name;
   return (
     <div className="rpm">
       기어 드롭(준비 중) · {shape === "편도" ? `전달 ${start} → 회수 ${end}` : `전달·회수 ${start}`}

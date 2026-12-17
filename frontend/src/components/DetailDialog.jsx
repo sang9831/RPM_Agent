@@ -4,6 +4,7 @@ import Modal from "./Modal.jsx";
 /** 코스 상세: 경유지, 소개글 자리, 항상 보이는 주의할 점, 공유·스테이션·기어 드롭 버튼 */
 export default function DetailDialog({ open, selected, walking, onRun, onStation, onGearDrop, onClose }) {
   const course = selected?.course;
+  const segment = selected?.segment;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
 
   function share() {
@@ -16,7 +17,16 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
       {course && (
         <div>
           <h2>{course.name}</h2>
-          <p>{course.waypoints?.join(" → ")}</p>
+          {/* 자른 구간이면 코스 전체 대신 그 구간과 지나는 경유지 (#78) */}
+          {segment ? (
+            <>
+              {segment.label && <p>{segment.label}</p>}
+              {segment.waypoints && <p>지나는 곳: {segment.waypoints.join(" → ")}</p>}
+              {!segment.label && !segment.waypoints && <p>코스 일부 구간이에요. 위치는 지도에서 확인해 주세요.</p>}
+            </>
+          ) : (
+            <p>{course.waypoints?.join(" → ")}</p>
+          )}
           {/* AI가 미리 쓰고 사람이 검수한 소개글·경관 포인트 (#26). 숫자·주의할 점은 아래 데이터 칸에서 */}
           {course.intro && <p className="intro">{course.intro}</p>}
           {course.scenicPoints?.length > 0 && (
@@ -42,7 +52,7 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
           {course.dataCheckedAt && (
             <p className="source">
               데이터 확인 {course.dataCheckedAt}
-              {course.tags?.carSections?.length > 0 && " · 도로 © OpenStreetMap"}
+              {" · 지명·도로 © OpenStreetMap"}
               {course.sourceUrl && <> · <a href={course.sourceUrl} target="_blank" rel="noreferrer">출처</a></>}
             </p>
           )}

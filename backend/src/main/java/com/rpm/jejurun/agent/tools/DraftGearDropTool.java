@@ -5,6 +5,7 @@ import com.rpm.jejurun.config.EstimateProperties;
 import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.course.GeoUtils;
+import com.rpm.jejurun.course.PlaceNames;
 import com.rpm.jejurun.rpm.RpmDataRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository.Station;
 import org.springframework.stereotype.Component;
@@ -17,7 +18,7 @@ import java.util.*;
  *
  * <ul>
  *   <li>장소: cut_route 구간의 출발·도착 좌표 기준. 코스 시작·종료 지점이나 스테이션 바로 근처면 그 이름,
- *       아니면 "경로 위 지점 (위도, 경도)"로 쓰고 확인을 요청</li>
+ *       아니면 "곽지해수욕장 근처 (위도, 경도)"나 "경로 위 지점 (위도, 경도)"로 쓰고 확인을 요청</li>
  *   <li>전달 시간: 숙소·스테이션에서 받으면 출발 시각, 구간 출발점에서 받으면 거기까지 걸어간 시각</li>
  *   <li>회수 시간: 출발 + 진입 이동 + 러닝(느린 쪽) + (왕복이고 숙소·스테이션에서 받았으면 돌아가는 이동) + 여유 30분</li>
  * </ul>
@@ -165,7 +166,8 @@ public class DraftGearDropTool implements AgentTool {
         for (Station s : rpm.stations()) {
             if (GeoUtils.haversineKm(p[0], p[1], s.lat(), s.lng()) <= SAME_PLACE_KM) return new Spot(s.name() + " 근처", true);
         }
-        return new Spot(String.format(Locale.ROOT, "경로 위 지점 (%.5f, %.5f)", p[0], p[1]), false);
+        String name = PlaceNames.of(c, p);
+        return new Spot(String.format(Locale.ROOT, "%s (%.5f, %.5f)", name != null ? name : "경로 위 지점", p[0], p[1]), false);
     }
 
     private static double[] point(Map<String, Object> input, String latKey, String lngKey) {
