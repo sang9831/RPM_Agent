@@ -102,7 +102,8 @@ public class AgentService {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
-                AgentResult done = finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
+                String finalText = rewriteIfUnsafe(conversation, reply.text());
+                AgentResult done = finish(finalText, toolOutputs, trace, AgentResult.Status.OK);
                 return done.withContext(ConversationContext.summarize(done.recommendations(), toolInputs, toolOutputs, courses));
             }
 
@@ -141,6 +142,45 @@ public class AgentService {
         }
     }
 
+    /**
+     * 최종 답에 금지 표현이나 추천 이유의 숫자가 있으면 걸린 표현과 대신 쓸 표현을 알려 주고 한 번만 다시 받습니다 (#23).
+     * 다시 받은 답도 걸리거나 요청이 실패하면 처음 답을 그대로 돌려주고, finish가 대체 문구로 바꿉니다.
+     */
+    private String rewriteIfUnsafe(ChatModel.Conversation conversation, String text) {
+        List<String> problems = safetyProblems(text);
+        if (problems.isEmpty()) return text;
+        log.warn("안전 표현 검사에 걸림, 다시 요청: {}", problems);
+        try {
+            conversation.addUserMessage("방금 답에 쓰면 안 되는 표현이 있어: " + String.join(", ", problems)
+                    + ". 이 표현 없이 같은 JSON 형식으로 다시 답해. " + SafetyGuard.REWRITE_HINT
+                    + " reason에는 숫자(km, m/s, ℃, 분, %)를 쓰지 마.");
+            ChatModel.Reply again = conversation.next();
+            if (again.refused() || !again.toolCalls().isEmpty() || again.text().isBlank()) return text;
+            List<String> remaining = safetyProblems(again.text());
+            if (!remaining.isEmpty()) log.warn("다시 받은 답도 걸림, 대체 문구 사용: {}", remaining);
+            return remaining.isEmpty() ? again.text() : text;
+        } catch (RuntimeException e) {
+            log.warn("안전 표현 다시 요청 실패, 대체 문구 사용: {}", e.getMessage());
+            return text;
+        }
+    }
+
+    /** 걸린 금지 표현과 숫자가 든 추천 이유. 없으면 빈 목록 */
+    private List<String> safetyProblems(String text) {
+        List<String> found = new ArrayList<>();
+        FinalAnswer answer = parseFinalAnswer(text);
+        if (answer == null) {
+            if (!text.strip().startsWith("{")) found.addAll(safety.forbiddenFound(text));
+            return found;
+        }
+        found.addAll(safety.forbiddenFound(answer.reply()));
+        for (AgentResult.Recommendation r : Optional.ofNullable(answer.recommendations()).orElse(List.of())) {
+            found.addAll(safety.forbiddenFound(r.reason()));
+            if (safety.hasNumber(r.reason())) found.add("추천 이유의 숫자(" + r.reason() + ")");
+        }
+        return found.stream().distinct().toList();
+    }
+
     /** cut_route를 여러 번 부르면 코스별 구간 정보(segments)를 합칩니다. 같은 코스는 나중 결과가 이김 (#21) */
     private static Object mergeSegments(Object previous, Object latest) {
         if (!(previous instanceof Map<?, ?> prev && prev.get("segments") instanceof Map<?, ?> prevSegs)
@@ -164,7 +204,7 @@ public class AgentService {
                 .stream()
                 .filter(r -> courses.exists(r.courseId()))            // 38개 목록 밖 코스는 버림
                 .limit(3)
-                .map(r -> new AgentResult.Recommendation(r.courseId(), safety.sanitize(r.reason())))
+                .map(r -> new AgentResult.Recommendation(r.courseId(), safety.sanitizeReason(r.reason())))
                 .toList();
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;

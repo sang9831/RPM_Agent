@@ -24,6 +24,9 @@ public interface ChatModel {
 
         /** 이번 답의 도구 호출 결과를 한 번에 대화에 붙입니다 (병렬 호출 결과는 한 메시지로). */
         void addToolResults(List<ToolResult> results);
+
+        /** 사용자 입장의 메시지를 덧붙입니다. 금지 표현이 걸렸을 때 다시 써 달라고 요청하는 데 씁니다 (#23). */
+        void addUserMessage(String text);
     }
 
     record ToolCall(String id, String name, Map<String, Object> input) {}

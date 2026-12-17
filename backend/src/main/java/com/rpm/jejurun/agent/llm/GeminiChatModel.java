@@ -137,6 +137,13 @@ public class GeminiChatModel implements ChatModel {
                     }
                 }
             }
+
+            @Override
+            public void addUserMessage(String text) {
+                ObjectNode turn = contents.addObject();
+                turn.put("role", "user");
+                turn.putArray("parts").addObject().put("text", text);
+            }
         };
     }
 

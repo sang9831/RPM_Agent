@@ -74,6 +74,11 @@ public class AnthropicChatModel implements ChatModel {
                         .toList();
                 params.addMessage(MessageParam.ofUserOfContentBlockParams(blocks));
             }
+
+            @Override
+            public void addUserMessage(String text) {
+                params.addUserMessage(text);
+            }
         };
     }
 
