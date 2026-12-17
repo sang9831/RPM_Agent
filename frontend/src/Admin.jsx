@@ -85,6 +85,8 @@ export default function Admin() {
               <article key={r.id} className="run-summary">
                 <h3>{r.courseName} <span className={`status ${r.status.toLowerCase()}`}>{STATUS[r.status]}</span></h3>
                 <dl>
+                  <dt>신청번호</dt>
+                  <dd>{r.id.slice(0, 8).toUpperCase()}</dd>{/* 러너가 받은 번호와 같음 (GearDropService.submit) */}
                   <dt>신청자</dt>
                   <dd>{r.name} · <a href={`tel:${r.phone}`}>{r.phone}</a></dd>
                   <dt>장비</dt>
