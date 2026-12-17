@@ -51,6 +51,11 @@ export function fetchCourses() {
   return request("/courses");
 }
 
+/** 공유 링크·즐겨찾기의 구간 (#32) */
+export function fetchSegment(courseId, params) {
+  return request(`/courses/${encodeURIComponent(courseId)}/segment?${params}`);
+}
+
 export function fetchRpm() {
   return request("/rpm");
 }

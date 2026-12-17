@@ -80,6 +80,7 @@ body {
 .scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
 .scenic strong { color: var(--sea); }
 .source { color: var(--muted); font-size: 12px; }
+.share-link { overflow-wrap: anywhere; }
 
 /* 이 코스로 달리기: 출발 요약 (#37) */
 .run-summary { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }

@@ -1,15 +1,25 @@
+import { useState } from "react";
 import { cautionsOf } from "../lib/cautions.js";
+import { linkQuery } from "../lib/saved.js";
 import Modal from "./Modal.jsx";
 
 /** 코스 상세: 경유지, 소개글 자리, 항상 보이는 주의할 점, 공유·스테이션·기어 드롭 버튼 */
-export default function DetailDialog({ open, selected, walking, onRun, onStation, onGearDrop, onClose }) {
+export default function DetailDialog({ open, selected, walking, favorite, onFavorite, onRun, onStation, onGearDrop, onClose }) {
   const course = selected?.course;
   const segment = selected?.segment;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
 
-  function share() {
-    if (!course) return;
-    navigator.clipboard?.writeText(`${location.origin}${location.pathname}?course=${course.id}`);
+  const link = course ? `${location.origin}/?${linkQuery(selected)}` : "";
+  const [shared, setShared] = useState(null); // { link, copied }
+
+  /** 보고 있는 코스와 구간을 여는 링크 복사 (#32). 복사가 막힌 브라우저면 링크를 보여 줌 */
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setShared({ link, copied: true });
+    } catch {
+      setShared({ link, copied: false });
+    }
   }
 
   return (
@@ -58,9 +68,15 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
           )}
         </div>
       )}
+      {shared && shared.link === link && (
+        <p className="source share-link" role="status">
+          {shared.copied ? "링크를 복사했어요." : <>이 링크를 복사해 주세요: {link}</>}
+        </p>
+      )}
       <div className="dialog-actions">
         <button type="button" onClick={onRun}>이 코스로 달리기</button>
         <button type="button" onClick={share}>공유</button>
+        <button type="button" aria-pressed={favorite} onClick={onFavorite}>{favorite ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>
         {selected?.near && <button type="button" onClick={onStation}>스테이션 이용 안내</button>}
         {/* 걷기 기준이면 러닝 장비 대여는 안내하지 않음 (#38) */}
         {!walking && <button type="button" onClick={onGearDrop}>기어 드롭 신청</button>}
