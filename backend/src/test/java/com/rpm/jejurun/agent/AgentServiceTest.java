@@ -33,6 +33,8 @@ class AgentServiceTest {
         registry.add("app.data-dir", () -> TestData.dataDir().toString());
         // backend/.env에 Gemini 키가 있어도 이 테스트는 가짜 Claude로 돌림
         registry.add("app.agent.provider", () -> "anthropic");
+        // backend/.env에 DB 접속 정보가 있어도 샘플 파일로 돌림
+        registry.add("app.db.url", () -> "");
     }
 
     @MockitoBean

@@ -67,7 +67,7 @@ jobs:
           echo "$files" | grep -q '^\.github/' && ci=true
 
           match() { { [ "$ci" = "true" ] || echo "$files" | grep -qE "$1"; } && echo true || echo false; }
-          echo "backend=$(match '^backend/')" >> "$GITHUB_OUTPUT"
+          echo "backend=$(match '^(backend|db)/')" >> "$GITHUB_OUTPUT"
           echo "data=$(match '^data/(scripts/|courses\.json|course_tags\.csv|.*\.sample\.json)')" >> "$GITHUB_OUTPUT"
           echo "frontend=$(match '^frontend/')" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -77,6 +77,16 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    # DB 조회 테스트(CourseDbTest)용. 테스트가 끝나면 사라짐 (#33)
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/postgres
     defaults:
       run:
         working-directory: backend

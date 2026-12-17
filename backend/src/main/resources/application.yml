@@ -15,6 +15,11 @@ app:
     api-key: ${ANTHROPIC_API_KEY:}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   data-dir: ${DATA_DIR:../data}
+  # 비우면 DB 없이 data-dir의 courses.json을 씀 (#33)
+  db:
+    url: ${SUPABASE_DB_URL:}
+    user: ${SUPABASE_DB_USER:}
+    password: ${SUPABASE_DB_PASSWORD:}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
