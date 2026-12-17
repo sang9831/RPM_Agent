@@ -208,6 +208,26 @@ class CutRouteToolTest {
     }
 
     @Test
+    void 공유한_구간을_같은_구간으로_다시_연다() {   // #32
+        for (boolean roundTrip : new boolean[]{false, true}) {
+            Map<String, Object> cut = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 5.0,
+                    "startLat", HALLIM_LAT, "startLng", HALLIM_LNG, "roundTrip", roundTrip));
+            assertThat(cut).containsEntry("direction", "REVERSE");
+            Map<String, Object> again = tool.segment(courses.findById("olle-14").orElseThrow(),
+                    num(cut, "fromKm"), num(cut, "toKm"), true, roundTrip);
+            assertThat(again).containsEntry("direction", "REVERSE").containsEntry("roundTrip", roundTrip)
+                    .containsEntry("startName", cut.get("startName"));
+            assertThat(num(again, "distanceKm")).isCloseTo(num(cut, "distanceKm"), within(roundTrip ? 0.3 : 0.2));
+            double[] a = (double[]) cut.get("start"), b = (double[]) again.get("start");
+            assertThat(GeoUtils.haversineKm(a[0], a[1], b[0], b[1])).isLessThan(0.15);
+        }
+        assertThatThrownBy(() -> tool.segment(courses.findById("olle-14").orElseThrow(), 5, 5, false, false))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tool.segment(courses.findById("olle-14").orElseThrow(), 900, 999, false, false))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void 출발점은_조금_떨어져도_화장실_근처를_고른다() {   // #78
         int withToilet = 0, n = 0;
         var c = courses.findById("olle-15b").orElseThrow();

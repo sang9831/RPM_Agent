@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { addMinutes, deliveryChoices, formatAt, minutesBetween, pickupGap, sizeOptions } from "../lib/gear.js";
+import { loadSizes, saveSizes } from "../lib/saved.js";
 import Modal from "./Modal.jsx";
 
 const UNKNOWN_SIZE = "RPM 현장 확인";
@@ -12,11 +13,15 @@ const Badge = () => <span className="badge">시연 중 · RPM 확인 후 확정<
  */
 export default function GearDropDialog({ pick, pace, catalog, gear: suggestion, draft, onSubmit, onDiscard, onClose }) {
   const suggested = suggestion?.items || [];
-  const [gear, setGear] = useState(() =>
-    Object.fromEntries(
-      catalog.map((g) => [g.id, { checked: suggested.some((s) => s.gearId === g.id), size: "" }]),
-    ),
-  );
+  const [gear, setGear] = useState(() => {
+    const sizes = loadSizes(); // 지난번 신청한 사이즈 (#32)
+    return Object.fromEntries(
+      catalog.map((g) => [g.id, {
+        checked: suggested.some((s) => s.gearId === g.id),
+        size: sizeOptions(g.sizes).includes(sizes[g.sizes]) ? sizes[g.sizes] : "",
+      }]),
+    );
+  });
   const choices = deliveryChoices(pick, draft);
   const [choice, setChoice] = useState(choices[0].id);
   const [form, setForm] = useState({
@@ -70,6 +75,9 @@ export default function GearDropDialog({ pick, pace, catalog, gear: suggestion, 
     setError("");
     try {
       setSaved(await onSubmit({ ...form, items }));
+      saveSizes(Object.fromEntries(
+        catalog.filter((g) => gear[g.id].checked && gear[g.id].size).map((g) => [g.sizes, gear[g.id].size]),
+      ));
     } catch (err) {
       setError(
         err.status === 429

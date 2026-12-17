@@ -128,7 +128,35 @@ public class CutRouteTool implements AgentTool {
         double oneWay = roundTrip ? target / 2 : target;
 
         Window w = oneWay >= total ? whole(route, user) : best(c, cum, oneWay, user, preferCoast);
+        Map<String, Object> out = describe(c, cum, w, roundTrip, pace);
+        if (user != null) {
+            double[] s = (double[]) out.get("start");
+            out.put("approachKm", round1(GeoUtils.haversineKm(user[0], user[1], s[0], s[1])));
+        }
+        double shortBy = target - (cum[w.to] - cum[w.from]) * (roundTrip ? 2 : 1);
+        if (shortBy > 0.1) {
+            out.put("shortBy", round1(shortBy));
+            out.put("shortNote", "코스 전체가 원하는 거리보다 짧아요. 다른 코스와 이어 붙이는 기능은 없어요.");
+        }
+        return out;
+    }
 
+    /** 공유 링크·즐겨찾기로 다시 여는 구간 (#32). fromKm, toKm은 cut이 돌려준 값이고 가장 가까운 경로 점을 씀 */
+    public Map<String, Object> segment(Course c, double fromKm, double toKm, boolean reverse, boolean roundTrip) {
+        double[] cum = cumulativeKm(c.route());
+        int from = nearest(cum, fromKm), to = nearest(cum, toKm);
+        if (from >= to) throw new IllegalArgumentException("구간이 올바르지 않아요");
+        return describe(c, cum, new Window(from, to, reverse, 0), roundTrip, props.defaultPaceMinPerKm());
+    }
+
+    private static int nearest(double[] cum, double km) {
+        int best = 0;
+        for (int i = 1; i < cum.length; i++) if (Math.abs(cum[i] - km) < Math.abs(cum[best] - km)) best = i;
+        return best;
+    }
+
+    private Map<String, Object> describe(Course c, double[] cum, Window w, boolean roundTrip, double pace) {
+        List<double[]> route = c.route();
         // 구간 점 인덱스 (진행 순서대로)
         List<Integer> idx = new ArrayList<>();
         if (w.reverse) for (int i = w.to; i >= w.from; i--) idx.add(i);
@@ -153,15 +181,6 @@ public class CutRouteTool implements AgentTool {
         out.put("fromKm", round1(cum[w.from]));   // 코스 시작점부터 잰 구간 위치 (GPX 기준)
         out.put("toKm", round1(cum[w.to]));
         putNames(out, c, outbound, roundTrip);
-        if (user != null) {
-            double[] s = route.get(idx.get(0));
-            out.put("approachKm", round1(GeoUtils.haversineKm(user[0], user[1], s[0], s[1])));
-        }
-        double shortBy = target - km;
-        if (shortBy > 0.1) {
-            out.put("shortBy", round1(shortBy));
-            out.put("shortNote", "코스 전체가 원하는 거리보다 짧아요. 다른 코스와 이어 붙이는 기능은 없어요.");
-        }
         Double coast = coastRatio(c, cum, w.from, w.to);
         if (coast != null) out.put("coastRatio", Math.round(coast * 100) / 100.0);
         Integer gain = c.routeEle() != null ? (int) Math.round(elevationGain(idx.stream().map(c.routeEle()::get).toList())) : null;
