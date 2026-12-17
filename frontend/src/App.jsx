@@ -58,8 +58,9 @@ export default function App() {
   const routes = useMemo(() => picks.map((p) => p.route), [picks]);
   const stations = useMemo(() => rpm?.stations || [], [rpm]);
 
+  // 새 추천이 나오면 추천 경로가 모두 보이게 맞춤 (#27). 카드를 누르면 그 코스로 (openDetail)
   useEffect(() => {
-    setFocusRoute(picks[0]?.route || null);
+    setFocusRoute(picks.length ? picks.flatMap((p) => p.route || []) : null);
   }, [picks]);
 
   const addMessage = (role, text, assumptions = []) =>
