@@ -9,6 +9,7 @@ import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
+import { addStep } from "./lib/progress.js";
 
 const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
 
@@ -19,6 +20,7 @@ export default function App() {
   const [rpm, setRpm] = useState(null);
   const [result, setResult] = useState(null); // 마지막 AgentResult
   const [busy, setBusy] = useState(false);
+  const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
   const [selected, setSelected] = useState(null); // { course, segment }
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
   const [focusRoute, setFocusRoute] = useState(null);
@@ -69,8 +71,9 @@ export default function App() {
     const nextHistory = [...history, { role: "user", content: text }];
     setHistory(nextHistory);
     setBusy(true);
+    setSteps([]);
     try {
-      const res = await Api.chat(nextHistory);
+      const res = await Api.chatStream(nextHistory, (tool) => setSteps((s) => addStep(s, tool)));
       setResult((prev) => {
         const prevSegments = { ...prev?.prevSegments, ...(prev?.toolOutputs?.cut_route?.segments || {}) };
         // 되묻기만 하고 새 추천이 없으면 직전 카드를 그대로 둠 ("1번, 2번 중 어느 코스인가요?"에 답할 수 있게)
@@ -129,6 +132,7 @@ export default function App() {
           messages={messages}
           showExamples={history.length === 0}
           busy={busy}
+          steps={steps}
           onSend={send}
           header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
         >

@@ -199,6 +199,16 @@ class AgentServiceTest {
         assertThat(result.recommendations()).isNotEmpty().hasSizeLessThanOrEqualTo(3);
     }
 
+    @Test
+    void 도구를_실행하기_전에_도구_이름을_차례로_알려_준다() {   // #24
+        fake.toolUse("search_courses", Map.of("region", "JEJU_WEST"))
+            .toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5))
+            .text(GOOD_REASON);
+        List<String> seen = new java.util.ArrayList<>();
+        agent.run(ask("애월 5km"), seen::add);
+        assertThat(seen).containsExactly("search_courses", "cut_route");
+    }
+
     private static final String BAD_REASON = """
             {"status": "OK", "reply": "바다 코스예요.", "assumptions": [],
              "recommendations": [{"courseId": "olle-15b", "reason": "차가 거의 없어 안전하고 시원하게 달려요"}]}
