@@ -62,7 +62,9 @@ public class GeminiChatModel implements ChatModel {
     public Conversation start(String systemPrompt, List<AgentTool> tools, List<ChatMessage> history) {
         ObjectNode request = mapper.createObjectNode();
         request.putObject("systemInstruction").putArray("parts").addObject().put("text", systemPrompt);
-        ArrayNode declarations = request.putArray("tools").addObject().putArray("functionDeclarations");
+        // 도구 없이 글만 쓸 때(#26 소개글)는 빈 functionDeclarations를 보내지 않음
+        ArrayNode declarations = tools.isEmpty() ? mapper.createArrayNode()
+                : request.putArray("tools").addObject().putArray("functionDeclarations");
         for (AgentTool t : tools) {
             ObjectNode d = declarations.addObject();
             d.put("name", t.name());

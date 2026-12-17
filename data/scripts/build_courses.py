@@ -446,6 +446,8 @@ def main() -> None:
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--tags", default="data/course_tags.csv")
     ap.add_argument("--out", default="data/courses.json")
+    ap.add_argument("--intros", default="data/course_intros.json",
+                    help="AI 소개글·경관 포인트 (#26). reviewed=true(사람이 검수한 것)만 넣는다")
     args = ap.parse_args()
 
     raw = Path(args.raw)
@@ -453,6 +455,11 @@ def main() -> None:
     tags = load_tags(Path(args.tags))
     rows = read_csv_rows(raw / "jeju_trails.csv")
     coast = load_coastline(raw / "osm_coastline.json")
+    intros_path = Path(args.intros)
+    intros = json.loads(intros_path.read_text(encoding="utf-8")).get("courses", {}) if intros_path.exists() else {}
+    unreviewed = sorted(cid for cid, v in intros.items() if not v.get("reviewed"))
+    if unreviewed:
+        print(f"  ! 검수 전 소개글 {len(unreviewed)}개는 넣지 않음 ({args.intros}에서 reviewed를 true로)", file=sys.stderr)
     if coast is None:
         print("  ! 해안선 파일 없음 → routeCoastM 없이 만듭니다 (python data/scripts/fetch_coastline.py)", file=sys.stderr)
     courses = []
@@ -528,6 +535,11 @@ def main() -> None:
             item["routeEle"] = [p["sele"] for p in thin(points)]
         if points and coast:
             item["routeCoastM"] = [coast.distance_m(p["lat"], p["lng"]) for p in thin(points)]
+        intro = intros.get(course_id)
+        if intro and intro.get("reviewed"):
+            item["intro"] = intro["intro"]
+            if intro.get("scenicPoints"):
+                item["scenicPoints"] = intro["scenicPoints"]
         item.update(NOTES.get(course_id, {}))
         if course_id in LENGTH_NOTES:
             item["lengthNote"] = LENGTH_NOTES[course_id]

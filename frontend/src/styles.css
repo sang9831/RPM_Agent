@@ -73,6 +73,10 @@ body {
 .card .meta { color: var(--muted); font-size: 13px; }
 .card .reason { margin: 8px 0; font-size: 14px; }
 .caution { color: var(--warn); font-size: 13px; }
+/* 코스 상세 소개글·경관 포인트 (#26) */
+.intro { font-size: 14px; line-height: 1.6; }
+.scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.scenic strong { color: var(--sea); }
 .source { color: var(--muted); font-size: 12px; }
 
 .chat-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: #fff; margin-top: auto; }

@@ -17,7 +17,17 @@ export default function DetailDialog({ open, selected, nearStation, walking, onG
         <div>
           <h2>{course.name}</h2>
           <p>{course.waypoints?.join(" → ")}</p>
-          {/* TODO(#26): AI가 미리 생성한 소개글 · 경관 포인트 */}
+          {/* AI가 미리 쓰고 사람이 검수한 소개글·경관 포인트 (#26). 숫자·주의할 점은 아래 데이터 칸에서 */}
+          {course.intro && <p className="intro">{course.intro}</p>}
+          {course.scenicPoints?.length > 0 && (
+            <ul className="scenic">
+              {course.scenicPoints.map((p) => (
+                <li key={p.name}>
+                  <strong>{p.name}</strong> {p.note}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="caution">
             <strong>주의할 점</strong> {cautions.join(" · ") || "없음"}
           </div>
