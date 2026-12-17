@@ -63,18 +63,6 @@
       "sizes": "220-300mm"
     },
     {
-      "id": "top",
-      "category": "APPAREL",
-      "name": "러닝 상의",
-      "sizes": "S/M/L"
-    },
-    {
-      "id": "bottom",
-      "category": "APPAREL",
-      "name": "러닝 하의",
-      "sizes": "S/M/L"
-    },
-    {
       "id": "windbreaker",
       "category": "APPAREL",
       "name": "바람막이 겉옷",
@@ -84,6 +72,18 @@
       "id": "rain-jacket",
       "category": "APPAREL",
       "name": "방수 겉옷",
+      "sizes": "S/M/L"
+    },
+    {
+      "id": "top",
+      "category": "APPAREL",
+      "name": "러닝 상의",
+      "sizes": "S/M/L"
+    },
+    {
+      "id": "bottom",
+      "category": "APPAREL",
+      "name": "러닝 하의",
       "sizes": "S/M/L"
     },
     {

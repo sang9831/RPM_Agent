@@ -130,6 +130,18 @@ class AgentServiceTest {
     }
 
     @Test
+    void 무엇을_되묻는지는_되묻기일_때만_아는_값으로_돌려준다() {
+        fake.text("{\"status\": \"NEED_CLARIFICATION\", \"ask\": \"REGION\", \"reply\": \"어느 동네 근처인가요?\", \"recommendations\": []}");
+        assertThat(agent.run(ask("근처에서 5km")).ask()).isEqualTo(AgentResult.Ask.REGION);
+
+        fake.text("{\"status\": \"NEED_CLARIFICATION\", \"ask\": \"DISTANCE\", \"reply\": \"몇 km요?\", \"recommendations\": []}");
+        assertThat(agent.run(ask("달리고 싶어")).ask()).isNull();
+
+        fake.text("{\"status\": \"OK\", \"ask\": \"COURSE\", \"reply\": \"바다 코스예요.\", \"recommendations\": []}");
+        assertThat(agent.run(ask("한림")).ask()).isNull();
+    }
+
+    @Test
     void 이어지는_대화에서_요약을_담은_history를_모델에_그대로_넘긴다() {
         fake.text("""
                 {"status": "OK", "reply": "5km로 줄였어요.", "recommendations": [{"courseId": "olle-14", "reason": "해안"}]}

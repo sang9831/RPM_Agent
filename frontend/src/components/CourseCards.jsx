@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { cautionsOf } from "../lib/cautions.js";
 import { climbLabel } from "../lib/labels.js";
-import { PACES, estimateMinutes, formatPace, isWalk, latestStart } from "../lib/pace.js";
+import { PACES, formatPace, isWalk } from "../lib/pace.js";
+import { planOf } from "../lib/route.js";
 
 /** 점수순 추천 카드 1~3개. 특보면 카드 대신 안내만 */
 export default function CourseCards({ warning, warningType, picks, pace, sunset, onPace, onSelect }) {
@@ -22,13 +23,8 @@ export default function CourseCards({ warning, warningType, picks, pace, sunset,
       <PaceBar pace={pace} onPace={onPace} />
       <div className="cards">
         {picks.map((pick) => {
-          const { rec, course, segment } = pick;
-          // 자른 구간이 없으면 코스 전체 길이와 오르막으로 계산 (#38)
-          const km = segment?.distanceKm ?? course.lengthKm;
-          const climbM = segment ? segment.climbM : course.elevationGainM;
-          // 예상 시간은 고른 페이스로 화면에서 다시 계산 (서버와 같은 식, 범위 ±10%)
-          const est = estimateMinutes(km, climbM, course.tags?.surface, pace);
-          const start = latestStart(segment?.daylight?.sunset ?? sunset, est.max);
+          const { rec, course, segment, near } = pick;
+          const { km, shape, est, start } = planOf(pick, pace, sunset);
           return (
             <div
               key={course.id}
@@ -40,17 +36,35 @@ export default function CourseCards({ warning, warningType, picks, pace, sunset,
             >
               <h3>{course.name}</h3>
               <div className="meta">
-                {km}km{segment?.roundTrip ? " 왕복" : ""} · {mode} 약 {est.min}~{est.max}분 · 오르막{" "}
+                {km}km{shape && ` ${shape}`} · {mode} 약 {est.min}~{est.max}분 · 오르막{" "}
                 {climbLabel(course.tags?.climb)}
                 {start ? ` · ${start} 전 출발` : ""}
               </div>
               <p className="reason">{rec.reason}</p>
               <div className="caution">{cautionsOf(course, segment).join(" · ")}</div>
+              <RpmLink course={course} segment={segment} near={near} shape={shape} walking={isWalk(pace)} />
             </div>
           );
         })}
       </div>
     </>
+  );
+}
+
+/** RPM 연계 한 줄: 경로가 스테이션 근처면 스테이션, 아니면 기어 드롭 받을 곳·돌려줄 곳 */
+function RpmLink({ course, segment, near, shape, walking }) {
+  if (near) {
+    const where = near.km < 0.1 ? "경로 바로 옆" : `경로에서 ${near.km.toFixed(1)}km`;
+    return <div className="rpm">{near.station.name} · {where}</div>;
+  }
+  if (walking) return null; // 걷기 기준이면 장비 대여는 안내하지 않음 (#38)
+  // 자른 구간은 출발·도착점 이름이 아직 없음 (#78)
+  const start = segment ? "구간 출발점" : course.start.name;
+  const end = segment ? "구간 도착점" : course.end.name;
+  return (
+    <div className="rpm">
+      기어 드롭(준비 중) · {shape === "편도" ? `전달 ${start} → 회수 ${end}` : `전달·회수 ${start}`}
+    </div>
   );
 }
 

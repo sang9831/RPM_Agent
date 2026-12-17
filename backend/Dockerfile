@@ -7,7 +7,7 @@ FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS build
 WORKDIR /src/backend
 COPY backend/gradlew backend/settings.gradle backend/build.gradle ./
 COPY backend/gradle ./gradle
-RUN chmod +x gradlew && ./gradlew --no-daemon -q dependencies > /dev/null
+RUN chmod +x gradlew && ./gradlew --no-daemon -q downloadDependencies
 COPY backend/src ./src
 # 테스트는 CI(backend_ci.yml)에서 따로 돌림
 RUN ./gradlew --no-daemon -q bootJar -x test \

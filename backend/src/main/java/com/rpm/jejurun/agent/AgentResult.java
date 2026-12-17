@@ -14,15 +14,16 @@ public record AgentResult(
         List<Recommendation> recommendations,
         Map<String, Object> toolOutputs,
         List<String> trace,
+        Ask ask,            // 무엇을 되묻는지 (#29). 화면이 지역·카드 번호 버튼을 보여 줌. 버튼으로 답할 질문이 아니면 null
         String context      // 직전 추천·조건 요약 (#20). 화면이 assistant 메시지에 붙여 다음 history로 보냄. 없으면 null
 ) {
     public AgentResult(Status status, String reply, List<String> assumptions, List<Recommendation> recommendations,
                        Map<String, Object> toolOutputs, List<String> trace) {
-        this(status, reply, assumptions, recommendations, toolOutputs, trace, null);
+        this(status, reply, assumptions, recommendations, toolOutputs, trace, null, null);
     }
 
     public AgentResult withContext(String context) {
-        return new AgentResult(status, reply, assumptions, recommendations, toolOutputs, trace, context);
+        return new AgentResult(status, reply, assumptions, recommendations, toolOutputs, trace, ask, context);
     }
 
     public enum Status {
@@ -32,6 +33,8 @@ public record AgentResult(
         LIMIT_REACHED,      // 도구 호출 한도 도달 → 그때까지 결과로 답
         ERROR
     }
+
+    public enum Ask { REGION, COURSE }
 
     public record Recommendation(String courseId, String reason) {}
 

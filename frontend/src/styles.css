@@ -45,6 +45,7 @@ body {
 .weather-caution { margin-top: 6px; color: #9a5b00; font-size: 13px; }
 
 .messages { display: flex; flex-direction: column; gap: 8px; }
+.msg, .run-summary h3 { scroll-margin-top: 12px; }
 .msg { max-width: 90%; padding: 10px 12px; border-radius: var(--radius); line-height: 1.5; font-size: 14px; }
 .msg.user { align-self: flex-end; background: var(--sea); color: #fff; }
 .msg.assistant { align-self: flex-start; background: #f1f3f4; }
@@ -73,15 +74,23 @@ body {
 .card .meta { color: var(--muted); font-size: 13px; }
 .card .reason { margin: 8px 0; font-size: 14px; }
 .caution { color: var(--warn); font-size: 13px; }
+.card .rpm { margin-top: 4px; color: var(--sea); font-size: 13px; }
 /* 코스 상세 소개글·경관 포인트 (#26) */
 .intro { font-size: 14px; line-height: 1.6; }
 .scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
 .scenic strong { color: var(--sea); }
 .source { color: var(--muted); font-size: 12px; }
 
+/* 이 코스로 달리기: 출발 요약 (#37) */
+.run-summary { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.run-summary h3 { margin: 0 0 8px; font-size: 17px; outline: 0; }
+.run-summary dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+.run-summary dt { color: var(--muted); }
+.run-summary dd { margin: 0; }
+
 .chat-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: #fff; margin-top: auto; }
 .chat-form input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
-.chat-form button, .dialog-actions button { padding: 10px 14px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; cursor: pointer; }
+.chat-form button, .dialog-actions button, .dialog-actions .button { padding: 10px 14px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; cursor: pointer; }
 
 .map-wrap { position: relative; flex: 0 0 46vh; min-height: 260px; border-bottom: 1px solid var(--line); }
 .map { width: 100%; height: 100%; background: #dfe8ea; }
@@ -130,21 +139,35 @@ body {
 .station-sub { font-size: 10px; color: var(--muted); }
 .station-sub:empty { display: none; }
 
-.dialog { width: min(520px, 92vw); border: 0; border-radius: var(--radius); padding: 20px; }
+.dialog { width: min(520px, 92vw); border: 0; border-radius: var(--radius); padding: 20px; outline: 0; }
+/* 내용이 길어도 닫기 버튼이 항상 보이게 */
+.dialog .dialog-actions { position: sticky; bottom: -20px; padding: 10px 0 20px; margin-bottom: -20px; background: #fff; }
 .dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
 .dialog fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; }
 .dialog input { padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
-.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.dialog-actions .button { font-size: 13.333px; text-decoration: none; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 .dialog-actions button.secondary { background: #e6eaec; color: var(--ink); }
 button:disabled { opacity: 0.5; cursor: default; }
 .badge { font-size: 12px; color: var(--warn); font-weight: normal; }
-.gear-row { display: grid; grid-template-columns: auto 1fr 90px; gap: 6px; align-items: center; font-size: 14px; }
-.gear-row small { grid-column: 2 / 4; color: var(--muted); }
+.gear-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14px; }
+.gear-row small { flex-basis: 100%; color: var(--muted); }
+.dialog select { padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.dialog fieldset p { margin: 0; }
+.dialog fieldset label { font-size: 14px; }
+.dialog .run-summary { border: 0; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 
 @media (max-width: 800px) {
+  /* 휴대폰: 지도는 위에 붙여 두고 채팅·카드만 스크롤 (#31) */
+  .topbar { padding: 10px 16px; }
+  .topbar p { display: none; }
   .layout { height: auto; }
-  .map-wrap { flex-basis: 40vh; }
+  .map-wrap { position: sticky; top: 0; z-index: 1; flex: none; height: 34vh; min-height: 200px; }
   .panel { overflow: visible; }
+  .msg, .run-summary h3 { scroll-margin-top: calc(max(34vh, 200px) + 12px); }
+  .chat-form { padding-bottom: 10px; }
+  .chat-form input, .dialog input, .dialog select { font-size: 16px; } /* 16px보다 작으면 iOS가 입력할 때 화면을 확대함 */
 }
 
 /* ---- 첫 화면 ---- */

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { EXAMPLES } from "../lib/examples.js";
 
-/** 왼쪽 패널: 날씨, 말풍선, 예시 버튼, 진행 상황, (children: 추천 카드), 입력창 */
-export default function ChatPanel({ messages, showExamples, busy, steps = [], onSend, header, children }) {
+/** 왼쪽 패널: 날씨, 말풍선, 예시 버튼, 되묻기 답 버튼, 진행 상황, 다시 시도 버튼, (children: 추천 카드), 입력창 */
+export default function ChatPanel({ messages, showExamples, answers, busy, steps = [], onRetry, onSend, header, children }) {
   const [text, setText] = useState("");
-  const endRef = useRef(null);
+  const lastRef = useRef(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    lastRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   function submit(e) {
@@ -20,16 +20,15 @@ export default function ChatPanel({ messages, showExamples, busy, steps = [], on
     <section className="panel">
       {header}
 
-      <div className="messages">
+      <div className="messages" role="log">
         {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
+          <div key={i} ref={i === messages.length - 1 ? lastRef : null} className={`msg ${m.role}`}>
             {m.text}
             {m.assumptions?.map((a, j) => (
               <span key={j} className="assumption">{a}</span>
             ))}
           </div>
         ))}
-        <div ref={endRef} />
       </div>
 
       {showExamples && (
@@ -37,6 +36,20 @@ export default function ChatPanel({ messages, showExamples, busy, steps = [], on
           {EXAMPLES.map((ex) => (
             <button key={ex} type="button" onClick={() => onSend(ex)}>{ex}</button>
           ))}
+        </div>
+      )}
+
+      {answers.length > 0 && (
+        <div className="examples">
+          {answers.map((a) => (
+            <button key={a.label} type="button" onClick={() => onSend(a.text)}>{a.label}</button>
+          ))}
+        </div>
+      )}
+
+      {onRetry && (
+        <div className="examples">
+          <button type="button" onClick={onRetry}>다시 시도</button>
         </div>
       )}
 
@@ -53,9 +66,11 @@ export default function ChatPanel({ messages, showExamples, busy, steps = [], on
         <input
           type="text"
           autoComplete="off"
+          aria-label="원하는 러닝 코스"
+          readOnly={busy}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="예: 내일 아침 애월 근처 바다 보며 7km, 신발은 빌릴래요"
+          placeholder={busy ? "답을 준비하고 있어요" : "예: 내일 아침 애월 근처 바다 보며 7km, 신발은 빌릴래요"}
         />
         <button type="submit" disabled={busy}>보내기</button>
       </form>

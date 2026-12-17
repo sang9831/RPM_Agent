@@ -108,4 +108,26 @@ class SearchCoursesToolTest {
         assertThat(r).containsEntry("count", 0);
         assertThat(list(r, "relax")).extracting(x -> x.get("change")).contains("types", "region");
     }
+
+    @Test
+    void 제주_밖_좌표면_후보는_비고_가장_가까운_2개와_거리() {   // #19
+        Map<String, Object> r = search(new double[]{37.5665, 126.978});   // 서울시청
+        assertThat(r).containsEntry("count", 0).doesNotContainKey("widenedToKm");
+        assertThat(list(r, "nearest")).hasSize(2).allSatisfy(c ->
+                assertThat((double) c.get("distanceKm")).isGreaterThan(400));
+        assertThat(list(r, "nearest")).allSatisfy(c -> assertThat(c).doesNotContainKey("distanceBand"));
+    }
+
+    @Test
+    void 반경은_15km를_넘지_않고_0이면_넓혀_찾는다() {   // #19
+        Map<String, Object> wide = run(Map.of("lat", AEWOL[0], "lng", AEWOL[1], "radiusKm", 1000));
+        assertThat(list(wide, "courses")).isNotEmpty().allSatisfy(c -> assertThat((double) c.get("distanceKm")).isLessThanOrEqualTo(15.0));
+        Map<String, Object> zero = run(Map.of("lat", AEWOL[0], "lng", AEWOL[1], "radiusKm", 0));
+        assertThat(zero).containsEntry("widenedToKm", 15.0).containsEntry("count", wide.get("count"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> run(Map<String, Object> in) {
+        return (Map<String, Object>) tool.execute(in);
+    }
 }

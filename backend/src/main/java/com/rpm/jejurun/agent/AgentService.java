@@ -52,7 +52,7 @@ public class AgentService {
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record FinalAnswer(String status, String reply, List<String> assumptions,
+    record FinalAnswer(String status, String ask, String reply, List<String> assumptions,
                        List<AgentResult.Recommendation> recommendations) {}
 
     private final ChatModel model;
@@ -215,10 +215,13 @@ public class AgentService {
                 .toList();
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
+        AgentResult.Ask ask = status != AgentResult.Status.NEED_CLARIFICATION ? null
+                : "REGION".equals(answer.ask()) ? AgentResult.Ask.REGION
+                : "COURSE".equals(answer.ask()) ? AgentResult.Ask.COURSE : null;
         // 가벼운 모델(3.1 Flash-Lite)이 프롬프트 규칙을 어기고 "신청은 취소되었습니다"라고 답한 적이 있음 (#25)
         String reply = CANCEL_CLAIM.matcher(answer.reply()).find() ? CANNOT_CANCEL : safety.sanitize(answer.reply());
         return new AgentResult(status, reply,
-                withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace);
+                withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace, ask, null);
     }
 
     /**
