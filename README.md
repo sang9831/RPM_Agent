@@ -95,6 +95,7 @@ npm run dev                    # http://localhost:3000
 | `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 Vercel 주소로 | — |
 | `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
 | `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 선택 (없으면 `courses.json`) | 코스 데이터 DB (PostgreSQL + PostGIS). 아래 "DB 연결" 참고 | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | 선택 (없으면 로그인 불가) | 관리자 페이지 계정. 아래 "관리자 페이지" 참고 | 직접 정함 |
 
 #### DB 연결 (Supabase)
 
@@ -108,13 +109,22 @@ npm run dev                    # http://localhost:3000
 
 화면은 DB에 직접 접속하지 않습니다. 모든 테이블에 RLS를 켜서 Supabase 공개 API로도 읽을 수 없습니다.
 
+#### 관리자 페이지 (`/admin`)
+
+기어 드롭 신청을 보고 확정·취소·삭제합니다. 계정은 하나이고 등록 화면은 없습니다.
+
+1. 비밀번호를 해시로 바꿉니다. 비밀번호는 12자 이상이고, 입력해도 화면에 보이지 않습니다.
+   ```
+   python backend/scripts/hash_password.py
+   ```
+2. 나온 `ADMIN_PASSWORD_HASH=...` 줄과 `ADMIN_USERNAME=아이디`를 서버 `.env`에 넣고 서버를 다시 시작합니다.
+3. `http://localhost:3000/admin`에서 로그인합니다. 비밀번호를 바꿀 때도 같은 순서입니다.
+
+화면과 서버 주소(도메인)가 같아야 로그인이 유지됩니다. 이름과 연락처가 나오므로 HTTPS가 아닌 주소로 외부에 열지 않습니다.
+
 #### 신청 내역 삭제 (시연 후)
 
-기어 드롭 신청에는 이름과 연락처가 들어 있어 시연이 끝나면 지웁니다. Supabase → SQL Editor에서 실행합니다. 되돌릴 수 없습니다.
-
-```sql
-delete from gear_drop_requests;
-```
+기어 드롭 신청에는 이름과 연락처가 들어 있어 시연이 끝나면 지웁니다. 관리자 페이지에서 "전체"를 고르고 "보이는 N건 삭제"를 누릅니다. 되돌릴 수 없습니다.
 
 DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 않습니다 (로컬 개발용).
 

@@ -2,6 +2,7 @@ package com.rpm.jejurun.geardrop;
 
 import com.rpm.jejurun.config.AppProperties;
 import com.rpm.jejurun.config.DbConfig;
+import com.rpm.jejurun.config.RateLimiter;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository;
 import com.zaxxer.hikari.HikariDataSource;
@@ -48,7 +49,7 @@ class GearDropControllerTest {
     }
 
     private MockMvc mvc(JdbcClient db) {
-        return MockMvcBuilders.standaloneSetup(new GearDropController(new GearDropService(rpm, courses, db), new SubmitLimiter())).build();
+        return MockMvcBuilders.standaloneSetup(new GearDropController(new GearDropService(rpm, courses, db))).build();
     }
 
     private static int submit(MockMvc mvc, String body, String ip) throws Exception {
@@ -69,7 +70,7 @@ class GearDropControllerTest {
     @Test
     void 같은_IP에서_10분에_5번을_넘으면_429() throws Exception {
         MockMvc mvc = mvc(null);
-        for (int i = 0; i < SubmitLimiter.MAX; i++) assertThat(submit(mvc, BODY, "1")).isEqualTo(201);
+        for (int i = 0; i < GearDropController.MAX_SUBMITS; i++) assertThat(submit(mvc, BODY, "1")).isEqualTo(201);
         assertThat(submit(mvc, BODY, "1")).isEqualTo(429);
         assertThat(submit(mvc, BODY, "2")).as("다른 IP").isEqualTo(201);
     }
@@ -79,10 +80,10 @@ class GearDropControllerTest {
         Clock clock = mock(Clock.class);
         Instant t = Instant.parse("2026-12-18T00:00:00Z");
         when(clock.instant()).thenReturn(t);
-        SubmitLimiter limiter = new SubmitLimiter(clock);
-        for (int i = 0; i < SubmitLimiter.MAX; i++) assertThat(limiter.tryAcquire("1")).isTrue();
+        RateLimiter limiter = new RateLimiter(2, Duration.ofMinutes(10), clock);
+        for (int i = 0; i < 2; i++) assertThat(limiter.tryAcquire("1")).isTrue();
         assertThat(limiter.tryAcquire("1")).isFalse();
-        when(clock.instant()).thenReturn(t.plus(SubmitLimiter.WINDOW).plus(Duration.ofSeconds(1)));
+        when(clock.instant()).thenReturn(t.plus(Duration.ofMinutes(10)));
         assertThat(limiter.tryAcquire("1")).isTrue();
     }
 

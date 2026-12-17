@@ -58,3 +58,39 @@ export function fetchRpm() {
 export function submitGearDrop(payload) {
   return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) });
 }
+
+// ---- 관리자 (#93). 로그인은 세션 쿠키, 바꾸는 요청에는 서버가 쿠키로 준 CSRF 토큰을 헤더로 돌려보냄 ----
+
+async function adminRequest(path, options = {}) {
+  const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
+  const res = await fetch(`${API_BASE}/admin${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(token && { "X-XSRF-TOKEN": token }), ...options.headers },
+  });
+  if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
+  return res.status === 204 ? null : res.json();
+}
+
+export function adminLogin(username, password) {
+  return adminRequest("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ username, password }).toString(),
+  });
+}
+
+export function adminLogout() {
+  return adminRequest("/logout", { method: "POST" });
+}
+
+export function fetchGearDrops() {
+  return adminRequest("/gear-drops");
+}
+
+export function changeGearDropStatus(id, status) {
+  return adminRequest(`/gear-drops/${id}/status`, { method: "POST", body: JSON.stringify({ status }) });
+}
+
+export function deleteGearDrops(ids) {
+  return adminRequest("/gear-drops/delete", { method: "POST", body: JSON.stringify({ ids }) });
+}
