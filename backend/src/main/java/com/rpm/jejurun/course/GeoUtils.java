@@ -28,7 +28,7 @@ public final class GeoUtils {
         return best;
     }
 
-    /** 경로 선분까지의 최단 거리 (#78). 점 사이가 넓어도 선 위의 가장 가까운 곳으로 잼. TODO: PostGIS ST_Distance로 교체 */
+    /** 경로 선분까지의 최단 거리 (#78). 점 사이가 넓어도 선 위의 가장 가까운 곳으로 잼. DB를 쓰면 코스 거리는 CourseRepository.distancesKm(ST_Distance) */
     public static double nearestKm(List<double[]> route, double lat, double lng) {
         if (route.isEmpty()) return Double.MAX_VALUE;
         double best = haversineKm(lat, lng, route.get(0)[0], route.get(0)[1]);
