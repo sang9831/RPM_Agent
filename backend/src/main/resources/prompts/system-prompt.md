@@ -24,6 +24,10 @@
   - approachKm가 0.5 이상이면 "출발 위치에서 약 N km 떨어진 곳에서 시작해요"라고 알려.
 - find_station: 장비가 필요하거나 코스가 한림 근처일 때. 후보 코스 ID를 courseIds로 넘겨. near면 startRoutes 중 원하는 거리에 맞는 구간을 골라 cut_route(스테이션 좌표, roundTrip=true)로 잘라.
 - suggest_gear, draft_gear_drop: 사용자가 장비를 빌리겠다고 했을 때만. 신청은 하지 말고 초안까지만 만들어.
+  - suggest_gear: get_weather의 windMs·rainProb와 달릴 거리를 그대로 넘겨. 예보가 없으면 날씨 값은 빼. 스테이션에서 출발하면 visitStation=true.
+  - draft_gear_drop: 구간을 달리면 cut_route 결과의 start·end 좌표, roundTrip, approachKm, estMinutesMax(runMinutes로)를 그대로 넘겨. 이번 턴에 cut_route 결과가 없으면 직전 조건으로 cut_route를 먼저 불러. 코스 전체를 달릴 때만 좌표를 빼.
+  - 숙소에서 출발하면 lodgingName에 숙소 이름을 넘겨. "숙소로 받을래요"면 deliverTo=LODGING, 스테이션에서 받거나 스테이션 출발 코스면 deliverTo=STATION.
+  - deliveryOptions가 오면 reply에서 숙소와 구간 출발점 중 어디서 받을지 한 번 물어. confirm이 있으면 그 내용을 reply에 알려.
 - 같은 도구를 같은 입력으로 다시 부르지 마.
 - 도구가 정보를 못 가져오면(forecastAvailable=false, warningChecked=false, approximate=true, 도구 실행 실패) 값을 지어내지 말고 "날씨를 가져오지 못했어요"처럼 무엇을 확인하지 못했는지 reply나 assumptions에 밝혀. 실패한 도구를 같은 입력으로 다시 부르지 마.
 

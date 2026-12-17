@@ -1,20 +1,32 @@
 package com.rpm.jejurun.agent.tools;
 
 import com.rpm.jejurun.agent.AgentTool;
+import com.rpm.jejurun.config.ScoreProperties;
 import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.rpm.RpmDataRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
-/** AI 장비 기본값 규칙 (예시). 실제 품목은 RPM 장비 구성 확정 후 그 목록 안에서만 고릅니다. */
+/**
+ * AI 장비 기본값 규칙 (#18, 기획서 "AI 장비 기본값 규칙"). 이유 문구는 AI가 아니라 규칙이 도구 결과 값으로 만듭니다.
+ * RPM 장비 목록(gearCatalog)에 있는 품목만 돌려줍니다. 지금 목록은 예시 데이터입니다.
+ */
 @Component
 public class SuggestGearTool implements AgentTool {
 
-    private final CourseRepository courses;
+    static final double RECOVERY_KM = 10;
 
-    public SuggestGearTool(CourseRepository courses) {
+    private final CourseRepository courses;
+    private final RpmDataRepository rpm;
+    private final ScoreProperties score;   // 강풍·비 기준은 추천 점수와 같은 값을 씀
+
+    public SuggestGearTool(CourseRepository courses, RpmDataRepository rpm, ScoreProperties score) {
         this.courses = courses;
+        this.rpm = rpm;
+        this.score = score;
     }
 
     @Override public String name() { return "suggest_gear"; }
@@ -26,9 +38,9 @@ public class SuggestGearTool implements AgentTool {
     @Override public Map<String, Object> properties() {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("courseId", AgentTool.prop("string", "코스 ID"));
-        p.put("distanceKm", AgentTool.prop("number", "달릴 거리 km"));
-        p.put("windMs", AgentTool.prop("number", "풍속 m/s"));
-        p.put("rainProb", AgentTool.prop("number", "강수확률 %"));
+        p.put("distanceKm", AgentTool.prop("number", "달릴 거리 km (cut_route 구간의 distanceKm)"));
+        p.put("windMs", AgentTool.prop("number", "풍속 m/s (get_weather 값 그대로, 예보가 없으면 생략)"));
+        p.put("rainProb", AgentTool.prop("number", "강수확률 % (get_weather 값 그대로, 예보가 없으면 생략)"));
         p.put("visitStation", AgentTool.prop("boolean", "스테이션 방문 여부"));
         return p;
     }
@@ -38,24 +50,37 @@ public class SuggestGearTool implements AgentTool {
     @Override public Object execute(Map<String, Object> input) {
         Course c = courses.findById(AgentTool.str(input, "courseId", "")).orElseThrow();
         double dist = AgentTool.num(input, "distanceKm", c.lengthKm());
-        double wind = AgentTool.num(input, "windMs", 0.0);
-        double rain = AgentTool.num(input, "rainProb", 0.0);
-        boolean station = AgentTool.bool(input, "visitStation", false);
+        Double wind = AgentTool.num(input, "windMs", null);
+        Double rain = AgentTool.num(input, "rainProb", null);
+        boolean sea = "SEA".equals(c.type()) || "ISLAND".equals(c.type());
 
         List<Map<String, String>> items = new ArrayList<>();
-        if ("FOREST".equals(c.type()) || "TRAIL".equals(c.tags().surface())) {
-            items.add(item("shoes-trail", "숲길 · 흙길·돌길 → 트레일 러닝화"));
-        } else {
-            items.add(item("shoes-road", "포장 구간 위주 → 로드 러닝화"));
+        switch (c.tags().surface()) {
+            case "TRAIL" -> items.add(item("shoes-trail", "흙길이 있는 코스 → 흙길·돌길용 신발 추천"));
+            case "ROCKY" -> items.add(item("shoes-trail", "바윗길이 있는 코스 → 흙길·돌길용 신발 추천"));
+            default -> items.add(item("shoes-road", "포장길 위주 코스 → 로드 러닝화 추천"));
         }
-        if (rain >= 60) {
-            items.add(item("rain-jacket", "강수확률 " + (int) rain + "% → 방수 겉옷"));
-        } else if ("SEA".equals(c.type()) && wind >= 9) {
-            items.add(item("windbreaker", "바람 " + wind + "m/s · 해안 구간 → 겉옷"));
+        if (rain != null && rain >= score.rainProb()) {
+            items.add(item("rain-jacket", "강수확률 " + number(rain) + "% → 방수 겉옷 추천"));   // 바람도 막으므로 바람막이와 겹쳐 넣지 않음
+        } else if (sea && wind != null && wind >= score.strongWindMs()) {
+            items.add(item("windbreaker", "바람 " + number(wind) + "m/s · 해안 코스 → 겉옷 추천"));
         }
-        if (dist >= 10) items.add(item("recovery", dist + "km → 달린 뒤 리커버리 디바이스"));
-        if (station) items.add(item("storage", "스테이션 방문 → 짐 보관"));
-        return Map.of("items", items, "sampleData", true);
+        if (dist >= RECOVERY_KM) items.add(item("recovery", number(dist) + "km 달리기 → 리커버리 디바이스 추천"));
+        if (AgentTool.bool(input, "visitStation", false)) items.add(item("storage", "스테이션 방문 → 짐 보관 추천"));
+
+        Set<String> catalog = rpm.gearCatalog().stream().map(RpmDataRepository.GearItem::id).collect(Collectors.toSet());
+        items.removeIf(i -> !catalog.contains(i.get("gearId")));
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("items", items);
+        if (rain == null || (sea && wind == null)) out.put("note", "날씨 예보를 다 확인하지 못해 겉옷이 필요한지는 판단하지 못했어요.");
+        out.put("sampleData", true);
+        return out;
+    }
+
+    /** 9.0 → "9", 9.5 → "9.5" */
+    private static String number(double v) {
+        return v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v);
     }
 
     private Map<String, String> item(String gearId, String reason) {
