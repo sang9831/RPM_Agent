@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { cautionsOf } from "../lib/cautions.js";
 import { climbLabel } from "../lib/labels.js";
-import { PACES, estimateMinutes, formatPace, isWalk, latestStart } from "../lib/pace.js";
-import { routeShape } from "../lib/route.js";
+import { PACES, formatPace, isWalk } from "../lib/pace.js";
+import { planOf } from "../lib/route.js";
 
 /** 점수순 추천 카드 1~3개. 특보면 카드 대신 안내만 */
 export default function CourseCards({ warning, warningType, picks, pace, sunset, onPace, onSelect }) {
@@ -23,14 +23,8 @@ export default function CourseCards({ warning, warningType, picks, pace, sunset,
       <PaceBar pace={pace} onPace={onPace} />
       <div className="cards">
         {picks.map((pick) => {
-          const { rec, course, segment, route, near } = pick;
-          const shape = routeShape(route, segment);
-          // 자른 구간이 없으면 코스 전체 길이와 오르막으로 계산 (#38)
-          const km = segment?.distanceKm ?? course.lengthKm;
-          const climbM = segment ? segment.climbM : course.elevationGainM;
-          // 예상 시간은 고른 페이스로 화면에서 다시 계산 (서버와 같은 식, 범위 ±10%)
-          const est = estimateMinutes(km, climbM, course.tags?.surface, pace);
-          const start = latestStart(segment?.daylight?.sunset ?? sunset, est.max);
+          const { rec, course, segment, near } = pick;
+          const { km, shape, est, start } = planOf(pick, pace, sunset);
           return (
             <div
               key={course.id}

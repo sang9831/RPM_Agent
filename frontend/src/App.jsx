@@ -7,6 +7,8 @@ import DetailDialog from "./components/DetailDialog.jsx";
 import GearDropDialog from "./components/GearDropDialog.jsx";
 import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
+import RunSummary from "./components/RunSummary.jsx";
+import StationDialog from "./components/StationDialog.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { REGIONS } from "./lib/examples.js";
 import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
@@ -24,8 +26,9 @@ export default function App() {
   const [ask, setAsk] = useState(null); // 서버가 되묻는 것: "REGION" | "COURSE" | null (#29)
   const [busy, setBusy] = useState(false);
   const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
-  const [selected, setSelected] = useState(null); // { course, segment, near }
-  const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
+  const [selected, setSelected] = useState(null); // 누른 카드의 pick
+  const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | "station" | null
+  const [running, setRunning] = useState(false); // "이 코스로 달리기"를 눌러 selected만 보는 중 (#37)
   const [focusRoute, setFocusRoute] = useState(null);
   const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
 
@@ -61,7 +64,7 @@ export default function App() {
       .filter(Boolean);
   }, [result, courses, stations]);
 
-  const routes = useMemo(() => picks.map((p) => p.route), [picks]);
+  const routes = useMemo(() => (running ? [selected.route] : picks.map((p) => p.route)), [picks, running, selected]);
 
   // 새 추천이 나오면 추천 경로가 모두 보이게 맞춤 (#27). 카드를 누르면 그 코스로 (openDetail)
   useEffect(() => {
@@ -78,6 +81,7 @@ export default function App() {
     setHistory(nextHistory);
     setBusy(true);
     setAsk(null);
+    setRunning(false);
     setSteps([]);
     try {
       const res = await Api.chatStream(nextHistory, (tool) => setSteps((s) => addStep(s, tool)));
@@ -114,9 +118,19 @@ export default function App() {
         : [];
 
   function openDetail(pick) {
-    setSelected({ course: pick.course, segment: pick.segment, near: pick.near });
+    setSelected(pick);
     setFocusRoute(pick.route);
     setDialog("detail");
+  }
+
+  function startRun() {
+    setRunning(true);
+    setDialog(null);
+  }
+
+  function backToCards() {
+    setRunning(false);
+    setFocusRoute(picks.flatMap((p) => p.route || []));
   }
 
   async function handleGearDropSubmit(payload) {
@@ -153,15 +167,26 @@ export default function App() {
           onSend={send}
           header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
         >
-          <CourseCards
-            warning={result?.status === "WEATHER_WARNING"}
-            warningType={result?.toolOutputs?.get_weather?.warningType}
-            picks={picks}
-            pace={pace}
-            sunset={result?.toolOutputs?.get_sun_times?.sunset}
-            onPace={changePace}
-            onSelect={openDetail}
-          />
+          {running ? (
+            <RunSummary
+              pick={selected}
+              pace={pace}
+              sunset={result?.toolOutputs?.get_sun_times?.sunset}
+              onStation={() => setDialog("station")}
+              onGearDrop={() => setDialog("geardrop")}
+              onBack={backToCards}
+            />
+          ) : (
+            <CourseCards
+              warning={result?.status === "WEATHER_WARNING"}
+              warningType={result?.toolOutputs?.get_weather?.warningType}
+              picks={picks}
+              pace={pace}
+              sunset={result?.toolOutputs?.get_sun_times?.sunset}
+              onPace={changePace}
+              onSelect={openDetail}
+            />
+          )}
         </ChatPanel>
 
       </main>
@@ -170,9 +195,13 @@ export default function App() {
         open={dialog === "detail"}
         selected={selected}
         walking={isWalk(pace)}
+        onRun={startRun}
+        onStation={() => setDialog("station")}
         onGearDrop={() => setDialog("geardrop")}
         onClose={() => setDialog(null)}
       />
+
+      {dialog === "station" && <StationDialog station={selected.near.station} onClose={() => setDialog(null)} />}
 
       {dialog === "geardrop" && (
         <GearDropDialog
