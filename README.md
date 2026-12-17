@@ -113,8 +113,9 @@ npm run dev                    # http://localhost:3000
 
 기어 드롭 신청을 보고 확정·취소·삭제합니다. 계정은 하나이고 등록 화면은 없습니다.
 
-1. 비밀번호를 해시로 바꿉니다. 비밀번호는 12자 이상이고, 입력해도 화면에 보이지 않습니다.
+1. 비밀번호를 해시(Argon2id)로 바꿉니다. 비밀번호는 12자 이상이고, 입력해도 화면에 보이지 않습니다.
    ```
+   python -m pip install argon2-cffi
    python backend/scripts/hash_password.py
    ```
 2. 나온 `ADMIN_PASSWORD_HASH=...` 줄과 `ADMIN_USERNAME=아이디`를 서버 `.env`에 넣고 서버를 다시 시작합니다.

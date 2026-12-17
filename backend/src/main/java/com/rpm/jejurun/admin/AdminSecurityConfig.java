@@ -13,8 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -23,6 +23,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Base64;
 
 /**
  * 관리자 로그인 (#93). /api/admin/**에만 적용하고 나머지 API는 그대로 열려 있습니다.
@@ -53,17 +54,19 @@ public class AdminSecurityConfig {
                 .build();
     }
 
-    /** $가 없는 16진수 해시 (docker compose가 .env의 $를 변수로 바꿔서 bcrypt는 깨짐) */
+    /** Argon2id. 값은 hash_password.py와 같음 (솔트 16, 해시 32바이트, 병렬 1, 메모리 19MiB, 반복 2) */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        return new Argon2PasswordEncoder(16, 32, 1, 19_456, 2);
     }
 
     @Bean
     public UserDetailsService admin(@Value("${app.admin.username:}") String username,
                                     @Value("${app.admin.password-hash:}") String hash) {
         if (username.isBlank() || hash.isBlank()) return new InMemoryUserDetailsManager();
-        return new InMemoryUserDetailsManager(User.withUsername(username).password(hash).build());
+        // 해시의 $를 docker compose가 변수로 바꾸지 않도록 .env에는 base64로 감싸 넣음
+        String argon2 = new String(Base64.getDecoder().decode(hash));
+        return new InMemoryUserDetailsManager(User.withUsername(username).password(argon2).build());
     }
 
     /** 비밀번호를 계속 넣어 보는 것을 막음: 같은 IP에서 10분에 10번 */
