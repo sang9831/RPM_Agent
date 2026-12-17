@@ -150,8 +150,13 @@ body {
 .dialog-actions button.secondary { background: #e6eaec; color: var(--ink); }
 button:disabled { opacity: 0.5; cursor: default; }
 .badge { font-size: 12px; color: var(--warn); font-weight: normal; }
-.gear-row { display: grid; grid-template-columns: auto 1fr 90px; gap: 6px; align-items: center; font-size: 14px; }
-.gear-row small { grid-column: 2 / 4; color: var(--muted); }
+.gear-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14px; }
+.gear-row small { flex-basis: 100%; color: var(--muted); }
+.dialog select { padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.dialog fieldset p { margin: 0; }
+.dialog fieldset label { font-size: 14px; }
+.dialog .run-summary { border: 0; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 
 @media (max-width: 800px) {
   /* 휴대폰: 지도는 위에 붙여 두고 채팅·카드만 스크롤 (#31) */
@@ -162,7 +167,7 @@ button:disabled { opacity: 0.5; cursor: default; }
   .panel { overflow: visible; }
   .msg, .run-summary h3 { scroll-margin-top: calc(max(34vh, 200px) + 12px); }
   .chat-form { padding-bottom: 10px; }
-  .chat-form input, .dialog input { font-size: 16px; } /* 16px보다 작으면 iOS가 입력할 때 화면을 확대함 */
+  .chat-form input, .dialog input, .dialog select { font-size: 16px; } /* 16px보다 작으면 iOS가 입력할 때 화면을 확대함 */
 }
 
 /* ---- 첫 화면 ---- */

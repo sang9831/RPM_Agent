@@ -72,6 +72,7 @@ public class SuggestGearTool implements AgentTool {
         items.removeIf(i -> !catalog.contains(i.get("gearId")));
 
         Map<String, Object> out = new LinkedHashMap<>();
+        out.put("courseId", c.id());   // 화면이 다른 코스에 이 추천을 쓰지 않게
         out.put("items", items);
         if (rain == null || (sea && wind == null)) out.put("note", "날씨 예보를 다 확인하지 못해 겉옷이 필요한지는 판단하지 못했어요.");
         out.put("sampleData", true);
