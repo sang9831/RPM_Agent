@@ -25,6 +25,7 @@ public class DbConfig {
         ds.setInitializationFailTimeout(-1);    // DB가 꺼져 있어도 서버는 뜨게 (코스는 파일로)
         ds.setConnectionTimeout(5_000);
         ds.addDataSourceProperty("socketTimeout", "10");
+        ds.addDataSourceProperty("logServerErrorDetail", "false");   // 오류 메시지에 신청자 이름·연락처가 섞이지 않게 (#34)
         return ds;
     }
 

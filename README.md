@@ -108,6 +108,16 @@ npm run dev                    # http://localhost:3000
 
 화면은 DB에 직접 접속하지 않습니다. 모든 테이블에 RLS를 켜서 Supabase 공개 API로도 읽을 수 없습니다.
 
+#### 신청 내역 삭제 (시연 후)
+
+기어 드롭 신청에는 이름과 연락처가 들어 있어 시연이 끝나면 지웁니다. Supabase → SQL Editor에서 실행합니다. 되돌릴 수 없습니다.
+
+```sql
+delete from gear_drop_requests;
+```
+
+DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 않습니다 (로컬 개발용).
+
 선택 값은 `.env`에 빈 값으로 적으면 기본값 대신 빈 값이 들어가므로, 쓰지 않을 때는 줄을 지우거나 주석으로 둡니다.
 
 ### 화면 (`frontend/.env.local` 또는 Vercel 환경변수, 예시: [frontend/.env.example](frontend/.env.example))
@@ -123,7 +133,7 @@ npm run dev                    # http://localhost:3000
 
 - [x] 화면 레이아웃, 채팅·카드·지도·기어 드롭 폼
 - [x] 에이전트 루프, 도구 9개 인터페이스, 안전장치(호출 제한·중복 호출·특보 중단·코스 ID 검증·금지 표현)
-- [x] 기어 드롭 신청 API (메모리 저장)
+- [x] 기어 드롭 신청 API (DB 저장)
 - [ ] 공공데이터 CSV/GPX → courses.json 변환 완성
 - [ ] 기상청 단기예보·특보, 천문연구원 출몰시각 API 연동
 - [ ] 카카오 로컬 API(geocode) 연동
