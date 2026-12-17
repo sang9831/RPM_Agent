@@ -167,6 +167,29 @@ class AgentServiceTest {
     }
 
     @Test
+    void 숫자_없는_페이스_가정이면_서버가_페이스_기준을_붙인다() {
+        fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5))
+            .text("""
+                {"status": "OK", "reply": "바다 코스예요.", "assumptions": ["일반적인 러닝 페이스 기준이에요"],
+                 "recommendations": [{"courseId": "olle-15b", "reason": "해안"}]}
+                """);
+        assertThat(agent.run(ask("애월 5km")).assumptions()).anySatisfy(a -> assertThat(a).contains("분/km"));
+    }
+
+    @Test
+    void 신청을_취소했다고_답하면_취소할_수_없다는_안내로_바꾼다() {
+        fake.text("""
+            {"status": "OK", "reply": "네, 기어 드롭 신청은 취소되었습니다.", "recommendations": []}
+            """);
+        assertThat(agent.run(ask("취소할게요")).reply()).isEqualTo(AgentService.CANNOT_CANCEL);
+
+        fake.text("""
+            {"status": "OK", "reply": "기어 드롭 초안을 취소하고 코스만 안내할게요.", "recommendations": []}
+            """);
+        assertThat(agent.run(ask("안 빌릴게요")).reply()).isEqualTo("기어 드롭 초안을 취소하고 코스만 안내할게요.");
+    }
+
+    @Test
     void JSON이_아닌_답은_그대로_reply로_돌려준다() {
         fake.text("어느 지역에서 달리실 건가요?");
 

@@ -43,6 +43,11 @@ public class AgentService {
     private static final java.util.regex.Pattern BROKEN_UNICODE_ESCAPE =
             java.util.regex.Pattern.compile("\\\\u(?![0-9a-fA-F]{4})[0-9a-fA-F]{0,3}");
 
+    /** 기어 드롭 신청을 취소했다는 말 (서버에는 취소 기능이 없음). "초안을 취소" 같은 말은 걸리지 않게 "신청"에만 */
+    private static final java.util.regex.Pattern CANCEL_CLAIM =
+            java.util.regex.Pattern.compile("신청\\S*\\s*취소(했|되었|됐|완료|해\\s?드렸)");
+    static final String CANNOT_CANCEL = "기어 드롭 신청은 제가 취소할 수 없어요. 러너패스 문의 연락처로 직접 취소해 주세요.";
+
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -151,7 +156,9 @@ public class AgentService {
                 .toList();
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
-        return new AgentResult(status, safety.sanitize(answer.reply()),
+        // 가벼운 모델(3.1 Flash-Lite)이 프롬프트 규칙을 어기고 "신청은 취소되었습니다"라고 답한 적이 있음 (#25)
+        String reply = CANCEL_CLAIM.matcher(answer.reply()).find() ? CANNOT_CANCEL : safety.sanitize(answer.reply());
+        return new AgentResult(status, reply,
                 withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace);
     }
 
@@ -204,7 +211,7 @@ public class AgentService {
             }
             if (pace == null && seg.get("paceMinPerKm") instanceof Number p) pace = p.doubleValue();
         }
-        if (pace != null && out.stream().noneMatch(a -> a.contains("분/km") || a.contains("페이스"))) {
+        if (pace != null && out.stream().noneMatch(a -> a.contains("분/km"))) {   // "일반 페이스 기준"처럼 숫자 없는 말은 안 셈 (#25)
             String v = pace == Math.floor(pace) ? String.valueOf(pace.intValue()) : String.valueOf(pace);
             out.add(pace >= 12 ? "걷기 기준 " + v + "분/km로 계산했어요." : "예상 시간은 페이스 " + v + "분/km 기준이에요.");
         }

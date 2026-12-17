@@ -17,7 +17,7 @@ app:
   data-dir: ${DATA_DIR:../data}
   gemini:
     api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-3.5-flash}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     # 샘플링 온도. 비우면 모델 기본값(1.0). Gemini 2.5 Flash는 1.0에서 한글 글자가 깨지는 경우가 있어 테스트 때 0.3 (#25).
     # Gemini 3.x는 Google이 기본값 유지를 권장
     temperature: ${GEMINI_TEMPERATURE:}
