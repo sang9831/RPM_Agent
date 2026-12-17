@@ -1,21 +1,25 @@
 package com.rpm.jejurun.geardrop;
 
+import com.rpm.jejurun.config.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
+
 @RestController
 @RequestMapping("/api/gear-drops")
 public class GearDropController {
 
-    private final GearDropService service;
-    private final SubmitLimiter limiter;
+    static final int MAX_SUBMITS = 5;
 
-    public GearDropController(GearDropService service, SubmitLimiter limiter) {
+    private final GearDropService service;
+    private final RateLimiter limiter = new RateLimiter(MAX_SUBMITS, Duration.ofMinutes(10));
+
+    public GearDropController(GearDropService service) {
         this.service = service;
-        this.limiter = limiter;
     }
 
     @PostMapping

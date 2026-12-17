@@ -1,7 +1,9 @@
 package com.rpm.jejurun.geardrop;
 
+import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository;
+import com.rpm.jejurun.rpm.RpmDataRepository.GearItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -13,11 +15,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -34,6 +40,13 @@ public class GearDropService {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     public record Submitted(String id, String status, Instant createdAt, GearDropRequest request, String contact) {}
+
+    public enum Status { REQUESTED, CONFIRMED, CANCELED }
+
+    /** 저장된 신청. 시각은 한국 시각, items는 "로드 러닝화 · 250mm"처럼 읽을 수 있는 글 */
+    public record Saved(UUID id, Status status, LocalDateTime createdAt, String courseName, List<String> items,
+                        String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
+                        String name, String phone) {}
 
     private final RpmDataRepository rpm;
     private final CourseRepository courses;
@@ -72,6 +85,44 @@ public class GearDropService {
         }
         log.info("새 기어 드롭 신청 id={} course={}", id, req.courseId());
         return s;
+    }
+
+    /** 최근 신청부터 */
+    public List<Saved> findAll() {
+        return requireDb().sql("select * from gear_drop_requests order by created_at desc").query((rs, n) -> new Saved(
+                rs.getObject("id", UUID.class), Status.valueOf(rs.getString("status")), local(rs, "created_at"),
+                courses.findById(rs.getString("course_id")).map(Course::name).orElse(rs.getString("course_id")),
+                Arrays.stream(MAPPER.readValue(rs.getString("items"), GearDropRequest.Item[].class)).map(this::label).toList(),
+                rs.getString("delivery_place"), local(rs, "delivery_at"), rs.getString("pickup_place"), local(rs, "pickup_at"),
+                rs.getString("name"), rs.getString("phone"))).list();
+    }
+
+    public void changeStatus(UUID id, Status status) {
+        int changed = requireDb().sql("update gear_drop_requests set status = :status where id = :id")
+                .param("status", status.name()).param("id", id).update();
+        if (changed == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "없는 신청이에요");
+        log.info("기어 드롭 신청 상태 변경 id={} status={}", id, status);
+    }
+
+    public void delete(List<UUID> ids) {
+        int deleted = requireDb().sql("delete from gear_drop_requests where id in (:ids)").param("ids", ids).update();
+        log.info("기어 드롭 신청 {}건 삭제", deleted);
+    }
+
+    private JdbcClient requireDb() {
+        if (db == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "DB 설정이 없어요");
+        return db;
+    }
+
+    private String label(GearDropRequest.Item item) {
+        GearItem gear = rpm.gearCatalog().stream().filter(g -> g.id().equals(item.gearId())).findFirst().orElse(null);
+        if (gear == null) return item.gearId();
+        if (gear.sizes() == null) return gear.name();
+        return gear.name() + " · " + (item.size() != null ? item.size() : "사이즈 현장 확인");
+    }
+
+    private static LocalDateTime local(ResultSet rs, String column) throws SQLException {
+        return rs.getObject(column, OffsetDateTime.class).atZoneSameInstant(KST).toLocalDateTime();
     }
 
     private void save(UUID id, Submitted s) {

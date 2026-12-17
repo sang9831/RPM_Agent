@@ -235,3 +235,21 @@ button:disabled { opacity: 0.5; cursor: default; }
   .home-form input { font-size: 16px; }
   .home-form button { width: 44px; height: 44px; }
 }
+
+/* ---- 관리자 페이지 (#93) ---- */
+.admin-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-bar button, .admin-tools button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: inherit; font-size: 14px; cursor: pointer; }
+.admin { max-width: 760px; margin: 0 auto; padding: 16px; }
+.admin h2 { margin: 0 0 12px; font-size: 18px; }
+.admin .run-summary { margin-top: 10px; background: #fff; }
+.admin .run-summary dd { overflow-wrap: anywhere; }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-tools button[aria-pressed="true"] { border-color: var(--sea); background: var(--sea); color: #fff; }
+.admin-tools .danger { color: var(--warn); border-color: var(--warn); }
+.admin-login { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 10vh auto 0; }
+.admin-login input { padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+.admin-login button { padding: 12px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; font-size: 15px; cursor: pointer; }
+.admin-login p { margin: 0; }
+.status { margin-left: 4px; font-size: 13px; color: var(--warn); }
+.status.confirmed { color: var(--forest); }
+.status.canceled { color: var(--muted); }
