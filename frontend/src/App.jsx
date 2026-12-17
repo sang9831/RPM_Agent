@@ -160,7 +160,7 @@ export default function App() {
   async function handleGearDropSubmit(payload) {
     const saved = await Api.submitGearDrop({ ...payload, courseId: selected.course.id });
     const text = `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경 문의: ${saved.contact}`;
-    addMessage("assistant", text);
+    addMessage("assistant", `신청번호: ${saved.number}. ${text}`);
     // AI도 신청한 것을 알아야 "취소할게요"에 문의처를 안내함. 답을 못 받은 사용자 말이 끝에 있으면 그 앞에 (다시 시도용)
     setHistory((prev) => {
       const at = prev.at(-1)?.role === "user" ? prev.length - 1 : prev.length;

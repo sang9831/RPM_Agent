@@ -177,6 +177,8 @@ function Done({ saved, courseName, catalog, onClose }) {
       <h3 ref={titleRef} tabIndex={-1}>기어 드롭 신청을 보냈어요 <Badge /></h3>
       <p>아직 예약이 확정된 것은 아니에요. RPM이 확인하면 확정됩니다.</p>
       <dl>
+        <dt>신청번호</dt>
+        <dd><strong>{saved.number}</strong> · 상태를 조회할 때 연락처와 함께 필요해요</dd>
         <dt>코스</dt>
         <dd>{courseName}</dd>
         <dt>장비</dt>
@@ -196,6 +198,7 @@ function Done({ saved, courseName, catalog, onClose }) {
         <dd>{contact}</dd>
       </dl>
       <div className="dialog-actions">
+        <a className="button" href="/my-gear-drop" target="_blank" rel="noreferrer">신청 조회</a>
         <button type="button" onClick={onClose}>확인</button>
       </div>
     </div>

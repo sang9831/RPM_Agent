@@ -225,6 +225,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 .home-foot { margin: 40px 0 0; color: #8b989d; font-size: 13px; text-wrap: balance; }
 
+.home-link { margin: 10px 0 0; font-size: 13px; }
+.home-link a { color: var(--sea); }
+
 .home-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; }
 .home-wave path:first-child { fill: rgba(31, 111, 139, 0.10); }
 .home-wave path:last-child { fill: rgba(31, 111, 139, 0.16); }
@@ -247,6 +250,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .admin-tools button[aria-pressed="true"] { border-color: var(--sea); background: var(--sea); color: #fff; }
 .admin-tools .danger { color: var(--warn); border-color: var(--warn); }
 .admin-login { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 10vh auto 0; }
+.admin-login.lookup { margin-top: 24px; } /* 내 신청 조회 (#94) */
 .admin-login input { padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 .admin-login button { padding: 12px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; font-size: 15px; cursor: pointer; }
 .admin-login p { margin: 0; }

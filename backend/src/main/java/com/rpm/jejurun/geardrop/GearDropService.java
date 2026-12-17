@@ -39,7 +39,8 @@ public class GearDropService {
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
-    public record Submitted(String id, String status, Instant createdAt, GearDropRequest request, String contact) {}
+    /** number는 러너가 조회할 때 쓰는 신청번호 (id 앞 8자리) */
+    public record Submitted(String id, String number, String status, Instant createdAt, GearDropRequest request, String contact) {}
 
     public enum Status { REQUESTED, CONFIRMED, CANCELED }
 
@@ -47,6 +48,11 @@ public class GearDropService {
     public record Saved(UUID id, Status status, LocalDateTime createdAt, String courseName, List<String> items,
                         String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
                         String name, String phone) {}
+
+    /** 러너에게 보여 주는 신청 (#94). 이름과 연락처는 돌려주지 않음 */
+    public record Found(Status status, LocalDateTime createdAt, String courseName, List<String> items,
+                        String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
+                        String contact) {}
 
     private final RpmDataRepository rpm;
     private final CourseRepository courses;
@@ -71,7 +77,7 @@ public class GearDropService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "알 수 없는 장비예요");
         }
         UUID id = UUID.randomUUID();
-        Submitted s = new Submitted(id.toString(), "REQUESTED", Instant.now(), req, rpm.contact());
+        Submitted s = new Submitted(id.toString(), id.toString().substring(0, 8).toUpperCase(), "REQUESTED", Instant.now(), req, rpm.contact());
         if (db == null) {
             log.warn("DB 설정이 없어 신청을 저장하지 않았습니다 id={}", id);
             return s;
@@ -89,12 +95,25 @@ public class GearDropService {
 
     /** 최근 신청부터 */
     public List<Saved> findAll() {
-        return requireDb().sql("select * from gear_drop_requests order by created_at desc").query((rs, n) -> new Saved(
-                rs.getObject("id", UUID.class), Status.valueOf(rs.getString("status")), local(rs, "created_at"),
-                courses.findById(rs.getString("course_id")).map(Course::name).orElse(rs.getString("course_id")),
-                Arrays.stream(MAPPER.readValue(rs.getString("items"), GearDropRequest.Item[].class)).map(this::label).toList(),
-                rs.getString("delivery_place"), local(rs, "delivery_at"), rs.getString("pickup_place"), local(rs, "pickup_at"),
-                rs.getString("name"), rs.getString("phone"))).list();
+        return requireDb().sql("select * from gear_drop_requests order by created_at desc").query(this::saved).list();
+    }
+
+    /** 신청번호와 연락처가 모두 맞는 신청 (#94). 무엇이 틀렸는지 알려주지 않음. 대소문자, 띄어쓰기, 하이픈은 달라도 됨 */
+    public Found find(String number, String phone) {
+        try {
+            return requireDb().sql("""
+                            select * from gear_drop_requests
+                            where left(id::text, 8) = :number and regexp_replace(phone, '[^0-9]', '', 'g') = :phone
+                              and :phone <> ''""")
+                    .param("number", number.replaceAll("[\\s-]", "").toLowerCase()).param("phone", phone.replaceAll("[^0-9]", ""))
+                    .query(this::saved).list().stream().findFirst()
+                    .map(s -> new Found(s.status(), s.createdAt(), s.courseName(), s.items(), s.deliveryPlace(), s.deliveryAt(),
+                            s.pickupPlace(), s.pickupAt(), rpm.contact()))
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "맞는 신청이 없어요"));
+        } catch (DataAccessException e) {
+            log.error("기어 드롭 신청 조회 실패: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "신청을 조회하지 못했어요");
+        }
     }
 
     public void changeStatus(UUID id, Status status) {
@@ -112,6 +131,15 @@ public class GearDropService {
     private JdbcClient requireDb() {
         if (db == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "DB 설정이 없어요");
         return db;
+    }
+
+    private Saved saved(ResultSet rs, int rowNum) throws SQLException {
+        return new Saved(
+                rs.getObject("id", UUID.class), Status.valueOf(rs.getString("status")), local(rs, "created_at"),
+                courses.findById(rs.getString("course_id")).map(Course::name).orElse(rs.getString("course_id")),
+                Arrays.stream(MAPPER.readValue(rs.getString("items"), GearDropRequest.Item[].class)).map(this::label).toList(),
+                rs.getString("delivery_place"), local(rs, "delivery_at"), rs.getString("pickup_place"), local(rs, "pickup_at"),
+                rs.getString("name"), rs.getString("phone"));
     }
 
     private String label(GearDropRequest.Item item) {
