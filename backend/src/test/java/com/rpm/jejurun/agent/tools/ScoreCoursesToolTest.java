@@ -101,4 +101,31 @@ class ScoreCoursesToolTest {
         var w = ranked(input("courseIds", List.of("olle-15b"), "windMs", 10.0, "season", "SUMMER"));
         assertThat(w.get(0).get("score")).isEqualTo(-2 + 1);
     }
+
+    @Test
+    void 바람_9_강수확률_60_기온_기준은_그_값부터() {   // #19
+        assertThat(rules(ranked(input("courseIds", List.of("olle-15b"), "windMs", 9)).get(0))).contains("강풍-바다길");
+        assertThat(rules(ranked(input("courseIds", List.of("olle-15b"), "windMs", 8.9)).get(0))).doesNotContain("강풍-바다길");
+        assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "rainProb", 60)).get(0))).contains("비-바윗길·흙길");
+        assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "rainProb", 59)).get(0))).doesNotContain("비-바윗길·흙길");
+        double hot = com.rpm.jejurun.config.ScoreProperties.defaults().hotC();
+        assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "tempC", hot)).get(0))).contains("더위-숲길");
+        assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "tempC", hot - 0.1)).get(0))).doesNotContain("더위-숲길");
+    }
+
+    @Test
+    void 후보가_없거나_없는_코스면_빈_순위_많으면_3개까지() {   // #19
+        assertThat(ranked(input("courseIds", List.of()))).isEmpty();
+        assertThat(ranked(input("courseIds", List.of("olle-99")))).isEmpty();
+        assertThat(ranked(input("courseIds", List.of("olle-1", "olle-2", "olle-3a", "olle-4")))).hasSize(3);
+    }
+
+    @Test
+    void 바다_구간은_거리가_0이거나_코스보다_길면_코스_전체로_본다() {   // #19
+        Object whole = ranked(input("courseIds", List.of("olle-14"), "preferCoast", true)).get(0).get("coastRatio");
+        for (double km : new double[]{0, 1000}) {
+            assertThat(ranked(input("courseIds", List.of("olle-14"), "preferCoast", true, "distanceKm", km)).get(0).get("coastRatio"))
+                    .as(km + "km").isEqualTo(whole);
+        }
+    }
 }

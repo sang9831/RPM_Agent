@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 /** 실제 코스 38개(data/courses.json)로 구간 고르기를 확인 (#17) */
@@ -140,5 +141,42 @@ class CutRouteToolTest {
     void 오르막은_5m_넘는_변화만_더한다() {
         assertThat(CutRouteTool.elevationGain(List.of(10, 12, 9, 11, 10))).isZero();
         assertThat(CutRouteTool.elevationGain(List.of(10, 20, 15, 30))).isEqualTo(25.0);
+    }
+
+    @Test
+    void 거리가_0이거나_음수면_구간을_만들지_않고_오류() {   // #19
+        for (double km : new double[]{0, -5}) {
+            assertThatThrownBy(() -> tool.execute(Map.of("courseIds", List.of("olle-14"), "distanceKm", km,
+                    "startLat", HALLIM_LAT, "startLng", HALLIM_LNG))).as(km + "km")
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("distanceKm");
+        }
+    }
+
+    @Test
+    void 아주_짧은_거리도_구간이_된다() {   // #19
+        Map<String, Object> s = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 0.1));
+        assertThat((List<?>) s.get("route")).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(num(s, "distanceKm")).isPositive();
+    }
+
+    @Test
+    void 매우_긴_거리도_코스_전체까지만_주고_왕복은_두_배까지() {   // #19
+        double oneWay = num(seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 1000)), "distanceKm");
+        Map<String, Object> round = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 1000, "roundTrip", true));
+        assertThat(num(round, "distanceKm")).isCloseTo(oneWay * 2, within(0.11));
+        assertThat(num(round, "shortBy")).isCloseTo(1000 - oneWay * 2, within(0.2));
+    }
+
+    @Test
+    void 제주_밖_좌표면_먼_진입_거리를_그대로_알린다() {   // #19
+        Map<String, Object> s = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 5, "startLat", 37.5665, "startLng", 126.978));
+        assertThat(num(s, "approachKm")).isGreaterThan(400);
+        assertThat(num(s, "distanceKm")).isCloseTo(5.0, within(0.2));
+    }
+
+    @Test
+    void 없는_코스는_빼고_코스가_없으면_빈_결과() {   // #19
+        assertThat(tool.execute(Map.of("courseIds", List.of("olle-99"), "distanceKm", 5))).isEqualTo(Map.of("segments", Map.of()));
+        assertThat(tool.execute(Map.of("courseIds", List.of(), "distanceKm", 5))).isEqualTo(Map.of("segments", Map.of()));
     }
 }

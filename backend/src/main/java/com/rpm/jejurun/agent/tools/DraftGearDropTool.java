@@ -80,7 +80,8 @@ public class DraftGearDropTool implements AgentTool {
     }
 
     @Override public Object execute(Map<String, Object> input) {
-        Course c = courses.findById(AgentTool.str(input, "courseId", "")).orElseThrow();
+        String courseId = AgentTool.str(input, "courseId", "");
+        Course c = courses.findById(courseId).orElseThrow(() -> new IllegalArgumentException("알 수 없는 코스예요: " + courseId));
         LocalDateTime leave = LocalDateTime.parse(AgentTool.str(input, "startTime", null));
         long run = Math.round(AgentTool.num(input, "runMinutes", 60.0));
         boolean roundTrip = AgentTool.bool(input, "roundTrip", false);
