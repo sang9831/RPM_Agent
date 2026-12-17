@@ -34,6 +34,7 @@ export default function RunSummary({ pick, pace, sunset, onStation, onGearDrop, 
         <dd className="caution">{cautions.join(" · ") || "없음"}</dd>
       </dl>
       {course.notice && <p className="caution">{course.notice}</p>}
+      {isWalk(pace) && <p className="source">걷기에는 장비 대여를 안내하지 않아요. 카드 목록에서 페이스를 바꾸면 신청할 수 있어요.</p>}
       <div className="dialog-actions">
         <a className="button" href={directions} target="_blank" rel="noreferrer">출발점까지 길찾기</a>
         {near && <button type="button" onClick={onStation}>스테이션 이용 안내</button>}
