@@ -123,7 +123,8 @@ public class AgentService {
                     long toolStarted = System.nanoTime();
                     Object output = tools.execute(call.name(), call.input());
                     log.info("도구 {} {}ms", call.name(), (System.nanoTime() - toolStarted) / 1_000_000);
-                    toolOutputs.put(call.name(), output);
+                    toolOutputs.put(call.name(), "cut_route".equals(call.name())
+                            ? mergeSegments(toolOutputs.get("cut_route"), output) : output);
                     toolInputs.put(call.name(), call.input());
                     if ("get_weather".equals(call.name()) && hasWarning(output)) {
                         return AgentResult.weatherWarning(toolOutputs, trace);
@@ -138,6 +139,17 @@ public class AgentService {
             // 병렬 호출 결과는 한 메시지에 모아서 돌려줍니다.
             conversation.addToolResults(results);
         }
+    }
+
+    /** cut_route를 여러 번 부르면 코스별 구간 정보(segments)를 합칩니다. 같은 코스는 나중 결과가 이김 (#21) */
+    private static Object mergeSegments(Object previous, Object latest) {
+        if (!(previous instanceof Map<?, ?> prev && prev.get("segments") instanceof Map<?, ?> prevSegs)
+                || !(latest instanceof Map<?, ?> cur && cur.get("segments") instanceof Map<?, ?> curSegs)) {
+            return latest;
+        }
+        Map<Object, Object> merged = new LinkedHashMap<>(prevSegs);
+        merged.putAll(curSegs);
+        return Map.of("segments", merged);
     }
 
     private AgentResult finish(String text, Map<String, Object> toolOutputs, List<String> trace,
