@@ -1,14 +1,25 @@
+import { useState } from "react";
 import { cautionsOf } from "../lib/cautions.js";
+import { linkQuery } from "../lib/saved.js";
 import Modal from "./Modal.jsx";
 
 /** 코스 상세: 경유지, 소개글 자리, 항상 보이는 주의할 점, 공유·스테이션·기어 드롭 버튼 */
-export default function DetailDialog({ open, selected, walking, onRun, onStation, onGearDrop, onClose }) {
+export default function DetailDialog({ open, selected, walking, favorite, onFavorite, onRun, onStation, onGearDrop, onClose }) {
   const course = selected?.course;
+  const segment = selected?.segment;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
 
-  function share() {
-    if (!course) return;
-    navigator.clipboard?.writeText(`${location.origin}${location.pathname}?course=${course.id}`);
+  const link = course ? `${location.origin}/?${linkQuery(selected)}` : "";
+  const [shared, setShared] = useState(null); // { link, copied }
+
+  /** 보고 있는 코스와 구간을 여는 링크 복사 (#32). 복사가 막힌 브라우저면 링크를 보여 줌 */
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setShared({ link, copied: true });
+    } catch {
+      setShared({ link, copied: false });
+    }
   }
 
   return (
@@ -16,7 +27,16 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
       {course && (
         <div>
           <h2>{course.name}</h2>
-          <p>{course.waypoints?.join(" → ")}</p>
+          {/* 자른 구간이면 코스 전체 대신 그 구간과 지나는 경유지 (#78) */}
+          {segment ? (
+            <>
+              {segment.label && <p>{segment.label}</p>}
+              {segment.waypoints && <p>지나는 곳: {segment.waypoints.join(" → ")}</p>}
+              {!segment.label && !segment.waypoints && <p>코스 일부 구간이에요. 위치는 지도에서 확인해 주세요.</p>}
+            </>
+          ) : (
+            <p>{course.waypoints?.join(" → ")}</p>
+          )}
           {/* AI가 미리 쓰고 사람이 검수한 소개글·경관 포인트 (#26). 숫자·주의할 점은 아래 데이터 칸에서 */}
           {course.intro && <p className="intro">{course.intro}</p>}
           {course.scenicPoints?.length > 0 && (
@@ -42,15 +62,21 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
           {course.dataCheckedAt && (
             <p className="source">
               데이터 확인 {course.dataCheckedAt}
-              {course.tags?.carSections?.length > 0 && " · 도로 © OpenStreetMap"}
+              {" · 지명·도로 © OpenStreetMap"}
               {course.sourceUrl && <> · <a href={course.sourceUrl} target="_blank" rel="noreferrer">출처</a></>}
             </p>
           )}
         </div>
       )}
+      {shared && shared.link === link && (
+        <p className="source share-link" role="status">
+          {shared.copied ? "링크를 복사했어요." : <>이 링크를 복사해 주세요: {link}</>}
+        </p>
+      )}
       <div className="dialog-actions">
         <button type="button" onClick={onRun}>이 코스로 달리기</button>
         <button type="button" onClick={share}>공유</button>
+        <button type="button" aria-pressed={favorite} onClick={onFavorite}>{favorite ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>
         {selected?.near && <button type="button" onClick={onStation}>스테이션 이용 안내</button>}
         {/* 걷기 기준이면 러닝 장비 대여는 안내하지 않음 (#38) */}
         {!walking && <button type="button" onClick={onGearDrop}>기어 드롭 신청</button>}

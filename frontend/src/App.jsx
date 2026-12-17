@@ -13,7 +13,8 @@ import WeatherBar from "./components/WeatherBar.jsx";
 import { REGIONS } from "./lib/examples.js";
 import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
-import { nearStation } from "./lib/route.js";
+import { nearStation, planOf } from "./lib/route.js";
+import { linkQuery, loadFavorites, saveFavorites } from "./lib/saved.js";
 
 const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
 
@@ -32,6 +33,8 @@ export default function App() {
   const [running, setRunning] = useState(false); // "이 코스로 달리기"를 눌러 selected만 보는 중 (#37)
   const [focusRoute, setFocusRoute] = useState(null);
   const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
+  const [favorites, setFavorites] = useState(loadFavorites); // [{ query, name }] (#32)
+  const [openError, setOpenError] = useState(""); // 링크·즐겨찾기를 열지 못했을 때 첫 화면에 보임
 
   function changePace(value) {
     setPace(value);
@@ -40,13 +43,43 @@ export default function App() {
 
   async function loadData() {
     const [courseList, rpmData] = await Promise.all([Api.fetchCourses(), Api.fetchRpm()]);
-    setCourses(Object.fromEntries(courseList.map((c) => [c.id, c])));
+    const byId = Object.fromEntries(courseList.map((c) => [c.id, c]));
+    setCourses(byId);
     setRpm(rpmData);
+    return byId;
+  }
+
+  /** 공유 링크나 즐겨찾기를 추천 카드 한 장으로 보여 줌 (#32). query는 linkQuery가 만든 것 */
+  async function openLink(query, reason) {
+    const params = new URLSearchParams(query);
+    const courseId = params.get("course");
+    setOpenError("");
+    try {
+      const byId = rpm ? courses : await loadData();
+      if (!byId[courseId]) throw new Error(`없는 코스: ${courseId}`);
+      const segments = params.has("from") ? { [courseId]: await Api.fetchSegment(courseId, params) } : {};
+      const opened = { status: "OK", recommendations: [{ courseId, reason }], toolOutputs: { cut_route: { segments } } };
+      setResult((prev) => prev ?? opened); // 그사이 추천을 받았으면 그대로 둠
+    } catch (e) {
+      console.warn(e);
+      setOpenError("코스를 열지 못했어요. 링크를 확인하거나 잠시 후 다시 시도해 주세요.");
+    }
   }
 
   useEffect(() => {
-    loadData().catch((e) => console.warn("서버에 연결하지 못했어요", e));
-  }, []);
+    if (new URLSearchParams(location.search).has("course")) openLink(location.search, "공유받은 코스예요.");
+    else loadData().catch((e) => console.warn("서버에 연결하지 못했어요", e));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function toggleFavorite(pick) {
+    const query = linkQuery(pick);
+    const { km, shape } = planOf(pick, pace);
+    const next = favorites.some((f) => f.query === query)
+      ? favorites.filter((f) => f.query !== query)
+      : [...favorites, { query, name: `${pick.course.name} ${km}km ${shape}` }];
+    setFavorites(next);
+    saveFavorites(next);
+  }
 
   const stations = useMemo(() => rpm?.stations || [], [rpm]);
 
@@ -160,7 +193,7 @@ export default function App() {
   async function handleGearDropSubmit(payload) {
     const saved = await Api.submitGearDrop({ ...payload, courseId: selected.course.id });
     const text = `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경 문의: ${saved.contact}`;
-    addMessage("assistant", text);
+    addMessage("assistant", `신청번호: ${saved.number}. ${text}`);
     // AI도 신청한 것을 알아야 "취소할게요"에 문의처를 안내함. 답을 못 받은 사용자 말이 끝에 있으면 그 앞에 (다시 시도용)
     setHistory((prev) => {
       const at = prev.at(-1)?.role === "user" ? prev.length - 1 : prev.length;
@@ -181,8 +214,10 @@ export default function App() {
   /** 장비 추천·초안은 그 코스로 만든 것만 씀 (다른 카드를 고르면 장소가 맞지 않음) */
   const forSelected = (output) => (output?.courseId === selected?.course.id ? output : null);
 
-  // 아직 아무것도 묻지 않았으면 첫 화면
-  if (history.length === 0) return <Home onSend={send} />;
+  // 아직 아무것도 묻지 않았고 링크·즐겨찾기로 연 코스도 없으면 첫 화면
+  if (history.length === 0 && !result) {
+    return <Home onSend={send} favorites={favorites} onOpen={(f) => openLink(f.query, "즐겨찾기한 코스예요.")} error={openError} />;
+  }
 
   return (
     <>
@@ -235,6 +270,8 @@ export default function App() {
         open={dialog === "detail"}
         selected={selected}
         walking={isWalk(pace)}
+        favorite={Boolean(selected) && favorites.some((f) => f.query === linkQuery(selected))}
+        onFavorite={() => toggleFavorite(selected)}
         onRun={startRun}
         onStation={() => setDialog("station")}
         onGearDrop={() => setDialog("geardrop")}

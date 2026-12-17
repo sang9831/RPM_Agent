@@ -33,6 +33,8 @@ class AgentServiceTest {
         registry.add("app.data-dir", () -> TestData.dataDir().toString());
         // backend/.env에 Gemini 키가 있어도 이 테스트는 가짜 Claude로 돌림
         registry.add("app.agent.provider", () -> "anthropic");
+        // backend/.env에 DB 접속 정보가 있어도 샘플 파일로 돌림
+        registry.add("app.db.url", () -> "");
     }
 
     @MockitoBean
@@ -253,6 +255,54 @@ class AgentServiceTest {
         AgentResult result = agent.run(ask("애월 바다"));
         assertThat(result.recommendations()).singleElement()
                 .satisfies(r -> assertThat(r.reason()).doesNotContain("9m/s").doesNotContain("7km"));
+    }
+
+    private static final String PLAN_ONLY = """
+            {"status": "OK", "reply": "geocode_place로 위치를 확인하고 search_courses로 코스를 검색하겠습니다.", "recommendations": []}
+            """;
+
+    @Test
+    void 도구_없이_계획만_답하면_한_번_다시_요청해_추천을_받는다() {
+        fake.text(PLAN_ONLY)
+            .toolUse("search_courses", Map.of("region", "JEJU_WEST"))
+            .text(GOOD_REASON);
+        AgentResult result = agent.run(ask("내일 아침 8시 협재해수욕장 근처에서 바다 보며 5km 왕복"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("바다 코스예요.");
+        assertThat(result.trace()).containsExactly("search_courses");
+        assertThat(result.recommendations()).hasSize(1);
+        assertThat(fake.requests().get(1).messages().getLast().role()).isEqualTo(MessageParam.Role.USER);
+        assertThat(fake.remaining()).isZero();
+    }
+
+    @Test
+    void 다시_요청해도_계획만_답하면_도구_이름_대신_안내를_보낸다() {
+        fake.text(PLAN_ONLY).text(PLAN_ONLY);
+        AgentResult result = agent.run(ask("협재 5km"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
+        assertThat(result.reply()).isEqualTo(AgentService.MODEL_FAILED);
+        assertThat(fake.requests()).hasSize(2);
+    }
+
+    @Test
+    void 도구_이름이_든_답을_다시_받지_못하면_도구_결과로_추천을_채운다() {
+        fake.toolUse("search_courses", Map.of("region", "JEJU_WEST"))
+            .text(GOOD_REASON.replace("바다 코스예요.", "search_courses로 찾은 코스예요."))
+            .failure(new IllegalStateException("429"));
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.LIMIT_REACHED);
+        assertThat(result.reply()).doesNotContain("search_courses");
+        assertThat(result.recommendations()).isNotEmpty();
+    }
+
+    @Test
+    void 도구_없이도_맞는_답은_다시_요청하지_않는다() {
+        for (String reply : List.of("안녕하세요! 어떤 코스를 찾으세요?", "제주 밖 지역은 다루지 않아요.")) {
+            int before = fake.requests().size();
+            fake.text("{\"status\": \"OK\", \"reply\": \"" + reply + "\", \"recommendations\": []}");
+            assertThat(agent.run(ask("안녕")).reply()).isEqualTo(reply);
+            assertThat(fake.requests()).hasSize(before + 1);
+        }
     }
 
     private static String topRanked(AgentResult result) {

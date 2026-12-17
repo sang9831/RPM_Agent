@@ -6,7 +6,7 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
-  if (!res.ok) throw new Error(`API ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
   return res.json();
 }
 
@@ -51,10 +51,56 @@ export function fetchCourses() {
   return request("/courses");
 }
 
+/** 공유 링크·즐겨찾기의 구간 (#32) */
+export function fetchSegment(courseId, params) {
+  return request(`/courses/${encodeURIComponent(courseId)}/segment?${params}`);
+}
+
 export function fetchRpm() {
   return request("/rpm");
 }
 
 export function submitGearDrop(payload) {
   return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) });
+}
+
+/** 내 신청 조회 (#94). 연락처가 주소에 남지 않게 POST */
+export function lookupGearDrop(number, phone) {
+  return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) });
+}
+
+// ---- 관리자 (#93). 로그인은 세션 쿠키, 바꾸는 요청에는 서버가 쿠키로 준 CSRF 토큰을 헤더로 돌려보냄 ----
+
+async function adminRequest(path, options = {}) {
+  const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
+  const res = await fetch(`${API_BASE}/admin${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(token && { "X-XSRF-TOKEN": token }), ...options.headers },
+  });
+  if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
+  return res.status === 204 ? null : res.json();
+}
+
+export function adminLogin(username, password) {
+  return adminRequest("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ username, password }).toString(),
+  });
+}
+
+export function adminLogout() {
+  return adminRequest("/logout", { method: "POST" });
+}
+
+export function fetchGearDrops() {
+  return adminRequest("/gear-drops");
+}
+
+export function changeGearDropStatus(id, status) {
+  return adminRequest(`/gear-drops/${id}/status`, { method: "POST", body: JSON.stringify({ status }) });
+}
+
+export function deleteGearDrops(ids) {
+  return adminRequest("/gear-drops/delete", { method: "POST", body: JSON.stringify({ ids }) });
 }

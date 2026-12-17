@@ -80,6 +80,7 @@ body {
 .scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
 .scenic strong { color: var(--sea); }
 .source { color: var(--muted); font-size: 12px; }
+.share-link { overflow-wrap: anywhere; }
 
 /* 이 코스로 달리기: 출발 요약 (#37) */
 .run-summary { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
@@ -225,6 +226,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 .home-foot { margin: 40px 0 0; color: #8b989d; font-size: 13px; text-wrap: balance; }
 
+.home-link { margin: 10px 0 0; font-size: 13px; }
+.home-link a { color: var(--sea); }
+
 .home-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; }
 .home-wave path:first-child { fill: rgba(31, 111, 139, 0.10); }
 .home-wave path:last-child { fill: rgba(31, 111, 139, 0.16); }
@@ -235,3 +239,22 @@ button:disabled { opacity: 0.5; cursor: default; }
   .home-form input { font-size: 16px; }
   .home-form button { width: 44px; height: 44px; }
 }
+
+/* ---- 관리자 페이지 (#93) ---- */
+.admin-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-bar button, .admin-tools button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: inherit; font-size: 14px; cursor: pointer; }
+.admin { max-width: 760px; margin: 0 auto; padding: 16px; }
+.admin h2 { margin: 0 0 12px; font-size: 18px; }
+.admin .run-summary { margin-top: 10px; background: #fff; }
+.admin .run-summary dd { overflow-wrap: anywhere; }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-tools button[aria-pressed="true"] { border-color: var(--sea); background: var(--sea); color: #fff; }
+.admin-tools .danger { color: var(--warn); border-color: var(--warn); }
+.admin-login { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 10vh auto 0; }
+.admin-login.lookup { margin-top: 24px; } /* 내 신청 조회 (#94) */
+.admin-login input { padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+.admin-login button { padding: 12px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; font-size: 15px; cursor: pointer; }
+.admin-login p { margin: 0; }
+.status { margin-left: 4px; font-size: 13px; color: var(--warn); }
+.status.confirmed { color: var(--forest); }
+.status.canceled { color: var(--muted); }

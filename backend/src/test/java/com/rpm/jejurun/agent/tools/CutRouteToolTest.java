@@ -179,4 +179,69 @@ class CutRouteToolTest {
         assertThat(tool.execute(Map.of("courseIds", List.of("olle-99"), "distanceKm", 5))).isEqualTo(Map.of("segments", Map.of()));
         assertThat(tool.execute(Map.of("courseIds", List.of(), "distanceKm", 5))).isEqualTo(Map.of("segments", Map.of()));
     }
+
+    @Test
+    void 구간_출발_도착_이름과_라벨_지나는_경유지를_준다() {   // #78
+        Map<String, Object> s = seg(Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5, "startLat", 33.4475, "startLng", 126.3050));
+        assertThat(s.get("label")).isEqualTo(s.get("startName") + " → " + s.get("endName"));
+        assertThat(s.get("startName")).asString().startsWith("곽지");
+        assertThat(s).doesNotContainKey("turnName");
+
+        Map<String, Object> round = seg(Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5, "roundTrip", true));
+        assertThat(round.get("startName")).isEqualTo("한림항도선대합실");
+        assertThat(round.get("label")).asString().startsWith("한림항도선대합실 ↔ ");
+        assertThat(round).doesNotContainKey("endName");
+        assertThat(round.get("waypoints")).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+                .contains("대수포구").doesNotContain("곽지해수욕장");
+
+        // 도착점 근처에 이름 있는 곳이 없으면 출발점만
+        Map<String, Object> half = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 7, "startLat", 33.394, "startLng", 126.239));
+        assertThat(half).doesNotContainKey("endName").containsEntry("label", half.get("startName") + " 출발");
+    }
+
+    @Test
+    void 근처에_이름_있는_곳이_없으면_이름을_지어내지_않는다() {   // #78
+        var c = courses.findById("olle-14").orElseThrow();
+        double[] p = c.route().get(c.route().size() / 3);   // 저지와 월령 사이 들판
+        Map<String, Object> s = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 2, "startLat", p[0], "startLng", p[1]));
+        assertThat(s).doesNotContainKeys("startName", "label");
+    }
+
+    @Test
+    void 공유한_구간을_같은_구간으로_다시_연다() {   // #32
+        for (boolean roundTrip : new boolean[]{false, true}) {
+            Map<String, Object> cut = seg(Map.of("courseIds", List.of("olle-14"), "distanceKm", 5.0,
+                    "startLat", HALLIM_LAT, "startLng", HALLIM_LNG, "roundTrip", roundTrip));
+            assertThat(cut).containsEntry("direction", "REVERSE");
+            Map<String, Object> again = tool.segment(courses.findById("olle-14").orElseThrow(),
+                    num(cut, "fromKm"), num(cut, "toKm"), true, roundTrip);
+            assertThat(again).containsEntry("direction", "REVERSE").containsEntry("roundTrip", roundTrip)
+                    .containsEntry("startName", cut.get("startName"));
+            assertThat(num(again, "distanceKm")).isCloseTo(num(cut, "distanceKm"), within(roundTrip ? 0.3 : 0.2));
+            double[] a = (double[]) cut.get("start"), b = (double[]) again.get("start");
+            assertThat(GeoUtils.haversineKm(a[0], a[1], b[0], b[1])).isLessThan(0.15);
+        }
+        assertThatThrownBy(() -> tool.segment(courses.findById("olle-14").orElseThrow(), 5, 5, false, false))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tool.segment(courses.findById("olle-14").orElseThrow(), 900, 999, false, false))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void 출발점은_조금_떨어져도_화장실_근처를_고른다() {   // #78
+        int withToilet = 0, n = 0;
+        var c = courses.findById("olle-15b").orElseThrow();
+        for (double[] t : c.toilets()) {
+            Map<String, Object> s = seg(Map.of("courseIds", List.of("olle-15b"), "distanceKm", 3, "startLat", t[0], "startLng", t[1]));
+            n++;
+            if (s.containsKey("startToiletM")) {
+                withToilet++;
+                assertThat(num(s, "startToiletM")).isLessThanOrEqualTo(150);
+            }
+        }
+        assertThat(n).isPositive();
+        assertThat(withToilet).isEqualTo(n);
+        // 위치가 없으면 화장실과 상관없이 코스 시작점부터
+        assertThat(num(seg(Map.of("courseIds", List.of("olle-15b"), "distanceKm", 3)), "fromKm")).isZero();
+    }
 }

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { EXAMPLES } from "../lib/examples.js";
 
-/** 첫 화면: 가운데 입력창 하나, 전송 버튼, 예시 문장 버튼 3개. 보내면 추천 화면으로 넘어감 */
-export default function Home({ onSend }) {
+/** 첫 화면: 가운데 입력창 하나, 전송 버튼, 예시 문장 버튼 3개, 즐겨찾기. 보내면 추천 화면으로 넘어감 */
+export default function Home({ onSend, favorites, onOpen, error }) {
   const [text, setText] = useState("");
 
   function submit(e) {
@@ -43,7 +43,17 @@ export default function Home({ onSend }) {
           ))}
         </div>
 
+        {error && <p className="caution" role="alert">{error}</p>}
+        {favorites.length > 0 && (
+          <div className="home-examples" role="group" aria-label="즐겨찾기">
+            {favorites.map((f) => (
+              <button key={f.query} type="button" onClick={() => onOpen(f)}>★ {f.name}</button>
+            ))}
+          </div>
+        )}
+
         <p className="home-foot">제주 올레길·한라산둘레길 38개 코스 · 기상청 날씨와 일출·일몰 반영</p>
+        <p className="home-link"><a href="/my-gear-drop">내 기어 드롭 신청 조회</a></p>
       </div>
 
       <svg className="home-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
