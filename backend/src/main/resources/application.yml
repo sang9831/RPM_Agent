@@ -1,7 +1,11 @@
 server:
   port: 8080
+  # 배포 때 새 요청은 받지 않고 처리 중인 요청(추천은 30~60초)을 끝낸 뒤 내려감 (#35 blue-green)
+  shutdown: graceful
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 70s
   config:
     # 로컬 개발용 backend/.env (KEY=VALUE). 없으면 건너뜀. OS 환경변수가 있으면 그쪽이 우선
     import: optional:file:.env[.properties]
@@ -13,14 +17,35 @@ app:
   data-dir: ${DATA_DIR:../data}
   gemini:
     api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-3.5-flash}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    # 샘플링 온도. 비우면 모델 기본값(1.0). Gemini 2.5 Flash는 1.0에서 한글 글자가 깨지는 경우가 있어 테스트 때 0.3 (#25).
+    # Gemini 3.x는 Google이 기본값 유지를 권장
+    temperature: ${GEMINI_TEMPERATURE:}
+    # 생각 수준 minimal/low/medium/high. 3.5 Flash-Lite + low로 평가 30/32, 중앙값 7초 (#25)
+    thinking-level: ${GEMINI_THINKING_LEVEL:low}
   agent:
     # anthropic | gemini. 비우면 Gemini 키만 있을 때 gemini (ChatModelConfig)
     provider: ${AGENT_PROVIDER:}
     model: claude-opus-5-5
     max-tokens: 16000
     max-tool-calls: 15
-  default-pace-min-per-km: 6.0
+  # 달리기 기본 페이스 (사용자가 말하지 않았을 때). 7분/km = 처음 오는 러너도 무리 없는 값
+  default-pace-min-per-km: 7.0
+  # 예상 시간 보정과 구간 고르기 (#17). 빠진 값은 EstimateProperties 기본값
+  estimate:
+    walk-pace-min-per-km: 15
+    minutes-per100m-climb: 8
+    rough-surface-factor: 1.15
+    range-ratio: 0.10
+    coast-near-m: 300
+    coast-weight-km: 3
+  # 추천 점수 규칙 (#16, 기획서 "추천 점수 규칙"). 빠진 값은 ScoreProperties 기본값
+  score:
+    strong-wind-ms: 9
+    rain-prob: 60
+    hot-c: 28
+    short-course-km: 10
+    long-coast-km: 10
   public-data:
     service-key: ${DATA_GO_KR_SERVICE_KEY:}
   kakao:

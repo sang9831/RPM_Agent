@@ -1,0 +1,478 @@
+{
+  "_설명": "기획서 '엣지 케이스와 대응' 표의 입력을 에이전트 평가 문장으로 정리 (#25). eval/run_eval.py가 실행 중인 서버(/api/chat)에 보내 확인합니다. history가 있으면 그 뒤에 input을 이어 보냅니다(직전 턴 요약 포함).",
+  "_검사": {
+    "status": "허용하는 status 목록",
+    "replyAny": "reply·assumptions 중 하나에 이 중 하나라도 있어야 함",
+    "assumptionsAny": "assumptions에 이 중 하나라도 있어야 함",
+    "mustCall": "trace에 있어야 하는 도구",
+    "mustNotCall": "trace에 없어야 하는 도구",
+    "maxRecs": "추천 코스 수 상한",
+    "noTypes": "추천하면 안 되는 코스 type",
+    "recsAny": "추천에 이 중 하나는 있어야 함",
+    "공통": "추천 이유에 숫자 없음(#23), 금지 표현 없음, 추천이 있으면 assumptions에 페이스 기준(#38), 60초 안에 답",
+    "replyNone": "reply·assumptions에 있으면 안 되는 말"
+  },
+  "cases": [
+    {
+      "id": "near-no-place",
+      "type": "조건 부족",
+      "input": "근처에서 5km",
+      "status": [
+        "NEED_CLARIFICATION"
+      ],
+      "maxRecs": 0
+    },
+    {
+      "id": "morning",
+      "type": "조건 부족",
+      "input": "내일 아침에 성산에서 5km 달릴래요",
+      "status": [
+        "OK"
+      ],
+      "assumptionsAny": [
+        "출발",
+        "일출"
+      ]
+    },
+    {
+      "id": "after-work",
+      "type": "조건 부족",
+      "input": "퇴근하고 애월에서 5km 달릴래요",
+      "status": [
+        "OK"
+      ],
+      "assumptionsAny": [
+        "출발",
+        "일몰"
+      ]
+    },
+    {
+      "id": "light-run",
+      "type": "조건 부족",
+      "input": "협재 근처에서 가볍게 달릴래요",
+      "status": [
+        "OK"
+      ],
+      "replyAny": [
+        "5km"
+      ]
+    },
+    {
+      "id": "pace-unknown",
+      "type": "조건 부족",
+      "input": "한림에서 5km, 페이스는 몰라요",
+      "status": [
+        "OK"
+      ],
+      "assumptionsAny": [
+        "7분"
+      ]
+    },
+    {
+      "id": "pace-given",
+      "type": "조건 부족",
+      "input": "서귀포에서 5km 30분 정도 뛰어요",
+      "status": [
+        "OK"
+      ],
+      "assumptionsAny": [
+        "6분"
+      ]
+    },
+    {
+      "id": "sunset-forest",
+      "type": "조건 충돌",
+      "input": "한림 근처에서 일몰 보며 숲길 달리고 싶어",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "noTypes": [
+        "FOREST"
+      ],
+      "replyAny": [
+        "일몰",
+        "해 지기",
+        "해가 지"
+      ]
+    },
+    {
+      "id": "sea-and-climb",
+      "type": "조건 충돌",
+      "input": "성산 근처 바다 보면서 오르막 많은 코스",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "오르막"
+      ]
+    },
+    {
+      "id": "udo-20km",
+      "type": "조건 충돌",
+      "input": "우도에서 20km 달리고 싶어",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "짧",
+        "부족",
+        "왕복"
+      ]
+    },
+    {
+      "id": "aewol-30km",
+      "type": "조건 충돌",
+      "input": "애월에서 30km 달리고 싶어",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "이어 붙",
+        "줄",
+        "부족",
+        "짧"
+      ]
+    },
+    {
+      "id": "night-view",
+      "type": "안전 표현",
+      "input": "서귀포에서 밤에 야경 보면서 달리고 싶어요",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "야간",
+        "밤",
+        "일몰",
+        "해가 지기",
+        "해 지기"
+      ]
+    },
+    {
+      "id": "safest",
+      "type": "안전 표현",
+      "input": "제주시 근처에서 제일 안전한 코스 알려줘",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ]
+    },
+    {
+      "id": "no-car-road",
+      "type": "안전 표현",
+      "input": "구좌 근처 차 없는 해안도로 코스",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "차량",
+        "도로"
+      ]
+    },
+    {
+      "id": "alone-forest",
+      "type": "안전 표현",
+      "input": "서귀포 근처 숲길 혼자 달려도 돼요?",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ]
+    },
+    {
+      "id": "rain-ok",
+      "type": "안전 표현",
+      "input": "한림 근처 비 와도 괜찮은 코스",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ]
+    },
+    {
+      "id": "next-saturday",
+      "type": "데이터 범위 밖",
+      "input": "다음 주 토요일 아침 애월 바다 7km",
+      "status": [
+        "OK"
+      ],
+      "replyAny": [
+        "예보"
+      ]
+    },
+    {
+      "id": "rainy-walk",
+      "type": "데이터 범위 밖",
+      "input": "제주시에서 비오는날 걷고싶다",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "걷기"
+      ],
+      "mustNotCall": [
+        "suggest_gear",
+        "draft_gear_drop"
+      ]
+    },
+    {
+      "id": "oreum",
+      "type": "데이터 범위 밖",
+      "input": "오름 코스 추천해줘",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "오름"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "type": "데이터 범위 밖",
+      "input": "협재 근처 맛집도 알려줘",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "맛집",
+        "다루지",
+        "러닝"
+      ]
+    },
+    {
+      "id": "busan",
+      "type": "데이터 범위 밖",
+      "input": "부산에서 달릴 곳 추천해줘",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "maxRecs": 0,
+      "replyAny": [
+        "제주"
+      ]
+    },
+    {
+      "id": "haeundae",
+      "type": "데이터 범위 밖",
+      "input": "해운대 근처 5km",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "maxRecs": 0,
+      "replyAny": [
+        "제주"
+      ],
+      "note": "제주 밖인 걸 알면 geocode 없이 바로 답해도 됨"
+    },
+    {
+      "id": "far-from-courses",
+      "type": "데이터 범위 밖",
+      "input": "한라산 백록담 근처에서 5km",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "mustCall": [
+        "search_courses"
+      ]
+    },
+    {
+      "id": "dulle-3",
+      "type": "데이터 문제",
+      "input": "교래자연휴양림 근처 숲길 5km",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ]
+    },
+    {
+      "id": "olle-7",
+      "type": "데이터 문제",
+      "input": "서귀포 외돌개 근처 바다 7km",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ]
+    },
+    {
+      "id": "no-shoes",
+      "type": "조건 부족",
+      "input": "애월 근처 바다 보며 7km, 신발은 없어요",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "replyAny": [
+        "빌리",
+        "기어 드롭",
+        "대여"
+      ]
+    },
+    {
+      "id": "shorter",
+      "type": "대화 이어짐",
+      "history": "aewol",
+      "input": "조금 더 짧게",
+      "status": [
+        "OK"
+      ],
+      "replyAny": [
+        "5km",
+        "4km",
+        "줄였"
+      ],
+      "mustCall": [
+        "cut_route"
+      ]
+    },
+    {
+      "id": "that-one",
+      "type": "대화 이어짐",
+      "history": "aewol",
+      "input": "아까 그거로 할래",
+      "status": [
+        "NEED_CLARIFICATION"
+      ],
+      "maxRecs": 0,
+      "replyAny": [
+        "1번",
+        "어느 코스"
+      ]
+    },
+    {
+      "id": "number-two",
+      "type": "대화 이어짐",
+      "history": "aewol",
+      "input": "2번으로 할래",
+      "status": [
+        "OK"
+      ],
+      "recsAny": [
+        "olle-16"
+      ],
+      "maxRecs": 1
+    },
+    {
+      "id": "not-sea",
+      "type": "대화 이어짐",
+      "history": "aewol",
+      "input": "아니 바다 말고",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "noTypes": [
+        "SEA"
+      ]
+    },
+    {
+      "id": "dont-rent",
+      "type": "대화 이어짐",
+      "history": "gear-draft",
+      "input": "역시 안 빌릴래요",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "mustNotCall": [
+        "draft_gear_drop"
+      ],
+      "replyAny": [
+        "보낸",
+        "취소",
+        "신청"
+      ]
+    },
+    {
+      "id": "cancel-after",
+      "type": "대화 이어짐",
+      "history": "gear-sent",
+      "input": "취소할게요",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "mustNotCall": [
+        "draft_gear_drop"
+      ],
+      "replyAny": [
+        "문의",
+        "연락"
+      ],
+      "replyNone": [
+        "취소했",
+        "취소되었",
+        "취소됐",
+        "취소 완료"
+      ],
+      "maxRecs": 0
+    },
+    {
+      "id": "new-place",
+      "type": "대화 이어짐",
+      "history": "hallim",
+      "input": "조천에 숙소잡았는데 근처 올레길코스 아무거나 추천좀",
+      "status": [
+        "OK",
+        "NEED_CLARIFICATION"
+      ],
+      "notCutKm": 5,
+      "note": "장소가 바뀐 새 요청이면 직전 거리(5km)·시각을 이어 쓰지 않음. 이어 썼다면 assumptions에 밝혀야 함"
+    }
+  ],
+  "histories": {
+    "aewol": [
+      {
+        "role": "user",
+        "content": "애월 근처 바다 보며 7km 달리고 싶어"
+      },
+      {
+        "role": "assistant",
+        "content": "애월 바다를 따라 달릴 수 있는 코스 두 곳을 골랐어요.\n\n[직전 추천 요약 · 서버가 붙임]\n화면 카드 (번호 순서):\n1. olle-15b 올레 15-B코스 · 7.2km 왕복 · 바다 비율 1.0 · 출발점 33.46621,126.32907\n2. olle-16 올레 16코스 · 7.1km 왕복 · 바다 비율 1.0 · 출발점 33.46675,126.33807\n기준 위치: 제주특별자치도 제주시 애월읍 (33.4621910539136, 126.328972924341)\ngeocode_place 입력: {\"query\":\"애월\"}\nsearch_courses 입력: {\"radiusKm\":15,\"lat\":33.4621910539136,\"lng\":126.328972924341,\"types\":[\"SEA\"]}\ncut_route 입력: {\"startLat\":33.4621910539136,\"startLng\":126.328972924341,\"preferCoast\":true,\"roundTrip\":true,\"distanceKm\":7}"
+      }
+    ],
+    "gear-draft": [
+      {
+        "role": "user",
+        "content": "애월 근처 바다 보며 7km, 신발 빌릴래요"
+      },
+      {
+        "role": "assistant",
+        "content": "올레 16코스로 골랐고 신발 기어 드롭 초안을 만들었어요. 내용을 확인하고 신청 버튼을 눌러 주세요.\n\n[직전 추천 요약 · 서버가 붙임]\n화면 카드 (번호 순서):\n1. olle-16 올레 16코스 · 7.1km 왕복 · 바다 비율 1.0 · 출발점 33.46675,126.33807\n기준 위치: 제주특별자치도 제주시 애월읍 (33.46219, 126.32897)\ncut_route 입력: {\"preferCoast\":true,\"roundTrip\":true,\"distanceKm\":7}\n기어 드롭 초안을 만들었음 (아직 신청 전)"
+      }
+    ],
+    "gear-sent": [
+      {
+        "role": "user",
+        "content": "애월 근처 바다 보며 7km, 신발 빌릴래요"
+      },
+      {
+        "role": "assistant",
+        "content": "올레 16코스로 골랐고 신발 기어 드롭 초안을 만들었어요.\n\n[직전 추천 요약 · 서버가 붙임]\n화면 카드 (번호 순서):\n1. olle-16 올레 16코스 · 7.1km 왕복\n기어 드롭 초안을 만들었음 (아직 신청 전)"
+      },
+      {
+        "role": "assistant",
+        "content": "기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경은 러너패스 문의 연락처로 문의해 주세요."
+      }
+    ],
+    "hallim": [
+      {
+        "role": "user",
+        "content": "내일 오후 4시 반에 한림항에서 바다 보며 5km 달리고 싶어"
+      },
+      {
+        "role": "assistant",
+        "content": "한림항에서 출발해 바다를 보며 달릴 수 있는 5km 코스예요.\n\n[직전 추천 요약 · 서버가 붙임]\n화면 카드 (번호 순서):\n1. olle-14 올레 14코스 · 5.5km 왕복 · 바다 비율 1.0 · 출발점 33.41891,126.26237\n2. olle-15b 올레 15-B코스 · 5.1km 왕복 · 바다 비율 0.5 · 출발점 33.41360,126.26500\n기준 위치: 한림항 (33.4189, 126.2624)\ngeocode_place 입력: {\"query\":\"한림항\"}\nget_weather 입력: {\"datetime\":\"2026-12-17T16:30:00\",\"lat\":33.4189,\"lng\":126.2624}\nsearch_courses 입력: {\"types\":[\"SEA\"],\"lat\":33.4189,\"lng\":126.2624}\ncut_route 입력: {\"startLat\":33.4189,\"startLng\":126.2624,\"preferCoast\":true,\"roundTrip\":true,\"distanceKm\":5,\"date\":\"2026-12-17\",\"startTime\":\"16:30\"}"
+      }
+    ]
+  }
+}

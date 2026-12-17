@@ -33,13 +33,26 @@ public class GeminiChatModel implements ChatModel {
     private final BiFunction<URI, String, String> http;
     private final JsonMapper mapper = JsonMapper.builder().build();
 
-    public GeminiChatModel(String apiKey, String model, int maxOutputTokens) {
-        this(model, maxOutputTokens, defaultHttp(apiKey));
+    /** 샘플링 온도. null이면 보내지 않음(모델 기본값). Gemini 2.5에서 한글 글자가 깨질 때 낮춤 (#25) */
+    private final Double temperature;
+
+    /** 생각 수준 (minimal, low, medium, high). null이면 보내지 않음(모델 기본값). 응답 시간 줄이기 (#25) */
+    private final String thinkingLevel;
+
+    public GeminiChatModel(String apiKey, String model, int maxOutputTokens, Double temperature, String thinkingLevel) {
+        this(model, maxOutputTokens, temperature, thinkingLevel, defaultHttp(apiKey));
     }
 
     GeminiChatModel(String model, int maxOutputTokens, BiFunction<URI, String, String> http) {
+        this(model, maxOutputTokens, null, null, http);
+    }
+
+    GeminiChatModel(String model, int maxOutputTokens, Double temperature, String thinkingLevel,
+                    BiFunction<URI, String, String> http) {
         this.model = model;
         this.maxOutputTokens = maxOutputTokens;
+        this.temperature = temperature;
+        this.thinkingLevel = thinkingLevel;
         this.http = http;
     }
 
@@ -49,7 +62,9 @@ public class GeminiChatModel implements ChatModel {
     public Conversation start(String systemPrompt, List<AgentTool> tools, List<ChatMessage> history) {
         ObjectNode request = mapper.createObjectNode();
         request.putObject("systemInstruction").putArray("parts").addObject().put("text", systemPrompt);
-        ArrayNode declarations = request.putArray("tools").addObject().putArray("functionDeclarations");
+        // 도구 없이 글만 쓸 때(#26 소개글)는 빈 functionDeclarations를 보내지 않음
+        ArrayNode declarations = tools.isEmpty() ? mapper.createArrayNode()
+                : request.putArray("tools").addObject().putArray("functionDeclarations");
         for (AgentTool t : tools) {
             ObjectNode d = declarations.addObject();
             d.put("name", t.name());
@@ -59,7 +74,9 @@ public class GeminiChatModel implements ChatModel {
             params.set("properties", mapper.valueToTree(t.properties()));
             if (!t.required().isEmpty()) params.set("required", mapper.valueToTree(t.required()));
         }
-        request.putObject("generationConfig").put("maxOutputTokens", maxOutputTokens);
+        ObjectNode generation = request.putObject("generationConfig").put("maxOutputTokens", maxOutputTokens);
+        if (temperature != null) generation.put("temperature", temperature);
+        if (thinkingLevel != null) generation.putObject("thinkingConfig").put("thinkingLevel", thinkingLevel);
         ArrayNode contents = request.putArray("contents");
         for (ChatMessage m : history) {
             ObjectNode c = contents.addObject();
@@ -121,6 +138,13 @@ public class GeminiChatModel implements ChatModel {
                         response.set("result", parseOrText(r.content()));
                     }
                 }
+            }
+
+            @Override
+            public void addUserMessage(String text) {
+                ObjectNode turn = contents.addObject();
+                turn.put("role", "user");
+                turn.putArray("parts").addObject().put("text", text);
             }
         };
     }

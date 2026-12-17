@@ -10,9 +10,41 @@ async function request(path, options = {}) {
   return res.json();
 }
 
-/** messages: [{ role: "user" | "assistant", content: "..." }] */
-export function chat(messages) {
-  return request("/chat", { method: "POST", body: JSON.stringify({ messages }) });
+/**
+ * messages: [{ role: "user" | "assistant", content: "..." }]
+ *
+ * /chat/stream (SSE, #24): 도구를 부를 때마다 onTool(도구 이름), 끝나면 AgentResult를 돌려줌.
+ * POST라 EventSource 대신 fetch로 읽어서 "event:"/"data:" 줄을 직접 나눔
+ */
+export async function chatStream(messages, onTool) {
+  const res = await fetch(`${API_BASE}/chat/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify({ messages }),
+  });
+  if (!res.ok || !res.body) throw new Error(`API ${res.status}`);
+
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value.replace(/\r\n/g, "\n");
+    let end;
+    while ((end = buffer.indexOf("\n\n")) >= 0) {
+      const block = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      let event = "message";
+      const data = [];
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+      }
+      if (event === "tool") onTool(JSON.parse(data.join("\n")).name);
+      else if (event === "result") return JSON.parse(data.join("\n"));
+    }
+  }
+  throw new Error("결과 없이 스트림이 끝났어요");
 }
 
 export function fetchCourses() {

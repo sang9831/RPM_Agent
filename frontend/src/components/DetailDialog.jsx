@@ -2,7 +2,7 @@ import { cautionsOf } from "../lib/cautions.js";
 import Modal from "./Modal.jsx";
 
 /** 코스 상세: 경유지, 소개글 자리, 항상 보이는 주의할 점, 공유·스테이션·기어 드롭 버튼 */
-export default function DetailDialog({ open, selected, nearStation, onGearDrop, onClose }) {
+export default function DetailDialog({ open, selected, nearStation, walking, onGearDrop, onClose }) {
   const course = selected?.course;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
 
@@ -17,7 +17,17 @@ export default function DetailDialog({ open, selected, nearStation, onGearDrop, 
         <div>
           <h2>{course.name}</h2>
           <p>{course.waypoints?.join(" → ")}</p>
-          {/* TODO(#26): AI가 미리 생성한 소개글 · 경관 포인트 */}
+          {/* AI가 미리 쓰고 사람이 검수한 소개글·경관 포인트 (#26). 숫자·주의할 점은 아래 데이터 칸에서 */}
+          {course.intro && <p className="intro">{course.intro}</p>}
+          {course.scenicPoints?.length > 0 && (
+            <ul className="scenic">
+              {course.scenicPoints.map((p) => (
+                <li key={p.name}>
+                  <strong>{p.name}</strong> {p.note}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="caution">
             <strong>주의할 점</strong> {cautions.join(" · ") || "없음"}
           </div>
@@ -41,7 +51,8 @@ export default function DetailDialog({ open, selected, nearStation, onGearDrop, 
       <div className="dialog-actions">
         <button type="button" onClick={share}>공유</button>
         {nearStation && <button type="button">스테이션 이용 안내</button>}
-        <button type="button" onClick={onGearDrop}>기어 드롭 신청</button>
+        {/* 걷기 기준이면 러닝 장비 대여는 안내하지 않음 (#38) */}
+        {!walking && <button type="button" onClick={onGearDrop}>기어 드롭 신청</button>}
         <button type="button" className="secondary" onClick={onClose}>닫기</button>
       </div>
     </Modal>

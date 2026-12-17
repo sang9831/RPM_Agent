@@ -5,8 +5,11 @@ import ChatPanel from "./components/ChatPanel.jsx";
 import CourseCards from "./components/CourseCards.jsx";
 import DetailDialog from "./components/DetailDialog.jsx";
 import GearDropDialog from "./components/GearDropDialog.jsx";
+import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
+import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
+import { addStep } from "./lib/progress.js";
 
 const GREETING = { role: "assistant", text: "어디서, 얼마나, 어떤 풍경을 보며 달리고 싶으세요?" };
 
@@ -17,9 +20,16 @@ export default function App() {
   const [rpm, setRpm] = useState(null);
   const [result, setResult] = useState(null); // 마지막 AgentResult
   const [busy, setBusy] = useState(false);
+  const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
   const [selected, setSelected] = useState(null); // { course, segment }
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | null
   const [focusRoute, setFocusRoute] = useState(null);
+  const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
+
+  function changePace(value) {
+    setPace(value);
+    savePace(value);
+  }
 
   useEffect(() => {
     Promise.all([Api.fetchCourses(), Api.fetchRpm()])
@@ -33,7 +43,8 @@ export default function App() {
   // 추천 카드와 지도에 같이 쓰는 값: 코스, 자른 구간, 그릴 경로
   const picks = useMemo(() => {
     if (!result || result.status === "WEATHER_WARNING") return [];
-    const segments = result.toolOutputs?.cut_route?.segments || {};
+    // 이번에 자르지 않은 코스는 직전 턴 구간을 이어 씀 ("2번으로 할래"에서 AI가 다시 자르지 않은 경우, #20)
+    const segments = { ...result.prevSegments, ...(result.toolOutputs?.cut_route?.segments || {}) };
     return (result.recommendations || [])
       .map((rec) => {
         const course = courses[rec.courseId];
@@ -47,8 +58,9 @@ export default function App() {
   const routes = useMemo(() => picks.map((p) => p.route), [picks]);
   const stations = useMemo(() => rpm?.stations || [], [rpm]);
 
+  // 새 추천이 나오면 추천 경로가 모두 보이게 맞춤 (#27). 카드를 누르면 그 코스로 (openDetail)
   useEffect(() => {
-    setFocusRoute(picks[0]?.route || null);
+    setFocusRoute(picks.length ? picks.flatMap((p) => p.route || []) : null);
   }, [picks]);
 
   const addMessage = (role, text, assumptions = []) =>
@@ -60,11 +72,24 @@ export default function App() {
     const nextHistory = [...history, { role: "user", content: text }];
     setHistory(nextHistory);
     setBusy(true);
+    setSteps([]);
     try {
-      const res = await Api.chat(nextHistory);
-      setResult(res);
+      const res = await Api.chatStream(nextHistory, (tool) => setSteps((s) => addStep(s, tool)));
+      setResult((prev) => {
+        const prevSegments = { ...prev?.prevSegments, ...(prev?.toolOutputs?.cut_route?.segments || {}) };
+        // 되묻기만 하고 새 추천이 없으면 직전 카드를 그대로 둠 ("1번, 2번 중 어느 코스인가요?"에 답할 수 있게)
+        if (prev && res.status === "NEED_CLARIFICATION" && !res.recommendations?.length) {
+          return { ...prev, reply: res.reply, context: res.context ?? prev.context };
+        }
+        return { ...res, prevSegments };
+      });
+      // 채팅에서 걷기나 "5km 30분"처럼 말해 서버가 기본값과 다른 페이스로 계산했으면 그 값을 고름 (#38)
+      const serverPace = Object.values(res.toolOutputs?.cut_route?.segments || {})[0]?.paceMinPerKm;
+      if (serverPace && serverPace !== DEFAULT_PACE) changePace(serverPace);
       addMessage("assistant", res.reply, res.assumptions);
-      setHistory([...nextHistory, { role: "assistant", content: res.reply }]);
+      // 서버가 만든 직전 추천·조건 요약(#20)을 붙여 보내야 다음 턴에 "조금 더 짧게", "2번"을 알아들음
+      const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
+      setHistory([...nextHistory, { role: "assistant", content }]);
     } catch (e) {
       addMessage("assistant", "잠시 문제가 생겼어요. 다시 시도해 주세요.");
       console.error(e);
@@ -88,6 +113,9 @@ export default function App() {
     );
   }
 
+  // 아직 아무것도 묻지 않았으면 첫 화면
+  if (history.length === 0) return <Home onSend={send} />;
+
   return (
     <>
       <header className="topbar">
@@ -95,11 +123,17 @@ export default function App() {
         <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
       </header>
 
+      {/* 제주도는 가로로 길어서 지도를 위에 넓게, 채팅은 아래에 */}
       <main className="layout">
+        <section className="map-wrap">
+          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
+        </section>
+
         <ChatPanel
           messages={messages}
           showExamples={history.length === 0}
           busy={busy}
+          steps={steps}
           onSend={send}
           header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
         >
@@ -107,19 +141,20 @@ export default function App() {
             warning={result?.status === "WEATHER_WARNING"}
             warningType={result?.toolOutputs?.get_weather?.warningType}
             picks={picks}
+            pace={pace}
+            sunset={result?.toolOutputs?.get_sun_times?.sunset}
+            onPace={changePace}
             onSelect={openDetail}
           />
         </ChatPanel>
 
-        <section className="map-wrap">
-          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
-        </section>
       </main>
 
       <DetailDialog
         open={dialog === "detail"}
         selected={selected}
         nearStation={Boolean(result?.toolOutputs?.find_station?.near)}
+        walking={isWalk(pace)}
         onGearDrop={() => setDialog("geardrop")}
         onClose={() => setDialog(null)}
       />

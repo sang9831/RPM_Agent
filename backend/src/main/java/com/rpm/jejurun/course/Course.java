@@ -21,14 +21,21 @@ public record Course(
         Integer elevationGainM,    // GPX 누적 오르막 (m)
         String gpx,
         List<double[]> route,
+        List<Integer> routeEle,    // route 지점별 스무딩한 고도 m (구간 오르막 계산). 없으면 null
+        List<Integer> routeCoastM, // route 지점별 해안선까지 거리 m, 3000에서 자름 (© OpenStreetMap contributors, ODbL)
         String lengthNote,         // lengthKm와 gpxKm가 10% 넘게 다를 때 처리 기록 (없으면 null)
         String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
         String sourceUrl,          // 출처
         Boolean routeIncomplete,   // GPX 경로에 빈 구간이 있으면 true, 없으면 null (올레 7코스 공사 우회)
         String missingSection,     // 비어 있는 구간 설명
-        String notice              // 화면에 그대로 보여 줄 데이터 주의 문구 (없으면 null)
+        String notice,             // 화면에 그대로 보여 줄 데이터 주의 문구 (없으면 null)
+        String intro,              // AI가 미리 쓴 소개글 3~4문장 (data/course_intros.json, #26). 없으면 null
+        List<ScenicPoint> scenicPoints  // AI가 고른 경관 포인트. 이름은 경유지·볼거리 태그에 있는 것만. 없으면 null
 ) {
     public record Place(String name, double lat, double lng) {}
+
+    /** 경관 포인트: 이름(경유지·볼거리 태그 중 하나)과 한 문장 설명 */
+    public record ScenicPoint(String name, String note) {}
 
     /** 차량 통행 구간. OpenStreetMap 도로와 GPX를 겹쳐 구함 (© OpenStreetMap contributors, ODbL) */
     public record CarSection(double fromKm, double toKm, String road) {}

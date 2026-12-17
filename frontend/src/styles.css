@@ -24,13 +24,22 @@ body {
 .topbar h1 { margin: 0; font-size: 20px; color: var(--sea); }
 .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 
+/* 위: 지도 (제주도가 가로로 길어서 넓게) / 아래: 채팅·추천 카드 */
 .layout {
-  display: grid;
-  grid-template-columns: minmax(360px, 440px) 1fr;
+  display: flex;
+  flex-direction: column;
   height: calc(100vh - 74px);
 }
 
-.panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; background: #fff; border-right: 1px solid var(--line); }
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  /* 넓은 화면에서도 글줄이 너무 길지 않게 가운데 960px */
+  padding: 16px max(16px, calc((100% - 960px) / 2));
+  overflow-y: auto;
+  background: #fff;
+}
 
 .weather { padding: 10px 12px; border-radius: var(--radius); background: #eef6f8; font-size: 14px; }
 .weather-caution { margin-top: 6px; color: #9a5b00; font-size: 13px; }
@@ -46,7 +55,17 @@ body {
 
 .progress { color: var(--muted); font-size: 13px; }
 
-.cards { display: flex; flex-direction: column; gap: 10px; }
+/* 페이스 선택 (#38) */
+.pace-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+.pace-bar button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: inherit; cursor: pointer; }
+.pace-bar button small { color: var(--muted); }
+.pace-bar button.active { border-color: var(--sea); background: var(--sea); color: #fff; }
+.pace-bar button.active small { color: #d6eaf1; }
+.pace-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.pace-input input { width: 52px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.pace-note { color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .card:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
 .card { border: 1px solid var(--line); border-left: 6px solid var(--sea); border-radius: var(--radius); padding: 12px; cursor: pointer; }
 .card.forest { border-left-color: var(--forest); }
@@ -54,16 +73,62 @@ body {
 .card .meta { color: var(--muted); font-size: 13px; }
 .card .reason { margin: 8px 0; font-size: 14px; }
 .caution { color: var(--warn); font-size: 13px; }
+/* 코스 상세 소개글·경관 포인트 (#26) */
+.intro { font-size: 14px; line-height: 1.6; }
+.scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.scenic strong { color: var(--sea); }
 .source { color: var(--muted); font-size: 12px; }
 
 .chat-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: #fff; margin-top: auto; }
 .chat-form input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
 .chat-form button, .dialog-actions button { padding: 10px 14px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; cursor: pointer; }
 
-.map-wrap { position: relative; }
+.map-wrap { position: relative; flex: 0 0 46vh; min-height: 260px; border-bottom: 1px solid var(--line); }
 .map { width: 100%; height: 100%; background: #dfe8ea; }
 .map-notice { margin: 0; padding: 16px; color: var(--muted); font-size: 14px; }
-.station-label { padding: 4px 8px; background: var(--ink); color: #fff; border-radius: 8px; font-size: 12px; }
+/* ---- 지도 마커 ---- */
+/* 출발·도착: 말풍선 모양, 아래 꼬리 끝이 좌표. --pin은 경로 색 */
+.pin {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  margin-bottom: 9px; padding: 5px 10px 5px 8px;
+  border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+.pin::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  border: 7px solid transparent; border-bottom: 0; border-top-color: inherit;
+}
+.pin-start, .pin-loop { background: var(--pin); color: #fff; border-color: var(--pin); }
+.pin-end { background: #fff; color: var(--pin); border: 2px solid var(--pin); padding: 3px 9px 3px 7px; }
+.pin-end::after { bottom: -8px; }
+.pin-icon { display: inline-flex; }
+.pin-order {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 2px;
+  border-radius: 50%; font-size: 11px;
+  background: #fff; color: var(--pin);
+}
+.pin-end .pin-order { background: var(--pin); color: #fff; }
+
+/* RPM 러닝 스테이션: 진한 배지 + 이름 카드 */
+.station {
+  position: relative; display: inline-flex; align-items: stretch;
+  margin-bottom: 10px; border-radius: 12px; overflow: visible;
+  background: #fff; color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); cursor: default; white-space: nowrap;
+}
+.station::after {
+  content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
+  border: 8px solid transparent; border-bottom: 0; border-top-color: #fff;
+}
+.station-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
+  border-radius: 12px 0 0 12px; background: var(--ink); color: #ffd84d; font-size: 12px; letter-spacing: 0.04em;
+}
+.station-badge b { color: #fff; }
+.station-text { display: flex; flex-direction: column; justify-content: center; padding: 4px 10px 4px 8px; }
+.station-name { font-size: 12px; font-weight: 700; }
+.station-sub { font-size: 10px; color: var(--muted); }
+.station-sub:empty { display: none; }
 
 .dialog { width: min(520px, 92vw); border: 0; border-radius: var(--radius); padding: 20px; }
 .dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
@@ -77,6 +142,73 @@ button:disabled { opacity: 0.5; cursor: default; }
 .gear-row small { grid-column: 2 / 4; color: var(--muted); }
 
 @media (max-width: 800px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: 50vh auto; height: auto; }
-  .map-wrap { order: -1; height: 50vh; }
+  .layout { height: auto; }
+  .map-wrap { flex-basis: 40vh; }
+  .panel { overflow: visible; }
+}
+
+/* ---- 첫 화면 ---- */
+.home {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px 140px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9fb 60%, #e8f3f6 100%);
+}
+.home-inner { position: relative; z-index: 1; width: min(640px, 100%); text-align: center; }
+.home-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; color: var(--sea);
+}
+.home-mark {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--sea); box-shadow: 18px 0 0 -3px var(--forest);
+  margin-right: 14px;
+}
+.home-lead { margin: 12px 0 32px; color: var(--muted); font-size: 17px; text-wrap: balance; }
+
+.home-form {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 20px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 8px 30px rgba(31, 111, 139, 0.10);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.home-form:focus-within { border-color: var(--sea); box-shadow: 0 8px 30px rgba(31, 111, 139, 0.18); }
+.home-form input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 17px; color: var(--ink); padding: 10px 0;
+}
+.home-form input::placeholder { color: #9aa7ac; }
+.home-form button {
+  flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--sea); color: #fff; cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.home-form button:not(:disabled):hover { background: #185a71; }
+.home-form button:not(:disabled):active { transform: scale(0.95); }
+.home-form button:focus-visible { outline: 3px solid rgba(31, 111, 139, 0.35); outline-offset: 2px; }
+
+.home-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.home-examples button {
+  padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.home-examples button:hover { border-color: var(--sea); color: var(--sea); background: #f4f9fb; }
+.home-examples button:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+
+.home-foot { margin: 40px 0 0; color: #8b989d; font-size: 13px; text-wrap: balance; }
+
+.home-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; }
+.home-wave path:first-child { fill: rgba(31, 111, 139, 0.10); }
+.home-wave path:last-child { fill: rgba(31, 111, 139, 0.16); }
+
+@media (max-width: 600px) {
+  .home-logo { font-size: 32px; }
+  .home-lead { font-size: 15px; margin-bottom: 24px; }
+  .home-form input { font-size: 16px; }
+  .home-form button { width: 44px; height: 44px; }
 }

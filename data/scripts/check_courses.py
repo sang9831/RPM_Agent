@@ -124,6 +124,11 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
     for field in ("id", "name", "officialName", "category", "type", "region"):
         if not c.get(field):
             err(f"{field} 없음")
+    # 경로 지점별 값(#17)은 route와 길이가 같아야 구간 자르기에서 쓸 수 있다
+    for field in ("routeEle", "routeCoastM"):
+        values = c.get(field)
+        if values is not None and len(values) != len(c.get("route") or []):
+            err(f"{field} 길이 {len(values)} ≠ route 길이 {len(c.get('route') or [])}")
     if c.get("category") not in CATEGORIES:
         err(f"category 값 이상: {c.get('category')}")
     if c.get("type") not in TYPES:
@@ -167,6 +172,15 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
         err(f"dataCheckedAt이 YYYY-MM-DD가 아님: {c.get('dataCheckedAt')!r}")
     if not str(c.get("sourceUrl") or "").startswith("https://"):
         err(f"sourceUrl 없음 또는 https 아님: {c.get('sourceUrl')!r}")
+
+    # AI 소개글(#26): 있으면 빈 값이 아닌 문자열, 경관 포인트 이름은 경유지·볼거리에 있는 것만
+    intro = c.get("intro")
+    if intro is not None and (not isinstance(intro, str) or not intro.strip()):
+        err(f"intro는 빈 값이 아닌 문자열이어야 함: {intro!r}")
+    allowed = set(c.get("waypoints") or []) | set((c.get("tags") or {}).get("sights") or [])
+    for p in c.get("scenicPoints") or []:
+        if not isinstance(p, dict) or p.get("name") not in allowed or not str(p.get("note") or "").strip():
+            err(f"scenicPoints 항목 이상 (이름은 경유지·볼거리 중 하나, note 필수): {p!r}")
 
     for key in ("start", "end"):
         p = c.get(key) or {}

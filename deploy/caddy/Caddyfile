@@ -1,0 +1,43 @@
+# 리버스 프록시 + HTTPS (#35)
+# DOMAIN은 deploy/.env에서: 예) 140-238-1-2.sslip.io → Let's Encrypt 인증서를 자동으로 받고 갱신
+# 로컬에서 시험할 때는 DOMAIN=localhost (Caddy 내부 인증서)
+
+{$DOMAIN} {
+	# 진행 상황 SSE(#24)는 압축하면 모아서 보낼 수 있어 뺌. reverse_proxy는 text/event-stream을 바로 흘려보냄
+	@compressible not path /api/chat/stream
+	encode @compressible zstd gzip
+
+	handle /api/* {
+		# blue-green: 둘 중 살아 있는 쪽으로. 둘 다 살아 있으면 앞(blue)부터 (lb_policy first)
+		# 배포 스크립트가 새 쪽을 띄우고 확인한 뒤 옛 쪽을 내리면 자연스럽게 넘어감
+		reverse_proxy backend-blue:8080 backend-green:8080 {
+			lb_policy first
+			# 내려가는 쪽에 연결이 안 되면 다른 쪽으로 다시 보냄 (연결 전 실패만 재시도하므로 POST도 안전)
+			lb_try_duration 30s
+			lb_try_interval 250ms
+			fail_duration 10s
+
+			health_uri /api/health
+			health_interval 3s
+			health_timeout 2s
+
+			transport http {
+				dial_timeout 3s
+				# 추천 요청은 Gemini 응답 때문에 길어질 수 있음
+				response_header_timeout 150s
+			}
+		}
+	}
+
+	handle {
+		root * /srv/site/current
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

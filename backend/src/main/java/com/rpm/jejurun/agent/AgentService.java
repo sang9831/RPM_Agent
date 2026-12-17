@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * 에이전트 루프 (tool use 수동 루프). 모델 호출은 ChatModel(Claude 또는 Gemini)이 맡습니다.
@@ -39,6 +40,14 @@ public class AgentService {
     private static final Logger log = LoggerFactory.getLogger(AgentService.class);
 
     public record ChatMessage(String role, String content) {}
+
+    private static final java.util.regex.Pattern BROKEN_UNICODE_ESCAPE =
+            java.util.regex.Pattern.compile("\\\\u(?![0-9a-fA-F]{4})[0-9a-fA-F]{0,3}");
+
+    /** 기어 드롭 신청을 취소했다는 말 (서버에는 취소 기능이 없음). "초안을 취소" 같은 말은 걸리지 않게 "신청"에만 */
+    private static final java.util.regex.Pattern CANCEL_CLAIM =
+            java.util.regex.Pattern.compile("신청\\S*\\s*취소(했|되었|됐|완료|해\\s?드렸)");
+    static final String CANNOT_CANCEL = "기어 드롭 신청은 제가 취소할 수 없어요. 러너패스 문의 연락처로 직접 취소해 주세요.";
 
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
@@ -70,17 +79,27 @@ public class AgentService {
     }
 
     public AgentResult run(List<ChatMessage> history) {
+        return run(history, tool -> {});
+    }
+
+    /** onTool: 도구를 실행하기 직전에 도구 이름을 알려 줌. 화면 진행 상황 표시용 (#24) */
+    public AgentResult run(List<ChatMessage> history, Consumer<String> onTool) {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> toolInputs = new LinkedHashMap<>();
         List<String> trace = new ArrayList<>();
         Set<String> seenCalls = new HashSet<>();
         int toolCalls = 0;
 
         while (true) {
             ChatModel.Reply reply;
+            long started = System.nanoTime();
             try {
                 reply = conversation.next();
+                // 응답 시간 측정용 (#25): 모델 한 번 부르는 데 걸린 시간과 그 답의 도구 호출
+                log.info("모델 응답 {}ms → 도구 {}", (System.nanoTime() - started) / 1_000_000,
+                        reply.toolCalls().stream().map(ChatModel.ToolCall::name).toList());
             } catch (RuntimeException e) {
                 log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
                 return error(MODEL_FAILED, toolOutputs, trace);
@@ -89,7 +108,9 @@ public class AgentService {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
-                return finish(reply.text(), toolOutputs, trace, AgentResult.Status.OK);
+                String finalText = rewriteIfUnsafe(conversation, reply.text());
+                AgentResult done = finish(finalText, toolOutputs, trace, AgentResult.Status.OK);
+                return done.withContext(ConversationContext.summarize(done.recommendations(), toolInputs, toolOutputs, courses));
             }
 
             List<ChatModel.ToolResult> results = new ArrayList<>();
@@ -106,8 +127,13 @@ public class AgentService {
                 String content;
                 boolean isError = false;
                 try {
+                    onTool.accept(call.name());
+                    long toolStarted = System.nanoTime();
                     Object output = tools.execute(call.name(), call.input());
-                    toolOutputs.put(call.name(), output);
+                    log.info("도구 {} {}ms", call.name(), (System.nanoTime() - toolStarted) / 1_000_000);
+                    toolOutputs.put(call.name(), "cut_route".equals(call.name())
+                            ? mergeSegments(toolOutputs.get("cut_route"), output) : output);
+                    toolInputs.put(call.name(), call.input());
                     if ("get_weather".equals(call.name()) && hasWarning(output)) {
                         return AgentResult.weatherWarning(toolOutputs, trace);
                     }
@@ -123,28 +149,116 @@ public class AgentService {
         }
     }
 
+    /**
+     * 최종 답에 금지 표현이나 추천 이유의 숫자가 있으면 걸린 표현과 대신 쓸 표현을 알려 주고 한 번만 다시 받습니다 (#23).
+     * 다시 받은 답도 걸리거나 요청이 실패하면 처음 답을 그대로 돌려주고, finish가 대체 문구로 바꿉니다.
+     */
+    private String rewriteIfUnsafe(ChatModel.Conversation conversation, String text) {
+        List<String> problems = safetyProblems(text);
+        if (problems.isEmpty()) return text;
+        log.warn("안전 표현 검사에 걸림, 다시 요청: {}", problems);
+        try {
+            conversation.addUserMessage("방금 답에 쓰면 안 되는 표현이 있어: " + String.join(", ", problems)
+                    + ". 이 표현 없이 같은 JSON 형식으로 다시 답해. " + SafetyGuard.REWRITE_HINT
+                    + " reason에는 숫자(km, m/s, ℃, 분, %)를 쓰지 마.");
+            ChatModel.Reply again = conversation.next();
+            if (again.refused() || !again.toolCalls().isEmpty() || again.text().isBlank()) return text;
+            List<String> remaining = safetyProblems(again.text());
+            if (!remaining.isEmpty()) log.warn("다시 받은 답도 걸림, 대체 문구 사용: {}", remaining);
+            return remaining.isEmpty() ? again.text() : text;
+        } catch (RuntimeException e) {
+            log.warn("안전 표현 다시 요청 실패, 대체 문구 사용: {}", e.getMessage());
+            return text;
+        }
+    }
+
+    /** 걸린 금지 표현과 숫자가 든 추천 이유. 없으면 빈 목록 */
+    private List<String> safetyProblems(String text) {
+        List<String> found = new ArrayList<>();
+        FinalAnswer answer = parseFinalAnswer(text);
+        if (answer == null) {
+            if (!text.strip().startsWith("{")) found.addAll(safety.forbiddenFound(text));
+            return found;
+        }
+        found.addAll(safety.forbiddenFound(answer.reply()));
+        for (AgentResult.Recommendation r : Optional.ofNullable(answer.recommendations()).orElse(List.of())) {
+            found.addAll(safety.forbiddenFound(r.reason()));
+            if (safety.hasNumber(r.reason())) found.add("추천 이유의 숫자(" + r.reason() + ")");
+        }
+        return found.stream().distinct().toList();
+    }
+
+    /** cut_route를 여러 번 부르면 코스별 구간 정보(segments)를 합칩니다. 같은 코스는 나중 결과가 이김 (#21) */
+    private static Object mergeSegments(Object previous, Object latest) {
+        if (!(previous instanceof Map<?, ?> prev && prev.get("segments") instanceof Map<?, ?> prevSegs)
+                || !(latest instanceof Map<?, ?> cur && cur.get("segments") instanceof Map<?, ?> curSegs)) {
+            return latest;
+        }
+        Map<Object, Object> merged = new LinkedHashMap<>(prevSegs);
+        merged.putAll(curSegs);
+        return Map.of("segments", merged);
+    }
+
     private AgentResult finish(String text, Map<String, Object> toolOutputs, List<String> trace,
                                AgentResult.Status defaultStatus) {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
-            return new AgentResult(defaultStatus, safety.sanitize(text), withServerNotes(null, toolOutputs), List.of(), toolOutputs, trace);
+            // JSON 모양인데 못 읽었으면 원문(JSON)을 화면에 보내지 않음 (#25: 모델이 유니코드 이스케이프를 깨뜨린 경우)
+            String reply = text.strip().startsWith("{") ? MODEL_FAILED : safety.sanitize(text);
+            return new AgentResult(defaultStatus, reply, withServerNotes(null, List.of(), toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
                 .stream()
                 .filter(r -> courses.exists(r.courseId()))            // 38개 목록 밖 코스는 버림
                 .limit(3)
-                .map(r -> new AgentResult.Recommendation(r.courseId(), safety.sanitize(r.reason())))
+                .map(r -> new AgentResult.Recommendation(r.courseId(), safety.sanitizeReason(r.reason())))
                 .toList();
         AgentResult.Status status = "NEED_CLARIFICATION".equals(answer.status())
                 ? AgentResult.Status.NEED_CLARIFICATION : defaultStatus;
-        return new AgentResult(status, safety.sanitize(answer.reply()),
-                withServerNotes(answer.assumptions(), toolOutputs), valid, toolOutputs, trace);
+        // 가벼운 모델(3.1 Flash-Lite)이 프롬프트 규칙을 어기고 "신청은 취소되었습니다"라고 답한 적이 있음 (#25)
+        String reply = CANCEL_CLAIM.matcher(answer.reply()).find() ? CANNOT_CANCEL : safety.sanitize(answer.reply());
+        return new AgentResult(status, reply,
+                withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace);
     }
 
-    /** 호출 한도에 걸리면 지금까지의 도구 결과만으로 답합니다. TODO: score_courses 결과로 상위 코스 채우기 */
+    /**
+     * 호출 한도에 걸리거나 같은 호출을 반복해 멈추면 지금까지의 도구 결과만으로 답합니다 (#22).
+     * 마지막 score_courses 상위 코스, 없으면 search_courses 결과 앞쪽으로 추천을 채웁니다. 이유는 AI 대신 점수 근거로 만듭니다.
+     */
     private AgentResult finishWithPartial(Map<String, Object> toolOutputs, List<String> trace) {
-        return new AgentResult(AgentResult.Status.LIMIT_REACHED,
-                "확인한 정보까지로 코스를 골라 봤어요.", List.of(), List.of(), toolOutputs, trace);
+        List<AgentResult.Recommendation> recs = partialRecommendations(toolOutputs);
+        return new AgentResult(AgentResult.Status.LIMIT_REACHED, "확인한 정보까지로 코스를 골라 봤어요.",
+                withServerNotes(null, recs, toolOutputs), recs, toolOutputs, trace);
+    }
+
+    private List<AgentResult.Recommendation> partialRecommendations(Map<String, Object> toolOutputs) {
+        List<AgentResult.Recommendation> recs = new ArrayList<>();
+        if (toolOutputs.get("score_courses") instanceof Map<?, ?> s && s.get("ranked") instanceof List<?> ranked) {
+            for (Object o : ranked) {
+                if (!(o instanceof Map<?, ?> row) || !(row.get("id") instanceof String id) || !courses.exists(id)) continue;
+                recs.add(new AgentResult.Recommendation(id, scoreReason(row)));
+            }
+        } else if (toolOutputs.get("search_courses") instanceof Map<?, ?> s && s.get("courses") instanceof List<?> found) {
+            for (Object o : found) {
+                if (o instanceof Map<?, ?> row && row.get("id") instanceof String id && courses.exists(id)) {
+                    recs.add(new AgentResult.Recommendation(id, "검색 조건에 맞는 코스예요."));
+                }
+            }
+        }
+        return recs.stream().limit(3).toList();
+    }
+
+    /** 점수를 올린 규칙 이름으로 만든 기본 추천 이유 */
+    private static String scoreReason(Map<?, ?> row) {
+        List<String> good = new ArrayList<>();
+        if (row.get("factors") instanceof List<?> factors) {
+            for (Object f : factors) {
+                if (f instanceof Map<?, ?> m && m.get("points") instanceof Number p && p.intValue() > 0 && m.get("rule") instanceof String rule) {
+                    good.add(rule);
+                }
+            }
+        }
+        return good.isEmpty() ? "조건에 맞는 코스예요." : "점수 근거: " + String.join(", ", good);
     }
 
     void setClock(Clock clock) {
@@ -163,12 +277,36 @@ public class AgentService {
                 + "- 내일은 " + d.plusDays(1) + ", 모레는 " + d.plusDays(2) + "야. 도구에 넘기는 날짜·시각은 이 기준으로 YYYY-MM-DD, YYYY-MM-DDTHH:mm으로 써.\n";
     }
 
-    /** 특보를 확인하지 못했으면 AI 답과 상관없이 안내를 붙입니다 (안전 쪽) */
-    private static List<String> withServerNotes(List<String> assumptions, Map<String, Object> toolOutputs) {
+    static final String NO_FORECAST = "아직 날씨 예보가 없는 날짜라 날씨는 반영하지 못했어요.";
+
+    /**
+     * AI가 빠뜨려도 도구 결과로 확실한 안내는 서버가 붙입니다 (#14, #25).
+     * 특보 확인 실패, 예보 없음, 코스가 원하는 거리보다 짧음, 예상 시간에 쓴 페이스 기준.
+     */
+    private List<String> withServerNotes(List<String> assumptions, List<AgentResult.Recommendation> recs,
+                                         Map<String, Object> toolOutputs) {
         List<String> out = new ArrayList<>(Optional.ofNullable(assumptions).orElse(List.of()));
-        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w && Boolean.FALSE.equals(w.get("warningChecked"))
-                && !out.contains(WeatherWarningService.CHECK_FAILED)) {
-            out.add(WeatherWarningService.CHECK_FAILED);
+        if (toolOutputs.get("get_weather") instanceof Map<?, ?> w) {
+            if (Boolean.FALSE.equals(w.get("warningChecked")) && !out.contains(WeatherWarningService.CHECK_FAILED)) {
+                out.add(WeatherWarningService.CHECK_FAILED);
+            }
+            if (Boolean.FALSE.equals(w.get("forecastAvailable")) && out.stream().noneMatch(a -> a.contains("예보"))) {
+                out.add(NO_FORECAST);
+            }
+        }
+        Map<?, ?> segments = toolOutputs.get("cut_route") instanceof Map<?, ?> m && m.get("segments") instanceof Map<?, ?> sg ? sg : Map.of();
+        Double pace = null;
+        for (AgentResult.Recommendation r : recs) {
+            if (!(segments.get(r.courseId()) instanceof Map<?, ?> seg)) continue;
+            if (seg.get("shortBy") instanceof Number shortBy) {
+                String name = courses.findById(r.courseId()).map(c -> c.name()).orElse(r.courseId());
+                out.add(name + "는 코스 전체가 원하는 거리보다 " + shortBy + "km 짧아요. 코스를 이어 붙이는 기능은 없어요.");
+            }
+            if (pace == null && seg.get("paceMinPerKm") instanceof Number p) pace = p.doubleValue();
+        }
+        if (pace != null && out.stream().noneMatch(a -> a.contains("분/km"))) {   // "일반 페이스 기준"처럼 숫자 없는 말은 안 셈 (#25)
+            String v = pace == Math.floor(pace) ? String.valueOf(pace.intValue()) : String.valueOf(pace);
+            out.add(pace >= 12 ? "걷기 기준 " + v + "분/km로 계산했어요." : "예상 시간은 페이스 " + v + "분/km 기준이에요.");
         }
         return out;
     }
@@ -182,9 +320,17 @@ public class AgentService {
         int s = text.indexOf('{');
         int e = text.lastIndexOf('}');
         if (s < 0 || e <= s) return null;
+        String json = text.substring(s, e + 1);
         try {
-            return mapper.readValue(text.substring(s, e + 1), FinalAnswer.class);
+            return mapper.readValue(json, FinalAnswer.class);
         } catch (JacksonException ex) {
+            // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
+            String repaired = BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll("");
+            try {
+                if (!repaired.equals(json)) return mapper.readValue(repaired, FinalAnswer.class);
+            } catch (JacksonException ignored) {
+                // 아래에서 기록
+            }
             log.warn("최종 답 JSON 파싱 실패", ex);
             return null;
         }

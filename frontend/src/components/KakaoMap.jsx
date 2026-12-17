@@ -23,10 +23,37 @@ function loadKakaoSdk() {
 
 const toLatLng = (kakao, [lat, lng]) => new kakao.maps.LatLng(lat, lng);
 
+// 마커 아이콘 (SVG, 글자색을 따라감)
+const FLAG_ICON =
+  '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 15V1.5M3 2h9l-2 3 2 3H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PLAY_ICON =
+  '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>';
+const RUN_ICON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="15" cy="4" r="2" fill="currentColor"/><path d="M6 21l3.5-5 3 2.5L14 13l3 3h3M9 11l3-3 3 1.5L13 13M5 13l4-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** 말풍선 모양 마커 (아래 꼬리 끝이 좌표). kind: start | end | loop */
+function pinElement(kind, color, order) {
+  const el = document.createElement("div");
+  el.className = `pin pin-${kind}`;
+  el.style.setProperty("--pin", color);
+  const label = { start: "출발", end: "도착", loop: "출발·도착" }[kind];
+  const icon = kind === "end" ? FLAG_ICON : PLAY_ICON;
+  el.innerHTML = `${order ? `<b class="pin-order">${order}</b>` : ""}<span class="pin-icon">${icon}</span>${label}`;
+  el.title = `${order ? `${order}번 코스 ` : ""}${label}`;
+  return el;
+}
+
+/** 왕복이라 출발·도착이 같은 곳이면 마커 하나로 (40m 안) */
+function samePlace([a1, b1], [a2, b2]) {
+  const dy = (a1 - a2) * 111000;
+  const dx = (b1 - b2) * 111000 * Math.cos((a1 * Math.PI) / 180);
+  return Math.hypot(dx, dy) < 40;
+}
+
 /**
  * routes: [[ [lat, lng], ... ], ...]  추천 순서대로 색을 나눠 그림
  * stations: [{ name, lat, lng, locationNote? }]
- * focusRoute: 지도를 맞출 경로
+ * focusRoute: 지도를 맞출 점들 (경로 하나, 또는 여러 경로의 점을 이어 붙인 것)
  */
 export default function KakaoMap({ routes, stations, focusRoute }) {
   const boxRef = useRef(null);
@@ -57,19 +84,26 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     if (!map) return;
     const kakao = window.kakao;
     const overlays = [];
+    const pin = (kind, color, order, point, z) =>
+      new kakao.maps.CustomOverlay({ map, position: toLatLng(kakao, point), content: pinElement(kind, color, order), yAnchor: 1, zIndex: z });
+    // 코스가 여러 개면 번호를 붙여 어느 경로의 출발·도착인지 구분
+    const numbered = routes.filter((r) => r?.length).length > 1;
     routes.forEach((route, i) => {
       if (!route?.length) return;
+      const color = COLORS[i % COLORS.length];
+      const order = numbered ? i + 1 : null;
+      const first = route[0];
+      const last = route[route.length - 1];
       overlays.push(
-        new kakao.maps.Polyline({
-          map,
-          path: route.map((p) => toLatLng(kakao, p)),
-          strokeWeight: 5,
-          strokeColor: COLORS[i % COLORS.length],
-          strokeOpacity: 0.9,
-        }),
-        new kakao.maps.Marker({ map, position: toLatLng(kakao, route[0]), title: "출발" }),
-        new kakao.maps.Marker({ map, position: toLatLng(kakao, route[route.length - 1]), title: "도착" }),
+        // 흰 테두리를 먼저 그려 지도 위에서 경로가 또렷하게
+        new kakao.maps.Polyline({ map, path: route.map((p) => toLatLng(kakao, p)), strokeWeight: 8, strokeColor: "#ffffff", strokeOpacity: 0.9 }),
+        new kakao.maps.Polyline({ map, path: route.map((p) => toLatLng(kakao, p)), strokeWeight: 5, strokeColor: color, strokeOpacity: 0.95 }),
       );
+      if (samePlace(first, last)) {
+        overlays.push(pin("loop", color, order, first, 3));
+      } else {
+        overlays.push(pin("end", color, order, last, 2), pin("start", color, order, first, 3));
+      }
     });
     return () => overlays.forEach((o) => o.setMap(null));
   }, [map, routes]);
@@ -80,27 +114,53 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     const kakao = window.kakao;
     const overlays = stations.map((s) => {
       const content = document.createElement("div");
-      content.className = "station-label";
-      // 좌표가 확정 전 추정값이면 "예시 위치"를 붙이고, 마우스를 올리면 근거를 보여 줌
-      content.textContent = `RPM ${s.name}${s.locationNote ? " · 예시 위치" : ""}`;
-      if (s.locationNote) content.title = s.locationNote;
+      content.className = "station";
+      // 이름의 괄호 부분(예: "1호점, 준비 중")은 작은 글씨로
+      const [, title = s.name, sub] = s.name.match(/^(.*?)\s*(?:\((.*)\))?$/) || [];
+      content.innerHTML =
+        `<span class="station-badge">${RUN_ICON}<b>RPM</b></span>` +
+        `<span class="station-text"><span class="station-name"></span><small class="station-sub"></small></span>`;
+      content.querySelector(".station-name").textContent = title;
+      content.querySelector(".station-sub").textContent =
+        [sub, s.locationNote ? "예시 위치" : null].filter(Boolean).join(" · ");
+      // 좌표가 확정 전 추정값이면 마우스를 올렸을 때 근거를 보여 줌
+      content.title = s.locationNote || s.name;
       return new kakao.maps.CustomOverlay({
         map,
         position: new kakao.maps.LatLng(s.lat, s.lng),
         content,
-        yAnchor: 1.6,
+        yAnchor: 1,
+        zIndex: 4,
       });
     });
     return () => overlays.forEach((o) => o.setMap(null));
   }, [map, stations]);
 
-  useEffect(() => {
-    if (!map || !focusRoute?.length) return;
+  // 맞출 점들로 지도 범위 맞추기
+  const fit = (points) => {
+    if (!map || !points?.length) return;
     const kakao = window.kakao;
     const bounds = new kakao.maps.LatLngBounds();
-    focusRoute.forEach((p) => bounds.extend(toLatLng(kakao, p)));
+    points.forEach((p) => bounds.extend(toLatLng(kakao, p)));
     map.setBounds(bounds);
-  }, [map, focusRoute]);
+  };
+  const focusRef = useRef(focusRoute);
+  focusRef.current = focusRoute;
+
+  useEffect(() => {
+    fit(focusRoute);
+  }, [map, focusRoute]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 창 크기나 화면 방향이 바뀌면 카카오맵은 크기를 다시 재야 함(relayout). 안 하면 예전 크기로 그려 일부가 잘림 (#27)
+  useEffect(() => {
+    if (!map) return;
+    const observer = new ResizeObserver(() => {
+      map.relayout();
+      fit(focusRef.current);
+    });
+    observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
   let notice = null;
   if (!KAKAO_JS_KEY) notice = "frontend/.env.local에 VITE_KAKAO_JS_KEY를 넣으면 지도가 표시됩니다.";
