@@ -10,6 +10,6 @@ export function cautionsOf(course, segment) {
   if (segment?.daylight?.beforeSunrise) list.push(`일출 ${segment.daylight.sunrise} 뒤 출발`);
   if (segment?.direction === "REVERSE") list.push("표식 반대 방향");
   if (segment?.shortBy) list.push(`코스 전체가 ${segment.shortBy}km 짧음`);
-  // TODO: 일몰 시각 - 예상 시간으로 "HH:MM 전 출발" 계산 (#28)
+  // "HH:MM 전 출발"은 고른 페이스에 따라 바뀌어서 카드 meta에서 계산 (#38)
   return list;
 }

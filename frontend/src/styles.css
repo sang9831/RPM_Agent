@@ -55,6 +55,16 @@ body {
 
 .progress { color: var(--muted); font-size: 13px; }
 
+/* 페이스 선택 (#38) */
+.pace-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+.pace-bar button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: inherit; cursor: pointer; }
+.pace-bar button small { color: var(--muted); }
+.pace-bar button.active { border-color: var(--sea); background: var(--sea); color: #fff; }
+.pace-bar button.active small { color: #d6eaf1; }
+.pace-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.pace-input input { width: 52px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.pace-note { color: var(--muted); }
+
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .card:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
 .card { border: 1px solid var(--line); border-left: 6px solid var(--sea); border-radius: var(--radius); padding: 12px; cursor: pointer; }
