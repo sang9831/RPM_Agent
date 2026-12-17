@@ -19,7 +19,7 @@ create table if not exists rpm_stations (
     services  text[]
 );
 
--- 기어 드롭 신청 (저장은 #34)
+-- 기어 드롭 신청 (#34). 이름·연락처가 있어 시연 후 지웁니다 (README "신청 내역 삭제")
 create table if not exists gear_drop_requests (
     id               uuid primary key default gen_random_uuid(),
     course_id        text references courses(id),
