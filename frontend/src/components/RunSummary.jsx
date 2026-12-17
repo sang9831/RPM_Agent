@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { cautionsOf } from "../lib/cautions.js";
 import { isWalk } from "../lib/pace.js";
 import { planOf } from "../lib/route.js";
@@ -12,9 +13,13 @@ export default function RunSummary({ pick, pace, sunset, onStation, onGearDrop, 
   const directions = `https://map.kakao.com/link/to/${encodeURIComponent(`${course.name} 출발점`)},${lat},${lng}`;
   const cautions = cautionsOf(course, segment);
 
+  // 누른 카드가 사라지므로 요약으로 포커스를 옮김 (#31)
+  const titleRef = useRef(null);
+  useEffect(() => titleRef.current.focus(), []);
+
   return (
     <div className="run-summary">
-      <h3>{course.name}</h3>
+      <h3 ref={titleRef} tabIndex={-1}>{course.name}</h3>
       <dl>
         <dt>거리</dt>
         <dd>{km}km {shape} · {mode} 약 {est.min}~{est.max}분</dd>

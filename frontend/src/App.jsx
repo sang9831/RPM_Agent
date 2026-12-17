@@ -25,6 +25,7 @@ export default function App() {
   const [result, setResult] = useState(null); // 마지막 AgentResult
   const [ask, setAsk] = useState(null); // 서버가 되묻는 것: "REGION" | "COURSE" | null (#29)
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false); // 마지막 요청이 실패해 "다시 시도" 버튼을 보여 줌 (#31)
   const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
   const [selected, setSelected] = useState(null); // 누른 카드의 pick
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | "station" | null
@@ -37,13 +38,14 @@ export default function App() {
     savePace(value);
   }
 
+  async function loadData() {
+    const [courseList, rpmData] = await Promise.all([Api.fetchCourses(), Api.fetchRpm()]);
+    setCourses(Object.fromEntries(courseList.map((c) => [c.id, c])));
+    setRpm(rpmData);
+  }
+
   useEffect(() => {
-    Promise.all([Api.fetchCourses(), Api.fetchRpm()])
-      .then(([courseList, rpmData]) => {
-        setCourses(Object.fromEntries(courseList.map((c) => [c.id, c])));
-        setRpm(rpmData);
-      })
-      .catch((e) => console.warn("서버에 연결하지 못했어요", e));
+    loadData().catch((e) => console.warn("서버에 연결하지 못했어요", e));
   }, []);
 
   const stations = useMemo(() => rpm?.stations || [], [rpm]);
@@ -74,17 +76,39 @@ export default function App() {
   const addMessage = (role, text, assumptions = []) =>
     setMessages((prev) => [...prev, { role, text, assumptions }]);
 
-  async function send(text) {
+  function send(text) {
     if (!text.trim() || busy) return;
     addMessage("user", text);
     const nextHistory = [...history, { role: "user", content: text }];
     setHistory(nextHistory);
+    request(nextHistory);
+  }
+
+  /** 실패한 요청을 그대로 다시 보냄. history는 답을 못 받은 사용자 말로 끝나 있음 */
+  function retry() {
+    setMessages((prev) => prev.slice(0, -1)); // 에러 말풍선
+    request(history);
+  }
+
+  function fail(text) {
+    addMessage("assistant", text);
+    setFailed(true);
+  }
+
+  async function request(nextHistory) {
     setBusy(true);
+    setFailed(false);
     setAsk(null);
     setRunning(false);
     setSteps([]);
     try {
+      if (!rpm) await loadData(); // 처음에 서버에 연결하지 못했으면 카드를 그릴 코스 데이터부터
       const res = await Api.chatStream(nextHistory, (tool) => setSteps((s) => addStep(s, tool)));
+      // AI 호출 실패: 직전 카드는 그대로 두고 다시 시도하게 함
+      if (res.status === "ERROR") {
+        fail(res.reply);
+        return;
+      }
       setResult((prev) => {
         const prevSegments = { ...prev?.prevSegments, ...(prev?.toolOutputs?.cut_route?.segments || {}) };
         // 되묻기만 하고 새 추천이 없으면 직전 카드를 그대로 둠 ("1번, 2번 중 어느 코스인가요?"에 답할 수 있게)
@@ -102,7 +126,7 @@ export default function App() {
       const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
       setHistory([...nextHistory, { role: "assistant", content }]);
     } catch (e) {
-      addMessage("assistant", "잠시 문제가 생겼어요. 다시 시도해 주세요.");
+      fail(navigator.onLine ? "잠시 문제가 생겼어요. 다시 시도해 주세요." : "인터넷 연결이 끊겼어요. 연결을 확인하고 다시 시도해 주세요.");
       console.error(e);
     } finally {
       setBusy(false);
@@ -164,6 +188,7 @@ export default function App() {
           answers={answers}
           busy={busy}
           steps={steps}
+          onRetry={failed ? retry : null}
           onSend={send}
           header={<WeatherBar weather={result?.toolOutputs?.get_weather} sun={result?.toolOutputs?.get_sun_times} />}
         >

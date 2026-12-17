@@ -12,7 +12,7 @@ export default function DetailDialog({ open, selected, walking, onRun, onStation
   }
 
   return (
-    <Modal open={open && Boolean(course)} onClose={onClose}>
+    <Modal label="코스 상세" open={open && Boolean(course)} onClose={onClose}>
       {course && (
         <div>
           <h2>{course.name}</h2>
