@@ -18,7 +18,8 @@ public final class ConversationContext {
     public static final String HEADER = "[직전 추천 요약 · 서버가 붙임]";
 
     /** 요약에 넣는 도구 입력 (경로 좌표처럼 긴 값은 빼고) */
-    private static final List<String> INPUT_TOOLS = List.of("geocode_place", "get_weather", "search_courses", "cut_route", "find_station");
+    private static final List<String> INPUT_TOOLS = List.of("geocode_place", "get_weather", "search_courses", "cut_route", "find_station",
+            "draft_gear_drop");
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
