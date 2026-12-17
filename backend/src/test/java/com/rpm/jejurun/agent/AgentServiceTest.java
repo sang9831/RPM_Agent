@@ -199,6 +199,40 @@ class AgentServiceTest {
         assertThat(result.recommendations()).isNotEmpty().hasSizeLessThanOrEqualTo(3);
     }
 
+    private static final String BAD_REASON = """
+            {"status": "OK", "reply": "바다 코스예요.", "assumptions": [],
+             "recommendations": [{"courseId": "olle-15b", "reason": "차가 거의 없어 안전하고 시원하게 달려요"}]}
+            """;
+    private static final String GOOD_REASON = """
+            {"status": "OK", "reply": "바다 코스예요.", "assumptions": [],
+             "recommendations": [{"courseId": "olle-15b", "reason": "바다를 따라 평탄하게 이어져요"}]}
+            """;
+
+    @Test
+    void 금지_표현이_걸리면_한_번_다시_받아_고친_답을_쓴다() {   // #23
+        fake.text(BAD_REASON).text(GOOD_REASON);
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.recommendations()).singleElement()
+                .satisfies(r -> assertThat(r.reason()).isEqualTo("바다를 따라 평탄하게 이어져요"));
+    }
+
+    @Test
+    void 다시_받은_답도_걸리면_대체_문구로_바꾼다() {   // #23
+        fake.text(BAD_REASON).text(BAD_REASON);
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.recommendations()).singleElement()
+                .satisfies(r -> assertThat(r.reason()).contains("해가 지기 전에").doesNotContain("시원하게"));
+    }
+
+    @Test
+    void 추천_이유에_숫자가_있으면_다시_받고_또_있으면_숫자_없는_문구로_바꾼다() {   // #23
+        String withNumber = GOOD_REASON.replace("바다를 따라 평탄하게 이어져요", "풍속 9m/s라 7km 달리기 좋아요");
+        fake.text(withNumber).text(withNumber);
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.recommendations()).singleElement()
+                .satisfies(r -> assertThat(r.reason()).doesNotContain("9m/s").doesNotContain("7km"));
+    }
+
     private static String topRanked(AgentResult result) {
         List<?> ranked = (List<?>) ((Map<?, ?>) result.toolOutputs().get("score_courses")).get("ranked");
         return (String) ((Map<?, ?>) ranked.get(0)).get("id");
