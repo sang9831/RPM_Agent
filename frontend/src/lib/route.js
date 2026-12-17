@@ -5,7 +5,7 @@ const STATION_NEAR_KM = 1; // 서버 FindStationTool.NEAR_KM과 같음
 const LOOP_KM = 0.2; // 출발점과 도착점이 이보다 가까우면 순환
 
 /** 두 점 [위도, 경도] 사이 직선거리 (km) */
-function distanceKm([lat1, lng1], [lat2, lng2]) {
+export function distanceKm([lat1, lng1], [lat2, lng2]) {
   const rad = Math.PI / 180;
   const h =
     Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +

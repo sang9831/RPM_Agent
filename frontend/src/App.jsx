@@ -124,7 +124,7 @@ export default function App() {
       setAsk(res.ask);
       // 서버가 만든 직전 추천·조건 요약(#20)을 붙여 보내야 다음 턴에 "조금 더 짧게", "2번"을 알아들음
       const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
-      setHistory([...nextHistory, { role: "assistant", content }]);
+      setHistory((prev) => [...prev, { role: "assistant", content }]); // 기다리는 동안 기어 드롭 신청 기록이 끼었을 수 있음
     } catch (e) {
       fail(navigator.onLine ? "잠시 문제가 생겼어요. 다시 시도해 주세요." : "인터넷 연결이 끊겼어요. 연결을 확인하고 다시 시도해 주세요.");
       console.error(e);
@@ -158,13 +158,28 @@ export default function App() {
   }
 
   async function handleGearDropSubmit(payload) {
-    const saved = await Api.submitGearDrop({ ...payload, courseId: selected?.course.id });
-    setDialog(null);
-    addMessage(
-      "assistant",
-      `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경은 ${saved.contact}로 문의해 주세요.`,
-    );
+    const saved = await Api.submitGearDrop({ ...payload, courseId: selected.course.id });
+    const text = `기어 드롭 신청 요청을 보냈어요. RPM이 확인하면 확정됩니다. 취소·변경 문의: ${saved.contact}`;
+    addMessage("assistant", text);
+    // AI도 신청한 것을 알아야 "취소할게요"에 문의처를 안내함. 답을 못 받은 사용자 말이 끝에 있으면 그 앞에 (다시 시도용)
+    setHistory((prev) => {
+      const at = prev.at(-1)?.role === "user" ? prev.length - 1 : prev.length;
+      return [...prev.slice(0, at), { role: "assistant", content: text }, ...prev.slice(at)];
+    });
+    return saved;
   }
+
+  /** "안 빌릴래요": 아직 보낸 것이 없으므로 초안만 버리고 보던 코스 안내로 돌아감 */
+  function discardGearDrop() {
+    setResult((prev) => {
+      const { suggest_gear, draft_gear_drop, ...toolOutputs } = prev.toolOutputs || {};
+      return { ...prev, toolOutputs };
+    });
+    setDialog(running ? null : "detail");
+  }
+
+  /** 장비 추천·초안은 그 코스로 만든 것만 씀 (다른 카드를 고르면 장소가 맞지 않음) */
+  const forSelected = (output) => (output?.courseId === selected?.course.id ? output : null);
 
   // 아직 아무것도 묻지 않았으면 첫 화면
   if (history.length === 0) return <Home onSend={send} />;
@@ -230,11 +245,13 @@ export default function App() {
 
       {dialog === "geardrop" && (
         <GearDropDialog
-          course={selected?.course}
+          pick={selected}
+          pace={pace}
           catalog={rpm?.gearCatalog || []}
-          suggested={result?.toolOutputs?.suggest_gear?.items || []}
-          draft={result?.toolOutputs?.draft_gear_drop}
+          gear={forSelected(result?.toolOutputs?.suggest_gear)}
+          draft={forSelected(result?.toolOutputs?.draft_gear_drop)}
           onSubmit={handleGearDropSubmit}
+          onDiscard={discardGearDrop}
           onClose={() => setDialog(null)}
         />
       )}
