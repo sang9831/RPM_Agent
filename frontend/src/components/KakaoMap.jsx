@@ -53,7 +53,7 @@ function samePlace([a1, b1], [a2, b2]) {
 /**
  * routes: [[ [lat, lng], ... ], ...]  추천 순서대로 색을 나눠 그림
  * stations: [{ name, lat, lng, locationNote? }]
- * focusRoute: 지도를 맞출 경로
+ * focusRoute: 지도를 맞출 점들 (경로 하나, 또는 여러 경로의 점을 이어 붙인 것)
  */
 export default function KakaoMap({ routes, stations, focusRoute }) {
   const boxRef = useRef(null);
@@ -136,13 +136,31 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     return () => overlays.forEach((o) => o.setMap(null));
   }, [map, stations]);
 
-  useEffect(() => {
-    if (!map || !focusRoute?.length) return;
+  // 맞출 점들로 지도 범위 맞추기
+  const fit = (points) => {
+    if (!map || !points?.length) return;
     const kakao = window.kakao;
     const bounds = new kakao.maps.LatLngBounds();
-    focusRoute.forEach((p) => bounds.extend(toLatLng(kakao, p)));
+    points.forEach((p) => bounds.extend(toLatLng(kakao, p)));
     map.setBounds(bounds);
-  }, [map, focusRoute]);
+  };
+  const focusRef = useRef(focusRoute);
+  focusRef.current = focusRoute;
+
+  useEffect(() => {
+    fit(focusRoute);
+  }, [map, focusRoute]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 창 크기나 화면 방향이 바뀌면 카카오맵은 크기를 다시 재야 함(relayout). 안 하면 예전 크기로 그려 일부가 잘림 (#27)
+  useEffect(() => {
+    if (!map) return;
+    const observer = new ResizeObserver(() => {
+      map.relayout();
+      fit(focusRef.current);
+    });
+    observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
   let notice = null;
   if (!KAKAO_JS_KEY) notice = "frontend/.env.local에 VITE_KAKAO_JS_KEY를 넣으면 지도가 표시됩니다.";
