@@ -167,6 +167,19 @@ class AgentServiceTest {
     }
 
     @Test
+    void cut_route를_두_번_불러도_앞_코스의_구간_정보가_남는다() {   // #21
+        fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-14"), "distanceKm", 5))
+            .toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5))
+            .text("""
+                {"status": "OK", "reply": "두 코스예요.", "assumptions": [],
+                 "recommendations": [{"courseId": "olle-14", "reason": "a"}, {"courseId": "olle-15b", "reason": "b"}]}
+                """);
+        AgentResult result = agent.run(ask("애월 5km"));
+        Map<Object, Object> segments = (Map<Object, Object>) ((Map<?, ?>) result.toolOutputs().get("cut_route")).get("segments");
+        assertThat(segments.keySet()).containsExactlyInAnyOrder("olle-14", "olle-15b");
+    }
+
+    @Test
     void 숫자_없는_페이스_가정이면_서버가_페이스_기준을_붙인다() {
         fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5))
             .text("""
