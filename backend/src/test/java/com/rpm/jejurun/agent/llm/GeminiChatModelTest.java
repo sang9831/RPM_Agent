@@ -43,6 +43,24 @@ class GeminiChatModelTest {
     };
 
     @Test
+    void 도구가_없으면_tools를_보내지_않고_덧붙인_사용자_메시지는_user_턴이다() {   // #26 소개글, #23 다시 요청
+        script.add("""
+                {"candidates":[{"content":{"role":"model","parts":[{"text":"첫 답"}]},"finishReason":"STOP"}]}""");
+        script.add("""
+                {"candidates":[{"content":{"role":"model","parts":[{"text":"고친 답"}]},"finishReason":"STOP"}]}""");
+        ChatModel.Conversation c = model().start("s", List.of(), List.of(new ChatMessage("user", "q")));
+        c.next();
+        c.addUserMessage("다시 써");
+        assertThat(c.next().text()).isEqualTo("고친 답");
+
+        assertThat(requests.getFirst().has("tools")).isFalse();
+        JsonNode contents = requests.get(1).get("contents");
+        JsonNode last = contents.get(contents.size() - 1);
+        assertThat(last.get("role").asString()).isEqualTo("user");
+        assertThat(last.get("parts").get(0).get("text").asString()).isEqualTo("다시 써");
+    }
+
+    @Test
     void 도구_호출과_결과를_Gemini_형식으로_주고받는다() {
         script.add("""
                 {"candidates":[{"content":{"role":"model","parts":[

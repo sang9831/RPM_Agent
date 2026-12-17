@@ -173,6 +173,15 @@ def check_course(c: dict, errors: list[str], warnings: list[str], noted: list[st
     if not str(c.get("sourceUrl") or "").startswith("https://"):
         err(f"sourceUrl 없음 또는 https 아님: {c.get('sourceUrl')!r}")
 
+    # AI 소개글(#26): 있으면 빈 값이 아닌 문자열, 경관 포인트 이름은 경유지·볼거리에 있는 것만
+    intro = c.get("intro")
+    if intro is not None and (not isinstance(intro, str) or not intro.strip()):
+        err(f"intro는 빈 값이 아닌 문자열이어야 함: {intro!r}")
+    allowed = set(c.get("waypoints") or []) | set((c.get("tags") or {}).get("sights") or [])
+    for p in c.get("scenicPoints") or []:
+        if not isinstance(p, dict) or p.get("name") not in allowed or not str(p.get("note") or "").strip():
+            err(f"scenicPoints 항목 이상 (이름은 경유지·볼거리 중 하나, note 필수): {p!r}")
+
     for key in ("start", "end"):
         p = c.get(key) or {}
         if not p.get("name"):
