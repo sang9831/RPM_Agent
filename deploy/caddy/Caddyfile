@@ -3,7 +3,9 @@
 # 로컬에서 시험할 때는 DOMAIN=localhost (Caddy 내부 인증서)
 
 {$DOMAIN} {
-	encode zstd gzip
+	# 진행 상황 SSE(#24)는 압축하면 모아서 보낼 수 있어 뺌. reverse_proxy는 text/event-stream을 바로 흘려보냄
+	@compressible not path /api/chat/stream
+	encode @compressible zstd gzip
 
 	handle /api/* {
 		# blue-green: 둘 중 살아 있는 쪽으로. 둘 다 살아 있으면 앞(blue)부터 (lb_policy first)

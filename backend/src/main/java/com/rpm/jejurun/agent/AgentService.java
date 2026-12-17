@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * 에이전트 루프 (tool use 수동 루프). 모델 호출은 ChatModel(Claude 또는 Gemini)이 맡습니다.
@@ -78,6 +79,11 @@ public class AgentService {
     }
 
     public AgentResult run(List<ChatMessage> history) {
+        return run(history, tool -> {});
+    }
+
+    /** onTool: 도구를 실행하기 직전에 도구 이름을 알려 줌. 화면 진행 상황 표시용 (#24) */
+    public AgentResult run(List<ChatMessage> history, Consumer<String> onTool) {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
@@ -121,6 +127,7 @@ public class AgentService {
                 String content;
                 boolean isError = false;
                 try {
+                    onTool.accept(call.name());
                     long toolStarted = System.nanoTime();
                     Object output = tools.execute(call.name(), call.input());
                     log.info("도구 {} {}ms", call.name(), (System.nanoTime() - toolStarted) / 1_000_000);

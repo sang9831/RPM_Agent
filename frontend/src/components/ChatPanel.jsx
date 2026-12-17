@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { EXAMPLES } from "../lib/examples.js";
 
 /** 왼쪽 패널: 날씨, 말풍선, 예시 버튼, 진행 상황, (children: 추천 카드), 입력창 */
-export default function ChatPanel({ messages, showExamples, busy, onSend, header, children }) {
+export default function ChatPanel({ messages, showExamples, busy, steps = [], onSend, header, children }) {
   const [text, setText] = useState("");
   const endRef = useRef(null);
 
@@ -40,8 +40,12 @@ export default function ChatPanel({ messages, showExamples, busy, onSend, header
         </div>
       )}
 
-      {/* TODO(#24): 서버 SSE로 실제 도구 진행 상황 표시 */}
-      {busy && <div className="progress">날씨 확인 중 · 코스 찾는 중…</div>}
+      {/* 서버가 도구를 부르는 순서대로 (#24). 앞 단계는 끝난 것, 마지막이 지금 하는 일 */}
+      {busy && (
+        <div className="progress" aria-live="polite">
+          {steps.length === 0 ? "요청을 살펴보는 중…" : `${steps.join(" · ")}…`}
+        </div>
+      )}
 
       {children}
 
