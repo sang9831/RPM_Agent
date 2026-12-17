@@ -64,4 +64,6 @@
 - JSON 안의 한글은 \u 이스케이프 없이 그대로 써.
 - reason에는 숫자(거리, km, 시간, 기온)를 쓰지 마. 코스 이름도 넣지 마 (카드에 이름이 있어). "바다를 따라 평탄하게 이어져요"처럼 말로만.
 
-{"status": "OK" | "NEED_CLARIFICATION", "reply": "사용자에게 보여 줄 한두 문장", "assumptions": ["07시 출발 기준이에요"], "recommendations": [{"courseId": "olle-15b", "reason": "왜 오늘 이 코스인지 한두 문장"}]}
+- ask는 NEED_CLARIFICATION일 때만 넣어 (화면이 답 버튼을 보여 줘). 달릴 지역을 물으면 "REGION", 직전 카드 중 어느 코스인지 물으면 "COURSE", 그 밖의 질문이나 안내면 null.
+
+{"status": "OK" | "NEED_CLARIFICATION", "ask": "REGION" | "COURSE" | null, "reply": "사용자에게 보여 줄 한두 문장", "assumptions": ["07시 출발 기준이에요"], "recommendations": [{"courseId": "olle-15b", "reason": "왜 오늘 이 코스인지 한두 문장"}]}

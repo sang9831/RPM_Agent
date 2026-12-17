@@ -8,6 +8,7 @@ import GearDropDialog from "./components/GearDropDialog.jsx";
 import Home from "./components/Home.jsx";
 import KakaoMap from "./components/KakaoMap.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
+import { REGIONS } from "./lib/examples.js";
 import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
 import { nearStation } from "./lib/route.js";
@@ -20,6 +21,7 @@ export default function App() {
   const [courses, setCourses] = useState({}); // id → course
   const [rpm, setRpm] = useState(null);
   const [result, setResult] = useState(null); // 마지막 AgentResult
+  const [ask, setAsk] = useState(null); // 서버가 되묻는 것: "REGION" | "COURSE" | null (#29)
   const [busy, setBusy] = useState(false);
   const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
   const [selected, setSelected] = useState(null); // { course, segment, near }
@@ -75,6 +77,7 @@ export default function App() {
     const nextHistory = [...history, { role: "user", content: text }];
     setHistory(nextHistory);
     setBusy(true);
+    setAsk(null);
     setSteps([]);
     try {
       const res = await Api.chatStream(nextHistory, (tool) => setSteps((s) => addStep(s, tool)));
@@ -90,6 +93,7 @@ export default function App() {
       const serverPace = Object.values(res.toolOutputs?.cut_route?.segments || {})[0]?.paceMinPerKm;
       if (serverPace && serverPace !== DEFAULT_PACE) changePace(serverPace);
       addMessage("assistant", res.reply, res.assumptions);
+      setAsk(res.ask);
       // 서버가 만든 직전 추천·조건 요약(#20)을 붙여 보내야 다음 턴에 "조금 더 짧게", "2번"을 알아들음
       const content = res.context ? `${res.reply}\n\n${res.context}` : res.reply;
       setHistory([...nextHistory, { role: "assistant", content }]);
@@ -100,6 +104,14 @@ export default function App() {
       setBusy(false);
     }
   }
+
+  // 되묻기에 바로 답하는 버튼 (#29). 번호는 카드·지도 번호와 같음
+  const answers =
+    ask === "REGION"
+      ? REGIONS.map((r) => ({ label: r, text: `${r} 근처요` }))
+      : ask === "COURSE"
+        ? picks.map((p, i) => ({ label: `${i + 1}번 ${p.course.name}`, text: `${i + 1}번(${p.course.name})으로 할래요` }))
+        : [];
 
   function openDetail(pick) {
     setSelected({ course: pick.course, segment: pick.segment, near: pick.near });
@@ -135,6 +147,7 @@ export default function App() {
         <ChatPanel
           messages={messages}
           showExamples={history.length === 0}
+          answers={answers}
           busy={busy}
           steps={steps}
           onSend={send}
