@@ -174,10 +174,44 @@ public class AgentService {
                 withServerNotes(answer.assumptions(), valid, toolOutputs), valid, toolOutputs, trace);
     }
 
-    /** 호출 한도에 걸리면 지금까지의 도구 결과만으로 답합니다. TODO: score_courses 결과로 상위 코스 채우기 */
+    /**
+     * 호출 한도에 걸리거나 같은 호출을 반복해 멈추면 지금까지의 도구 결과만으로 답합니다 (#22).
+     * 마지막 score_courses 상위 코스, 없으면 search_courses 결과 앞쪽으로 추천을 채웁니다. 이유는 AI 대신 점수 근거로 만듭니다.
+     */
     private AgentResult finishWithPartial(Map<String, Object> toolOutputs, List<String> trace) {
-        return new AgentResult(AgentResult.Status.LIMIT_REACHED,
-                "확인한 정보까지로 코스를 골라 봤어요.", List.of(), List.of(), toolOutputs, trace);
+        List<AgentResult.Recommendation> recs = partialRecommendations(toolOutputs);
+        return new AgentResult(AgentResult.Status.LIMIT_REACHED, "확인한 정보까지로 코스를 골라 봤어요.",
+                withServerNotes(null, recs, toolOutputs), recs, toolOutputs, trace);
+    }
+
+    private List<AgentResult.Recommendation> partialRecommendations(Map<String, Object> toolOutputs) {
+        List<AgentResult.Recommendation> recs = new ArrayList<>();
+        if (toolOutputs.get("score_courses") instanceof Map<?, ?> s && s.get("ranked") instanceof List<?> ranked) {
+            for (Object o : ranked) {
+                if (!(o instanceof Map<?, ?> row) || !(row.get("id") instanceof String id) || !courses.exists(id)) continue;
+                recs.add(new AgentResult.Recommendation(id, scoreReason(row)));
+            }
+        } else if (toolOutputs.get("search_courses") instanceof Map<?, ?> s && s.get("courses") instanceof List<?> found) {
+            for (Object o : found) {
+                if (o instanceof Map<?, ?> row && row.get("id") instanceof String id && courses.exists(id)) {
+                    recs.add(new AgentResult.Recommendation(id, "검색 조건에 맞는 코스예요."));
+                }
+            }
+        }
+        return recs.stream().limit(3).toList();
+    }
+
+    /** 점수를 올린 규칙 이름으로 만든 기본 추천 이유 */
+    private static String scoreReason(Map<?, ?> row) {
+        List<String> good = new ArrayList<>();
+        if (row.get("factors") instanceof List<?> factors) {
+            for (Object f : factors) {
+                if (f instanceof Map<?, ?> m && m.get("points") instanceof Number p && p.intValue() > 0 && m.get("rule") instanceof String rule) {
+                    good.add(rule);
+                }
+            }
+        }
+        return good.isEmpty() ? "조건에 맞는 코스예요." : "점수 근거: " + String.join(", ", good);
     }
 
     void setClock(Clock clock) {

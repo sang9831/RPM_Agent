@@ -180,6 +180,31 @@ class AgentServiceTest {
     }
 
     @Test
+    void 같은_입력을_반복해_멈추면_마지막_score_courses_상위_코스로_추천을_채운다() {   // #22
+        Map<String, Object> score = Map.of("courseIds", List.of("olle-14", "olle-15b"), "windMs", 12, "sky", "맑음");
+        fake.toolUse("score_courses", score).toolUse("score_courses", score);
+        AgentResult result = agent.run(ask("애월 달리기"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.LIMIT_REACHED);
+        assertThat(result.recommendations()).isNotEmpty().hasSizeLessThanOrEqualTo(3)
+                .allSatisfy(r -> assertThat(r.reason()).isNotBlank());
+        assertThat(result.recommendations().get(0).courseId()).isEqualTo(topRanked(result));
+    }
+
+    @Test
+    void score_courses가_없으면_search_courses_결과로_추천을_채운다() {   // #22
+        Map<String, Object> search = Map.of("region", "JEJU_WEST");
+        fake.toolUse("search_courses", search).toolUse("search_courses", search);
+        AgentResult result = agent.run(ask("제주 서쪽 달리기"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.LIMIT_REACHED);
+        assertThat(result.recommendations()).isNotEmpty().hasSizeLessThanOrEqualTo(3);
+    }
+
+    private static String topRanked(AgentResult result) {
+        List<?> ranked = (List<?>) ((Map<?, ?>) result.toolOutputs().get("score_courses")).get("ranked");
+        return (String) ((Map<?, ?>) ranked.get(0)).get("id");
+    }
+
+    @Test
     void 숫자_없는_페이스_가정이면_서버가_페이스_기준을_붙인다() {
         fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 5))
             .text("""
