@@ -91,6 +91,7 @@ public class AgentService {
         List<String> trace = new ArrayList<>();
         Set<String> seenCalls = new HashSet<>();
         int toolCalls = 0;
+        boolean askedAgain = false;
 
         while (true) {
             ChatModel.Reply reply;
@@ -102,12 +103,21 @@ public class AgentService {
                         reply.toolCalls().stream().map(ChatModel.ToolCall::name).toList());
             } catch (RuntimeException e) {
                 log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
-                return error(MODEL_FAILED, toolOutputs, trace);
+                return askedAgain ? partialOrError(toolOutputs, trace) : error(MODEL_FAILED, toolOutputs, trace);
             }
             if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
+                // "search_courses로 검색하겠습니다"처럼 계획만 말하고 끝낸 답은 내보내지 않고 한 번만 다시 요청
+                if (mentionsTool(reply.text())) {
+                    log.warn("최종 답에 도구 이름이 있음 (다시 요청함: {}): {}", askedAgain, reply.text());
+                    if (askedAgain) return partialOrError(toolOutputs, trace);
+                    askedAgain = true;
+                    conversation.addUserMessage("방금 답에 내부 도구 이름이 있어. 아직 부르지 않은 도구가 필요하면 말로 하지 말고 지금 불러. "
+                            + "필요 없으면 도구 이름 없이 같은 JSON 형식으로 다시 답해.");
+                    continue;
+                }
                 String finalText = rewriteIfUnsafe(conversation, reply.text());
                 AgentResult done = finish(finalText, toolOutputs, trace, AgentResult.Status.OK);
                 return done.withContext(ConversationContext.summarize(done.recommendations(), toolInputs, toolOutputs, courses));
@@ -147,6 +157,16 @@ public class AgentService {
             // 병렬 호출 결과는 한 메시지에 모아서 돌려줍니다.
             conversation.addToolResults(results);
         }
+    }
+
+    private boolean mentionsTool(String text) {
+        return tools.all().stream().anyMatch(t -> text.contains(t.name()));
+    }
+
+    /** 다시 요청해도 쓸 답을 못 받았을 때: 도구 결과로 추천을 채울 수 있으면 채우고, 없으면 오류 안내 */
+    private AgentResult partialOrError(Map<String, Object> toolOutputs, List<String> trace) {
+        return partialRecommendations(toolOutputs).isEmpty()
+                ? error(MODEL_FAILED, toolOutputs, trace) : finishWithPartial(toolOutputs, trace);
     }
 
     /**
