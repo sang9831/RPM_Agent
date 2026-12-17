@@ -59,6 +59,11 @@ export function submitGearDrop(payload) {
   return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) });
 }
 
+/** 내 신청 조회 (#94). 연락처가 주소에 남지 않게 POST */
+export function lookupGearDrop(number, phone) {
+  return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) });
+}
+
 // ---- 관리자 (#93). 로그인은 세션 쿠키, 바꾸는 요청에는 서버가 쿠키로 준 CSRF 토큰을 헤더로 돌려보냄 ----
 
 async function adminRequest(path, options = {}) {

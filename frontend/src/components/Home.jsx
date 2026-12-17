@@ -44,6 +44,7 @@ export default function Home({ onSend }) {
         </div>
 
         <p className="home-foot">제주 올레길·한라산둘레길 38개 코스 · 기상청 날씨와 일출·일몰 반영</p>
+        <p className="home-link"><a href="/my-gear-drop">내 기어 드롭 신청 조회</a></p>
       </div>
 
       <svg className="home-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
