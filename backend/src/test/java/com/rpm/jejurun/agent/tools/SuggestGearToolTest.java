@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 실제 코스 38개로 장비 기본값 규칙을 고정 (#18) */
 class SuggestGearToolTest {
@@ -93,5 +94,12 @@ class SuggestGearToolTest {
         var out = new SuggestGearTool(courses, onlyShoes, ScoreProperties.defaults())
                 .execute(Map.of("courseId", "olle-15b", "distanceKm", 12, "rainProb", 80));
         assertThat(out.toString()).contains("shoes-road").doesNotContain("rain-jacket", "recovery");
+    }
+
+    @Test
+    void 없는_코스면_오류_거리가_0이거나_매우_길어도_신발은_하나() {   // #19
+        assertThatThrownBy(() -> suggest(Map.of("courseId", "olle-99", "distanceKm", 5))).hasMessageContaining("olle-99");
+        assertThat(ids(Map.of("courseId", "olle-15b", "distanceKm", 0))).containsExactly("shoes-road");
+        assertThat(ids(Map.of("courseId", "olle-15b", "distanceKm", 1000))).containsExactly("shoes-road", "recovery");
     }
 }

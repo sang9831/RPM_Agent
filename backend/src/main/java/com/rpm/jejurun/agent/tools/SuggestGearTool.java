@@ -48,7 +48,8 @@ public class SuggestGearTool implements AgentTool {
     @Override public List<String> required() { return List.of("courseId", "distanceKm"); }
 
     @Override public Object execute(Map<String, Object> input) {
-        Course c = courses.findById(AgentTool.str(input, "courseId", "")).orElseThrow();
+        String courseId = AgentTool.str(input, "courseId", "");
+        Course c = courses.findById(courseId).orElseThrow(() -> new IllegalArgumentException("알 수 없는 코스예요: " + courseId));
         double dist = AgentTool.num(input, "distanceKm", c.lengthKm());
         Double wind = AgentTool.num(input, "windMs", null);
         Double rain = AgentTool.num(input, "rainProb", null);

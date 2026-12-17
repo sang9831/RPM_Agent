@@ -84,6 +84,7 @@ public class CutRouteTool implements AgentTool {
 
     @Override public Object execute(Map<String, Object> input) {
         double target = AgentTool.num(input, "distanceKm", 5.0);
+        if (target <= 0) throw new IllegalArgumentException("distanceKm은 0보다 커야 해요: " + target);
         Double lat = AgentTool.num(input, "startLat", null);
         Double lng = AgentTool.num(input, "startLng", null);
         boolean roundTrip = AgentTool.bool(input, "roundTrip", false);

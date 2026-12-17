@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 전달·회수 장소와 시간 규칙 (#18). 올레 15-B: 한림항도선대합실 → 고내포구 */
 class DraftGearDropToolTest {
@@ -122,5 +123,28 @@ class DraftGearDropToolTest {
         Map<String, Object> d = draft("startLat", station.lat(), "startLng", station.lng(), "roundTrip", true, "deliverTo", "STATION");
         check(d, station.name(), "07:00", station.name(), "08:30");
         assertThat(d).doesNotContainKey("confirm");
+    }
+
+    @Test
+    void 없는_코스면_오류() {   // #19
+        assertThatThrownBy(() -> draft("courseId", "olle-99")).hasMessageContaining("olle-99");
+    }
+
+    @Test
+    void 걷는_거리는_3km까지만_시간에_넣는다() {   // #19
+        assertThat(draft(mid("approachKm", 3.0))).containsEntry("deliveryAt", "2026-12-18T07:45");   // 3km × 15분
+        assertThat(draft(mid("approachKm", 3.1))).containsEntry("deliveryAt", "2026-12-18T07:00");
+    }
+
+    @Test
+    void 제주_밖_좌표면_이름을_지어내지_않고_위치_확인을_요청() {   // #19
+        Map<String, Object> d = draft("startLat", 37.5665, "startLng", 126.978, "endLat", 37.57, "endLng", 126.98);
+        assertThat((String) d.get("deliveryPlace")).startsWith("경로 위 지점");
+        assertThat(d.get("confirm").toString()).contains("전달 장소", "회수 장소");
+    }
+
+    @Test
+    void 자정을_넘기면_회수_날짜가_다음_날() {   // #19
+        assertThat(draft("startTime", "2026-12-18T23:00")).containsEntry("pickupAt", "2026-12-19T00:30");
     }
 }
