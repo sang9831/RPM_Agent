@@ -64,9 +64,9 @@ class DraftGearDropToolTest {
     }
 
     @Test
-    void 중간_구간은_코스_시작점_대신_좌표로_쓰고_확인을_요청() {
+    void 중간_구간은_코스_시작점_대신_근처_이름과_좌표로_쓰고_확인을_요청() {
         Map<String, Object> d = draft(mid());
-        check(d, "경로 위 지점 (33.44000, 126.28000)", "07:00", "경로 위 지점 (33.45000, 126.30000)", "08:30");
+        check(d, "경로 위 지점 (33.44000, 126.28000)", "07:00", "곽지과물해수욕장 근처 (33.45000, 126.30000)", "08:30");
         assertThat((List<?>) d.get("confirm")).hasSize(2);
     }
 
@@ -80,7 +80,7 @@ class DraftGearDropToolTest {
         double[] s = (double[]) seg.get("start"), e = (double[]) seg.get("end");
         Map<String, Object> d = draft("startLat", s[0], "startLng", s[1], "endLat", e[0], "endLng", e[1]);
         assertThat(d).containsEntry("deliveryPlace", "고내포구. 제주올레공식안내소");
-        assertThat((String) d.get("pickupPlace")).startsWith("경로 위 지점");
+        assertThat((String) d.get("pickupPlace")).startsWith(seg.get("endName") + " (");
     }
 
     @Test
@@ -106,7 +106,7 @@ class DraftGearDropToolTest {
     @Test
     void 숙소를_고르면_그대로_쓰고_다시_묻지_않는다() {
         Map<String, Object> d = draft(mid("approachKm", 1.0, "lodgingName", "한림 게스트하우스", "deliverTo", "LODGING"));
-        check(d, "한림 게스트하우스", "07:00", "경로 위 지점 (33.45000, 126.30000)", "08:45");
+        check(d, "한림 게스트하우스", "07:00", "곽지과물해수욕장 근처 (33.45000, 126.30000)", "08:45");
         assertThat(d).doesNotContainKey("deliveryOptions");
     }
 

@@ -31,10 +31,10 @@ export function formatAt(at) {
   return `${Number(month)}월 ${Number(day)}일 ${time.slice(0, 5)}`;
 }
 
-/** 코스 시작·종료 지점 근처면 그 이름, 아니면 좌표 (서버 초안과 같은 규칙) */
-function placeName(course, point) {
+/** 코스 시작·종료 지점이면 그 이름, 아니면 근처 지점 이름과 좌표 (서버 초안과 같은 규칙) */
+function placeName(course, point, name) {
   const known = [course.start, course.end].find((p) => p && distanceKm(point, [p.lat, p.lng]) <= SAME_PLACE_KM);
-  return known ? known.name : `경로 위 지점 (${point[0].toFixed(5)}, ${point[1].toFixed(5)})`;
+  return known ? known.name : `${name || "경로 위 지점"} (${point[0].toFixed(5)}, ${point[1].toFixed(5)})`;
 }
 
 const fields = (d) => ({
@@ -51,8 +51,8 @@ const fields = (d) => ({
 export function deliveryChoices(pick, draft) {
   const { course, segment, route, near } = pick;
   const roundTrip = segment?.roundTrip;
-  const start = segment ? placeName(course, route[0]) : course.start.name;
-  const end = roundTrip ? start : segment ? placeName(course, route[route.length - 1]) : course.end.name;
+  const start = segment ? placeName(course, route[0], segment.startName) : course.start.name;
+  const end = roundTrip ? start : segment ? placeName(course, route[route.length - 1], segment.endName) : course.end.name;
 
   const list = draft?.deliveryOptions
     ? draft.deliveryOptions.map((o) => ({

@@ -6,6 +6,7 @@ import com.rpm.jejurun.config.EstimateProperties;
 import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.course.GeoUtils;
+import com.rpm.jejurun.course.PlaceNames;
 import com.rpm.jejurun.course.RouteProfile;
 import com.rpm.jejurun.weather.SunTimesService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import java.util.*;
  *   <li>없으면: 코스 시작점부터 정방향 (예전과 같음)</li>
  *   <li>preferCoast면: (1 − 해안 비율) × coastWeightKm. 바다 구간을 위해 그만큼 더 멀리서 시작해도 됨</li>
  *   <li>역방향(올레 표식 반대)은 0.3km만큼 불리하게</li>
+ *   <li>기준 위치가 있으면 출발점 150m 안에 화장실이 있는 곳을 0.2km만큼 유리하게 (#78)</li>
  * </ul>
  * 그래서 코스 끝 근처에서 출발하면 반대 방향으로 넓혀 거리를 채우고, 순환 코스(같은 곳을 두 번 지남)도 거리가 되는 쪽을 고른다.
  * 코스 전체보다 길면 줄이지 않고 전체를 주고 shortBy를 돌려준다.
@@ -35,6 +37,8 @@ import java.util.*;
 public class CutRouteTool implements AgentTool {
 
     static final double REVERSE_PENALTY_KM = 0.3;
+    static final double TOILET_BONUS_KM = 0.2;
+    static final double TOILET_KM = 0.15;
     static final double ELE_THRESHOLD_M = 5.0;     // build_courses.py와 같은 오르막 계산 기준
     static final double MIN_KM = 1.0;
     static final double LENGTH_TOLERANCE_KM = 0.1;              // 일몰 때문에 줄여도 이보다 짧게는 만들지 않음
@@ -59,7 +63,7 @@ public class CutRouteTool implements AgentTool {
     @Override public String name() { return "cut_route"; }
 
     @Override public String description() {
-        return "여러 코스의 GPX 경로에서 원하는 거리만큼 구간을 잘라 경로 좌표, 거리, 예상 시간 범위, 오르막, 바다 가까운 비율(coastRatio)을 계산한다. "
+        return "여러 코스의 GPX 경로에서 원하는 거리만큼 구간을 잘라 경로 좌표, 출발·도착 지점 이름, 거리, 예상 시간 범위, 오르막, 바다 가까운 비율(coastRatio)을 계산한다. "
                 + "상위 코스들을 한 번에 넘긴다. 출발 위치를 주면 가까운 곳에서 시작하고 거리가 모자라면 반대 방향으로 넓힌다. "
                 + "roundTrip이면 절반 거리에서 되돌아온다. preferCoast면 바다 가까운 구간을 고른다. "
                 + "date와 startTime을 주면 일몰 전에 마치도록 거리를 줄이고 이유를 돌려준다.";
@@ -130,6 +134,7 @@ public class CutRouteTool implements AgentTool {
         if (w.reverse) for (int i = w.to; i >= w.from; i--) idx.add(i);
         else for (int i = w.from; i <= w.to; i++) idx.add(i);
         double oneWayKm = cum[w.to] - cum[w.from];
+        List<double[]> outbound = idx.stream().map(route::get).toList();   // 왕복이면 반환점까지
         if (roundTrip) {
             List<Integer> back = new ArrayList<>(idx);
             Collections.reverse(back);
@@ -147,6 +152,7 @@ public class CutRouteTool implements AgentTool {
         if (w.reverse) out.put("directionNote", "올레·둘레길 표식과 반대 방향으로 달려요. 갈림길에서 표식을 마주 보며 확인해 주세요.");
         out.put("fromKm", round1(cum[w.from]));   // 코스 시작점부터 잰 구간 위치 (GPX 기준)
         out.put("toKm", round1(cum[w.to]));
+        putNames(out, c, outbound, roundTrip);
         if (user != null) {
             double[] s = route.get(idx.get(0));
             out.put("approachKm", round1(GeoUtils.haversineKm(user[0], user[1], s[0], s[1])));
@@ -197,11 +203,30 @@ public class CutRouteTool implements AgentTool {
                         ? GeoUtils.haversineKm(user[0], user[1], s[0], s[1])
                         // 위치가 없으면 코스 시작점에서 정방향이 기본 (풍경 조건이 있을 때만 다른 곳으로)
                         : (reverse ? total - cum[end] : cum[i]) * 0.01;
-                double cost = approach + coastCost + (reverse ? REVERSE_PENALTY_KM : 0);
+                double cost = approach + coastCost + (reverse ? REVERSE_PENALTY_KM : 0)
+                        - (user != null && toiletKm(c, s) <= TOILET_KM ? TOILET_BONUS_KM : 0);
                 if (best == null || cost < best.cost - 1e-9) best = new Window(i, end, reverse, cost);
             }
         }
         return best != null ? best : whole(route, user);
+    }
+
+    /** 출발·도착(왕복이면 반환점) 이름과 구간 라벨. 500m 안에 이름 있는 곳이 없으면 그 값은 빠짐 (#78) */
+    private static void putNames(Map<String, Object> out, Course c, List<double[]> outbound, boolean roundTrip) {
+        double[] first = outbound.get(0), last = outbound.get(outbound.size() - 1);
+        String from = PlaceNames.of(c, first), to = PlaceNames.of(c, last);
+        if (from != null) out.put("startName", from);
+        if (to != null) out.put(roundTrip ? "turnName" : "endName", to);
+        if (from != null) out.put("label", to == null || from.equals(to) ? from + " 출발" : from + (roundTrip ? " ↔ " : " → ") + to);
+        List<String> via = PlaceNames.along(c, outbound);
+        if (!via.isEmpty()) out.put("waypoints", via);
+        double toilet = toiletKm(c, first);
+        if (toilet <= TOILET_KM) out.put("startToiletM", Math.round(toilet * 1000));
+    }
+
+    private static double toiletKm(Course c, double[] p) {
+        if (c.toilets() == null) return Double.MAX_VALUE;
+        return c.toilets().stream().mapToDouble(t -> GeoUtils.haversineKm(p[0], p[1], t[0], t[1])).min().orElse(Double.MAX_VALUE);
     }
 
     static double[] cumulativeKm(List<double[]> route) {
