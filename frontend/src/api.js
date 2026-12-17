@@ -6,7 +6,7 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
-  if (!res.ok) throw new Error(`API ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
   return res.json();
 }
 

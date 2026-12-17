@@ -23,7 +23,7 @@ RPM_Agent/
 │       ├── agent/         # 에이전트 루프, 도구 레지스트리, 안전장치
 │       │   └── tools/     # geocode_place, search_courses, get_weather ... 9개 도구
 │       ├── chat/          # POST /api/chat
-│       ├── course/        # 코스 데이터 (courses.json → 추후 Supabase)
+│       ├── course/        # 코스 데이터 (Supabase 또는 courses.json)
 │       ├── geardrop/      # POST /api/gear-drops (RPM 신청 요청)
 │       ├── rpm/           # 러닝 스테이션·장비 예시 데이터
 │       └── config/
@@ -94,7 +94,29 @@ npm run dev                    # http://localhost:3000
 | `KAKAO_REST_API_KEY` | 장소 검색 | 카카오 로컬 키워드 검색으로 장소 이름 → 좌표 (`geocode_place`) | [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션 → 앱 키의 REST API 키 |
 | `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 Vercel 주소로 | — |
 | `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
-| `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 아직 안 씀 (#33) | 코스·신청 데이터 DB (PostgreSQL + PostGIS) | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
+| `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 선택 (없으면 `courses.json`) | 코스 데이터 DB (PostgreSQL + PostGIS). 아래 "DB 연결" 참고 | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
+
+#### DB 연결 (Supabase)
+
+1. Supabase에서 프로젝트를 만들고(지역은 Seoul), **Connect → Session pooler**의 호스트·사용자·비밀번호를 `backend/.env`에 넣습니다. Direct connection은 IPv6 전용이라 접속되지 않을 수 있습니다.
+2. 테이블을 만들고 코스를 올립니다. `courses.json`을 다시 만들 때마다 실행하고, 떠 있는 서버는 다시 시작합니다.
+   ```
+   cd backend
+   gradlew.bat bootRun --args="--app.upload-db=true"
+   ```
+3. 서버를 켜면 로그에 "DB에서 코스 38개를 읽었습니다"가 나옵니다. DB에 연결되지 않으면 경고를 남기고 파일로 동작합니다.
+
+화면은 DB에 직접 접속하지 않습니다. 모든 테이블에 RLS를 켜서 Supabase 공개 API로도 읽을 수 없습니다.
+
+#### 신청 내역 삭제 (시연 후)
+
+기어 드롭 신청에는 이름과 연락처가 들어 있어 시연이 끝나면 지웁니다. Supabase → SQL Editor에서 실행합니다. 되돌릴 수 없습니다.
+
+```sql
+delete from gear_drop_requests;
+```
+
+DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 않습니다 (로컬 개발용).
 
 선택 값은 `.env`에 빈 값으로 적으면 기본값 대신 빈 값이 들어가므로, 쓰지 않을 때는 줄을 지우거나 주석으로 둡니다.
 
@@ -111,11 +133,11 @@ npm run dev                    # http://localhost:3000
 
 - [x] 화면 레이아웃, 채팅·카드·지도·기어 드롭 폼
 - [x] 에이전트 루프, 도구 9개 인터페이스, 안전장치(호출 제한·중복 호출·특보 중단·코스 ID 검증·금지 표현)
-- [x] 기어 드롭 신청 API (메모리 저장)
+- [x] 기어 드롭 신청 API (DB 저장)
 - [ ] 공공데이터 CSV/GPX → courses.json 변환 완성
 - [ ] 기상청 단기예보·특보, 천문연구원 출몰시각 API 연동
 - [ ] 카카오 로컬 API(geocode) 연동
-- [ ] Supabase(PostGIS) 연결, 근처 코스 ST_Distance
+- [x] Supabase(PostGIS) 연결, 근처 코스 ST_Distance
 - [ ] RPM 담당자 알림 채널 (RPM과 합의 후)
 
 RPM 서비스(러닝 스테이션, 기어 드롭)는 준비 중이라 모든 RPM 데이터는 **예시 데이터**입니다.

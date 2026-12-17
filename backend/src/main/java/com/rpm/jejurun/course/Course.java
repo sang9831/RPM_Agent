@@ -23,6 +23,8 @@ public record Course(
         List<double[]> route,
         List<Integer> routeEle,    // route 지점별 스무딩한 고도 m (구간 오르막 계산). 없으면 null
         List<Integer> routeCoastM, // route 지점별 해안선까지 거리 m, 3000에서 자름 (© OpenStreetMap contributors, ODbL)
+        List<Landmark> landmarks,  // 경로 근처 이름 있는 지점 (#78, © OpenStreetMap contributors, ODbL). 없으면 null
+        List<double[]> toilets,    // 경로 150m 안 화장실 [위도, 경도] (#78, 위와 같은 출처). 없으면 null
         String lengthNote,         // lengthKm와 gpxKm가 10% 넘게 다를 때 처리 기록 (없으면 null)
         String dataCheckedAt,      // 데이터 확인 날짜 YYYY-MM-DD
         String sourceUrl,          // 출처
@@ -33,6 +35,9 @@ public record Course(
         List<ScenicPoint> scenicPoints  // AI가 고른 경관 포인트. 이름은 경유지·볼거리 태그에 있는 것만. 없으면 null
 ) {
     public record Place(String name, double lat, double lng) {}
+
+    /** 경로 근처 지점. waypoint: 공공데이터 경유지 이름과 맞으면 true */
+    public record Landmark(String name, double lat, double lng, boolean waypoint) {}
 
     /** 경관 포인트: 이름(경유지·볼거리 태그 중 하나)과 한 문장 설명 */
     public record ScenicPoint(String name, String note) {}

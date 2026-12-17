@@ -1,27 +1,16 @@
--- Supabase (PostgreSQL + PostGIS) 스키마 초안
+-- Supabase (PostgreSQL + PostGIS) 스키마. 여러 번 실행해도 됩니다.
+-- 코스 업로드(README "DB 연결")가 이 파일을 먼저 실행하므로 따로 적용하지 않아도 됩니다.
 create extension if not exists postgis;
 
+-- 코스는 courses.json의 항목을 그대로 data에 넣고, 거리 계산에 쓰는 경로만 따로 둡니다.
 create table if not exists courses (
-    id               text primary key,          -- olle-14, dulle-1 ...
-    name             text not null,
-    category         text not null,             -- OLLE / DULLE
-    type             text not null,             -- SEA / FOREST / ISLAND
-    region           text not null,             -- JEJU_EAST / JEJU_WEST / SEOGWIPO_EAST / SEOGWIPO_WEST / CHUJA(추자도)
-    length_km        numeric(5,2),
-    walk_minutes     int,
-    start_name       text,
-    start_address    text,
-    end_name         text,
-    end_address      text,
-    waypoints        text[],
-    tags             jsonb not null default '{}',
-    intro_text       text,                      -- AI가 미리 생성한 소개글
-    route            geography(LineStringZ, 4326),
-    data_checked_at  date,
-    source_url       text
+    id        text primary key,                        -- olle-14, dulle-1 ...
+    position  int not null,                            -- courses.json 순서
+    data      jsonb not null,
+    route     geography(LineString, 4326) not null
 );
-create index if not exists courses_route_gix on courses using gist (route);
 
+-- 스테이션 예시 데이터. 서버는 아직 data/rpm.sample.json을 읽습니다 (startRoutes 등은 파일에만 있음).
 create table if not exists rpm_stations (
     id        text primary key,
     name      text not null,
@@ -30,6 +19,7 @@ create table if not exists rpm_stations (
     services  text[]
 );
 
+-- 기어 드롭 신청 (#34). 이름·연락처가 있어 시연 후 지웁니다 (README "신청 내역 삭제")
 create table if not exists gear_drop_requests (
     id               uuid primary key default gen_random_uuid(),
     course_id        text references courses(id),
@@ -45,6 +35,8 @@ create table if not exists gear_drop_requests (
     created_at       timestamptz not null default now()
 );
 
--- 근처 코스: 경로 위 가장 가까운 지점까지의 직선거리
--- select id, st_distance(route, st_makepoint(:lng, :lat)::geography) / 1000 as km
---   from courses order by km limit 5;
+-- Supabase는 public 테이블을 공개 API로도 열어 둡니다. 정책 없이 RLS만 켜서 그 길을 막습니다.
+-- 서버는 테이블 소유자(postgres)로 접속하므로 영향이 없습니다.
+alter table courses enable row level security;
+alter table rpm_stations enable row level security;
+alter table gear_drop_requests enable row level security;

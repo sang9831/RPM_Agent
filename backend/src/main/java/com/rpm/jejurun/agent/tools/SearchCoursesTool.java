@@ -3,13 +3,12 @@ package com.rpm.jejurun.agent.tools;
 import com.rpm.jejurun.agent.AgentTool;
 import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
-import com.rpm.jejurun.course.GeoUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
 
 /**
- * 조건으로 38개 코스에서 후보를 찾습니다 (#15). Supabase 전에는 GeoUtils로 직선거리를 잽니다.
+ * 조건으로 38개 코스에서 후보를 찾습니다 (#15).
  *
  * 좌표를 주면 코스 경로 위 가장 가까운 지점까지의 직선거리로 고릅니다 (기획서 "근처 코스가 없을 때").
  *  - 3km 이내: NEAR (그대로 추천)
@@ -72,12 +71,13 @@ public class SearchCoursesTool implements AgentTool {
         Double lat = AgentTool.num(input, "lat", null);
         Double lng = AgentTool.num(input, "lng", null);
         boolean located = lat != null && lng != null;
+        Map<String, Double> km = located ? courses.distancesKm(lat, lng) : null;   // 코스별 거리. 위치가 없으면 null
         double radius = Math.min(MAX_KM, AgentTool.num(input, "radiusKm", NEAR_KM));
 
         Map<String, Object> out = new LinkedHashMap<>();
-        List<Map<String, Object>> found = search(q, lat, lng, radius);
+        List<Map<String, Object>> found = search(q, km, radius);
         if (found.isEmpty() && located && radius < MAX_KM) {
-            found = search(q, lat, lng, MAX_KM);
+            found = search(q, km, MAX_KM);
             if (!found.isEmpty()) out.put("widenedToKm", MAX_KM);
         }
         out.put("count", found.size());
@@ -86,17 +86,17 @@ public class SearchCoursesTool implements AgentTool {
 
         if (located) {
             // 조건은 맞지만 15km 밖인 코스 중 가까운 2개
-            List<Map<String, Object>> nearest = search(q, lat, lng, Double.MAX_VALUE).stream().limit(2).toList();
+            List<Map<String, Object>> nearest = search(q, km, Double.MAX_VALUE).stream().limit(2).toList();
             if (!nearest.isEmpty()) {
                 out.put("nearest", nearest);
                 out.put("message", "15km 안에 조건에 맞는 등록 코스가 없어요. nearest는 가장 가까운 코스예요");
             }
         }
-        out.put("relax", relax(q, lat, lng, located ? MAX_KM : Double.MAX_VALUE));
+        out.put("relax", relax(q, km, located ? MAX_KM : Double.MAX_VALUE));
         return out;
     }
 
-    private List<Map<String, Object>> search(Query q, Double lat, Double lng, double radius) {
+    private List<Map<String, Object>> search(Query q, Map<String, Double> distances, double radius) {
         List<Map<String, Object>> result = new ArrayList<>();
         for (Course c : courses.findAll()) {
             if (!q.matches(c)) continue;
@@ -106,8 +106,8 @@ public class SearchCoursesTool implements AgentTool {
             item.put("type", c.type());
             item.put("region", c.region());
             item.put("lengthKm", c.lengthKm());
-            if (lat != null && lng != null) {
-                double km = GeoUtils.nearestKm(c.route(), lat, lng);
+            if (distances != null) {
+                double km = distances.getOrDefault(c.id(), Double.MAX_VALUE);
                 if (km > radius) continue;
                 item.put("distanceKm", Math.round(km * 10) / 10.0);
                 if (km <= MAX_KM) item.put("distanceBand", km <= NEAR_KM ? "NEAR" : "FAR");
@@ -118,14 +118,14 @@ public class SearchCoursesTool implements AgentTool {
             item.put("tags", c.tags());
             result.add(item);
         }
-        if (lat != null && lng != null) {
+        if (distances != null) {
             result.sort(Comparator.comparingDouble(m -> (double) m.get("distanceKm")));
         }
         return result;
     }
 
     /** 조건을 하나씩 뺐을 때 반경 안 후보 수 (0개인 건 뺌) */
-    private List<Map<String, Object>> relax(Query q, Double lat, Double lng, double radius) {
+    private List<Map<String, Object>> relax(Query q, Map<String, Double> distances, double radius) {
         Map<String, Query> options = new LinkedHashMap<>();
         if (!q.types().isEmpty()) options.put("types", new Query(List.of(), q.region(), q.maxClimb(), q.includeIsland()));
         if (q.region() != null) options.put("region", new Query(q.types(), null, q.maxClimb(), q.includeIsland()));
@@ -138,7 +138,7 @@ public class SearchCoursesTool implements AgentTool {
 
         List<Map<String, Object>> out = new ArrayList<>();
         options.forEach((drop, relaxed) -> {
-            List<Map<String, Object>> r = search(relaxed, lat, lng, radius);
+            List<Map<String, Object>> r = search(relaxed, distances, radius);
             if (r.isEmpty()) return;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("change", drop);

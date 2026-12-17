@@ -1,7 +1,6 @@
 package com.rpm.jejurun.agent.tools;
 
 import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.course.Course;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.course.GeoUtils;
 import com.rpm.jejurun.rpm.RpmDataRepository;
@@ -63,12 +62,11 @@ public class FindStationTool implements AgentTool {
         Map<String, Double> perCourse = new LinkedHashMap<>();
         for (Station s : rpm.stations()) {
             if (!ids.isEmpty()) {
-                for (String id : ids) {
-                    Optional<Course> c = courses.findById(id);
-                    if (c.isEmpty() || c.get().route().isEmpty()) continue;
-                    double km = GeoUtils.nearestKm(c.get().route(), s.lat(), s.lng());
-                    if (km < bestKm) { bestKm = km; best = s; }
-                }
+                Map<String, Double> all = courses.distancesKm(s.lat(), s.lng());
+                Map<String, Double> km = new LinkedHashMap<>();
+                for (String id : ids) if (all.containsKey(id)) km.put(id, all.get(id));
+                double min = km.values().stream().min(Double::compare).orElse(Double.MAX_VALUE);
+                if (min < bestKm) { bestKm = min; best = s; perCourse = km; }
             } else {
                 double km = GeoUtils.haversineKm(lat, lng, s.lat(), s.lng());
                 if (km < bestKm) { bestKm = km; best = s; }
@@ -78,10 +76,7 @@ public class FindStationTool implements AgentTool {
             return Map.of("error", "알 수 없는 코스예요: " + ids);
         }
         Station station = best;
-        for (String id : ids) {
-            courses.findById(id).filter(c -> !c.route().isEmpty()).ifPresent(c ->
-                    perCourse.put(id, round(GeoUtils.nearestKm(c.route(), station.lat(), station.lng()))));
-        }
+        perCourse.replaceAll((id, km) -> round(km));
 
         List<String> nearIds = perCourse.entrySet().stream().filter(e -> e.getValue() <= NEAR_KM).map(Map.Entry::getKey).toList();
         List<StartRoute> routes = station.startRoutes() == null ? List.of()

@@ -14,7 +14,7 @@ public final class GeoUtils {
         return 6371 * 2 * Math.asin(Math.sqrt(h));
     }
 
-    /** 경로 위 점 중 (lat,lng)에 가장 가까운 점의 인덱스. TODO: PostGIS ST_Distance로 교체 */
+    /** 경로 위 점 중 (lat,lng)에 가장 가까운 점의 인덱스 */
     public static int nearestIndex(List<double[]> route, double lat, double lng) {
         int best = 0;
         double bestKm = Double.MAX_VALUE;
@@ -28,9 +28,19 @@ public final class GeoUtils {
         return best;
     }
 
+    /** 경로 선분까지의 최단 거리 (#78). 점 사이가 넓어도 선 위의 가장 가까운 곳으로 잼. DB를 쓰면 코스 거리는 CourseRepository.distancesKm(ST_Distance) */
     public static double nearestKm(List<double[]> route, double lat, double lng) {
         if (route.isEmpty()) return Double.MAX_VALUE;
-        double[] p = route.get(nearestIndex(route, lat, lng));
-        return haversineKm(lat, lng, p[0], p[1]);
+        double best = haversineKm(lat, lng, route.get(0)[0], route.get(0)[1]);
+        double kx = Math.cos(Math.toRadians(lat));   // 짧은 선분이라 평면으로 근사해 투영
+        for (int i = 1; i < route.size(); i++) {
+            double[] a = route.get(i - 1), b = route.get(i);
+            double ax = (a[1] - lng) * kx, ay = a[0] - lat;
+            double vx = (b[1] - a[1]) * kx, vy = b[0] - a[0];
+            double len = vx * vx + vy * vy;
+            double t = len == 0 ? 0 : Math.max(0, Math.min(1, -(ax * vx + ay * vy) / len));
+            best = Math.min(best, haversineKm(lat, lng, a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])));
+        }
+        return best;
     }
 }

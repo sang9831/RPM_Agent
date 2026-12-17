@@ -2,6 +2,8 @@ server:
   port: 8080
   # 배포 때 새 요청은 받지 않고 처리 중인 요청(추천은 30~60초)을 끝낸 뒤 내려감 (#35 blue-green)
   shutdown: graceful
+  # Caddy 뒤에서 실제 접속 IP를 씀. 내부망 프록시가 보낸 X-Forwarded-For만 믿음 (#34 반복 신청 제한)
+  forward-headers-strategy: native
 
 spring:
   lifecycle:
@@ -15,6 +17,11 @@ app:
     api-key: ${ANTHROPIC_API_KEY:}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   data-dir: ${DATA_DIR:../data}
+  # 비우면 DB 없이 data-dir의 courses.json을 씀 (#33)
+  db:
+    url: ${SUPABASE_DB_URL:}
+    user: ${SUPABASE_DB_USER:}
+    password: ${SUPABASE_DB_PASSWORD:}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}

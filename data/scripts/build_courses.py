@@ -8,6 +8,8 @@
     data/raw/gpx/<원본 파일명>.gpx   내려받은 이름 그대로 넣는다. 어떤 파일을 어떤 코스에 쓰는지는 COURSE_GPX가 정한다.
     data/raw/osm_coastline.json     (선택) OSM 해안선. fetch_coastline.py로 받는다. 있으면 경로 지점마다
                                     해안선까지 거리(routeCoastM)를 넣는다 (#17). © OpenStreetMap contributors (ODbL)
+    data/raw/osm_places.json        (선택) OSM 장소·화장실. fetch_places.py로 받는다. 있으면 경로 근처 지점 이름(landmarks)과
+                                    화장실(toilets)을 넣는다 (#78). © OpenStreetMap contributors (ODbL)
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
                                     carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
                                     km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
@@ -194,6 +196,23 @@ COAST_CAP_M = 3000
 COAST_CELL_DEG = 0.02   # 해안선 선분을 이 크기 격자에 나눠 담아 가까운 것만 비교
 
 GAP_KM = 1.0          # 이보다 먼 점 사이는 끊긴 것으로 본다
+# 경로 근처 지점 이름과 화장실 (#78)
+WAYPOINT_MATCH_M = 400.0   # 이름이 경유지와 맞는 장소를 찾는 범위
+LANDMARK_M = 300.0         # 경유지가 아닌 장소를 지점 이름으로 쓰는 범위
+TOILET_M = 150.0
+LANDMARK_KINDS = {
+    "natural": {"beach", "peak", "cape", "spring", "bay", "rock"},
+    "place": {"village", "hamlet", "suburb", "neighbourhood", "locality", "square"},
+    "tourism": {"attraction", "viewpoint", "museum"},
+    "historic": {"monument", "castle", "archaeological_site", "memorial", "fort", "ruins", "beacon"},
+    "leisure": {"park", "marina", "stadium", "nature_reserve"},
+    "man_made": {"lighthouse", "pier"},
+    "harbour": {"yes"},
+    "landuse": {"harbour"},
+    "amenity": {"townhall", "ferry_terminal"},
+}
+GENERIC_NAMES = {"전망대", "쉼터", "공원", "광장", "주차장", "정자", "놀이터", "어린이공원", "등대", "방파제", "표지석"}
+
 THIN_M = 10.0         # route 출력 시 이보다 가까운 점은 생략 (통계는 전체 점으로 계산)
 
 
@@ -371,6 +390,60 @@ def load_coastline(path: Path) -> Coastline | None:
     return Coastline(json.loads(path.read_text(encoding="utf-8"))["lines"])
 
 
+def _norm_name(text: str | None) -> str:
+    return re.sub(r"[\s·.,()\-~]", "", text or "")
+
+
+def _is_landmark(tags: dict) -> bool:
+    return any(tags.get(k) in kinds for k, kinds in LANDMARK_KINDS.items())
+
+
+class Places:
+    """OSM 장소로 경로 근처 지점 이름과 화장실을 찾는다 (#78)."""
+
+    def __init__(self, places: list[dict]):
+        self.places = places
+
+    def near(self, route: list[tuple[float, float]], max_m: float) -> list[tuple[float, dict]]:
+        """경로에서 max_m 안에 있는 장소와 거리(m)"""
+        lats, lngs = [p[0] for p in route], [p[1] for p in route]
+        pad = max_m / 90_000.0
+        out = []
+        for p in self.places:
+            if not (min(lats) - pad <= p["lat"] <= max(lats) + pad and min(lngs) - pad <= p["lng"] <= max(lngs) + pad):
+                continue
+            m = min(haversine_km((p["lat"], p["lng"]), q) for q in route) * 1000
+            if m <= max_m:
+                out.append((m, p))
+        return out
+
+    def landmarks(self, route, waypoints: list[str]) -> list[dict]:
+        """경유지 이름과 맞는 장소는 경유지 이름으로, 나머지는 해변·포구·오름처럼 알아보기 쉬운 종류만"""
+        named = [(m, p) for m, p in self.near(route, WAYPOINT_MATCH_M) if len(_norm_name(p["name"])) >= 2]
+        out: list[dict] = []
+        used: set[str] = set()
+        for w in dict.fromkeys(waypoints):
+            key = _norm_name(w)
+            hits = [(len(_norm_name(p["name"])), m, p) for m, p in named if key and key in _norm_name(p["name"])]
+            if not hits:
+                continue
+            _, _, p = min(hits, key=lambda h: h[:2])   # 이름이 가장 비슷한(짧은) 것, 그다음 가까운 것
+            out.append({"name": w, "lat": p["lat"], "lng": p["lng"], "waypoint": True})
+            used |= {key, _norm_name(p["name"])}
+        for m, p in sorted(named, key=lambda x: x[0]):
+            name = re.sub(r"\s*\(.*", "", p["name"]).strip()   # "큰엉 (Keuneong)" → "큰엉"
+            key = _norm_name(name)
+            if (m <= LANDMARK_M and _is_landmark(p["tags"]) and re.fullmatch(r"[가-힣0-9\s.·\-]{2,}", name)
+                    and key not in used and key not in GENERIC_NAMES):
+                used.add(key)
+                out.append({"name": name, "lat": p["lat"], "lng": p["lng"], "waypoint": False})
+        return out
+
+    def toilets(self, route) -> list[list[float]]:
+        return [[p["lat"], p["lng"]] for _, p in self.near(route, TOILET_M)
+                if p["tags"].get("amenity") == "toilets" and p["tags"].get("access") not in ("private", "customers", "no")]
+
+
 def climb_level(gain_m: float, km: float) -> str | None:
     if km <= 0:
         return None
@@ -455,6 +528,10 @@ def main() -> None:
     tags = load_tags(Path(args.tags))
     rows = read_csv_rows(raw / "jeju_trails.csv")
     coast = load_coastline(raw / "osm_coastline.json")
+    places_path = raw / "osm_places.json"
+    places = Places(json.loads(places_path.read_text(encoding="utf-8"))["places"]) if places_path.exists() else None
+    if places is None:
+        print("  ! OSM 장소 파일 없음 → landmarks·toilets 없이 만듭니다 (python data/scripts/fetch_places.py)", file=sys.stderr)
     intros_path = Path(args.intros)
     intros = json.loads(intros_path.read_text(encoding="utf-8")).get("courses", {}) if intros_path.exists() else {}
     unreviewed = sorted(cid for cid, v in intros.items() if not v.get("reviewed"))
@@ -535,6 +612,10 @@ def main() -> None:
             item["routeEle"] = [p["sele"] for p in thin(points)]
         if points and coast:
             item["routeCoastM"] = [coast.distance_m(p["lat"], p["lng"]) for p in thin(points)]
+        if points and places:
+            path = [_xy(p) for p in thin(points)]
+            item["landmarks"] = places.landmarks(path, item["waypoints"])
+            item["toilets"] = places.toilets(path)
         intro = intros.get(course_id)
         if intro and intro.get("reviewed"):
             item["intro"] = intro["intro"]
