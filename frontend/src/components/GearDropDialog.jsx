@@ -44,7 +44,7 @@ export default function GearDropDialog({ course, catalog, suggested, draft, onSu
   }
 
   return (
-    <Modal open onClose={onClose}>
+    <Modal label="기어 드롭 신청" open onClose={onClose}>
       <form onSubmit={submit}>
         <h2>
           기어 드롭 신청 <span className="badge">시연 중 · RPM 확인 후 확정</span>
