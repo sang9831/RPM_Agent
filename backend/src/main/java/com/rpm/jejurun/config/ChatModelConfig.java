@@ -41,7 +41,8 @@ public class ChatModelConfig {
                                @Value("${app.anthropic.api-key:}") String anthropicKey,
                                @Value("${app.gemini.api-key:}") String geminiKey,
                                @Value("${app.gemini.model:}") String geminiModel,
-                               @Value("${app.gemini.temperature:}") String geminiTemperature) {
+                               @Value("${app.gemini.temperature:}") String geminiTemperature,
+                               @Value("${app.gemini.thinking-level:}") String geminiThinkingLevel) {
         String chosen = provider.isBlank()
                 ? (!geminiKey.isBlank() && anthropicKey.isBlank() ? "gemini" : "anthropic")
                 : provider.trim().toLowerCase();
@@ -51,7 +52,8 @@ public class ChatModelConfig {
                     log.warn("AGENT_PROVIDER=gemini인데 GEMINI_API_KEY가 없어요. /api/chat이 실패합니다.");
                 }
                 Double temperature = geminiTemperature.isBlank() ? null : Double.valueOf(geminiTemperature.trim());
-                yield new GeminiChatModel(geminiKey, geminiModel, (int) props.agent().maxTokens(), temperature);
+                String thinkingLevel = geminiThinkingLevel.isBlank() ? null : geminiThinkingLevel.trim();
+                yield new GeminiChatModel(geminiKey, geminiModel, (int) props.agent().maxTokens(), temperature, thinkingLevel);
             }
             case "anthropic" -> new AnthropicChatModel(anthropic, props.agent().model(), props.agent().maxTokens());
             default -> throw new IllegalStateException("AGENT_PROVIDER는 anthropic 또는 gemini: " + provider);
