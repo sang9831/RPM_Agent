@@ -86,7 +86,7 @@ RPM_Agent/
 
 ```powershell
 cd backend
-copy ..\.env.example .env   # 값 채우기 (아래 "환경변수" 표)
+copy .env.example .env      # 값 채우기 (아래 "환경변수" 표)
 .\gradlew.bat bootRun
 .\gradlew.bat test          # API 키 없이 실행됨 (Claude는 가짜 클라이언트로 대체)
 ```
@@ -113,7 +113,7 @@ npm run dev                    # http://localhost:3000
 원칙: **API 키와 비밀번호는 서버 환경변수에만 둡니다.** 화면에는 공개돼도 되는 값(서버 주소, 도메인 제한을 건 카카오맵 JavaScript 키)만 둡니다.
 `VITE_`로 시작하는 값은 빌드된 JS에 그대로 들어가 누구나 볼 수 있습니다.
 
-### 서버 (`backend/.env` 또는 OS 환경변수, 예시: [.env.example](.env.example))
+### 서버 (`backend/.env` 또는 OS 환경변수, 예시: [backend/.env.example](backend/.env.example))
 
 | 이름 | 필요 | 용도 | 발급처 |
 | --- | --- | --- | --- |
@@ -122,13 +122,14 @@ npm run dev                    # http://localhost:3000
 | `AGENT_PROVIDER` | 선택 (기본: 키가 있는 쪽) | 에이전트 AI 고르기: `anthropic` 또는 `gemini`. 두 키가 다 있으면 기본은 `anthropic` | — |
 | `GEMINI_MODEL` | 선택 (기본 `gemini-3.5-flash-lite`) | Gemini 모델 이름 | — |
 | `GEMINI_THINKING_LEVEL` | 선택 (기본 `low`) | Gemini 생각 수준 (minimal, low, medium, high) | — |
+| `GEMINI_TEMPERATURE` | 선택 (기본: 모델 기본값) | Gemini 샘플링 온도. Gemini 3.x는 기본값 유지 권장 | — |
 | `DATA_GO_KR_SERVICE_KEY` | 날씨·일몰 기능 | 기상청 단기예보·기상특보, 한국천문연구원 출몰시각 조회 (`get_weather`, `get_sun_times`) | [공공데이터포털](https://www.data.go.kr/)에서 각 API 활용신청 → 마이페이지의 일반 인증키(Decoding). 키 하나로 세 API 모두 사용 |
 | `KAKAO_REST_API_KEY` | 장소 검색 | 카카오 로컬 키워드 검색으로 장소 이름 → 좌표 (`geocode_place`) | [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션 → 앱 키의 REST API 키 |
 | `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 화면 주소로 | — |
 | `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
 | `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 선택 (없으면 `courses.json`) | 코스 데이터 DB (PostgreSQL + PostGIS). 아래 "DB 연결" 참고 | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
 | `SUPABASE_URL` | 로그인 (없으면 로그인 불가) | 로그인 토큰을 확인할 Supabase 프로젝트 주소. 아래 "로그인과 관리자" 참고 | Supabase → Project Settings → API의 Project URL |
-| `CLIENT_IP_HEADER` | 선택 | 반복 요청 제한에 쓸 사용자 IP 헤더. 비우면 접속 주소. Render에서는 `True-Client-IP` ([docs/배포.md](docs/배포.md)). 프록시가 덮어써 주지 않는 곳에서 넣으면 가짜 IP로 제한을 피할 수 있음 | — |
+| `CLIENT_IP_HEADER` | 선택 | 반복 요청 제한에 쓸 사용자 IP 헤더. 비우면 접속 주소. Render에서는 `True-Client-IP` ([docs/배포.md](docs/배포.md)). `backend/.env`로는 읽히지 않고 OS 환경변수로만 넣음. 프록시가 덮어써 주지 않는 곳에서 넣으면 가짜 IP로 제한을 피할 수 있음 | — |
 
 #### DB 연결 (Supabase)
 
