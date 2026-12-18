@@ -64,8 +64,11 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="px-6 py-3.5 max-[800px]:px-4 border-b border-border bg-card flex items-center justify-between gap-3">
-        <h1 className="m-0 text-lg sm:text-xl font-extrabold tracking-tight text-sea">뛰멍쉬멍 관리자</h1>
+      <header className="px-6 py-2 max-[800px]:px-4 border-b border-border bg-card flex items-center justify-between gap-3">
+        <h1 className="m-0 flex items-center gap-2 shrink-0">
+          <img src="/logo-jeju.png" alt="뛰멍쉬멍" className="h-9 sm:h-10 w-auto object-contain select-none" />
+          <span className="text-sm sm:text-base font-bold text-foreground">관리자</span>
+        </h1>
         {rows && (
           <Button
             type="button"
