@@ -49,14 +49,13 @@ public class GearDropService {
                         String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
                         String name, String phone) {}
 
-    /** 러너에게 보여 주는 신청 (#94). 이름과 연락처는 돌려주지 않음 */
-    public record Found(Status status, LocalDateTime createdAt, String courseName, List<String> items,
-                        String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
-                        String contact) {}
-
-    /** 로그인한 사람의 신청 (#122). 신청번호를 함께 돌려주고, 이름과 연락처는 돌려주지 않음 */
+    /**
+     * 로그인한 사람에게 보여 주는 내 신청 (#122). number는 RPM에 취소·변경을 말할 때 쓰는 신청번호,
+     * contact는 그 RPM 연락처. 신청자 이름과 연락처는 돌려주지 않음
+     */
     public record Mine(String number, Status status, LocalDateTime createdAt, String courseName, List<String> items,
-                       String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt) {}
+                       String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
+                       String contact) {}
 
     private final RpmDataRepository rpm;
     private final CourseRepository courses;
@@ -103,31 +102,13 @@ public class GearDropService {
         return requireDb().sql("select * from gear_drop_requests order by created_at desc").query(this::saved).list();
     }
 
-    /** 신청번호와 연락처가 모두 맞는 신청 (#94). 무엇이 틀렸는지 알려주지 않음. 대소문자, 띄어쓰기, 하이픈은 달라도 됨 */
-    public Found find(String number, String phone) {
-        try {
-            return requireDb().sql("""
-                            select * from gear_drop_requests
-                            where left(id::text, 8) = :number and regexp_replace(phone, '[^0-9]', '', 'g') = :phone
-                              and :phone <> ''""")
-                    .param("number", number.replaceAll("[\\s-]", "").toLowerCase()).param("phone", phone.replaceAll("[^0-9]", ""))
-                    .query(this::saved).list().stream().findFirst()
-                    .map(s -> new Found(s.status(), s.createdAt(), s.courseName(), s.items(), s.deliveryPlace(), s.deliveryAt(),
-                            s.pickupPlace(), s.pickupAt(), rpm.contact()))
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "맞는 신청이 없어요"));
-        } catch (DataAccessException e) {
-            log.error("기어 드롭 신청 조회 실패: {}", e.getMessage());
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "신청을 조회하지 못했어요");
-        }
-    }
-
     /** 그 사람이 로그인해서 낸 신청, 최근 것부터 (#122) */
     public List<Mine> findMine(UUID userId) {
         try {
             return requireDb().sql("select * from gear_drop_requests where user_id = :userId order by created_at desc")
                     .param("userId", userId).query(this::saved).list().stream()
                     .map(s -> new Mine(s.id().toString().substring(0, 8).toUpperCase(), s.status(), s.createdAt(), s.courseName(),
-                            s.items(), s.deliveryPlace(), s.deliveryAt(), s.pickupPlace(), s.pickupAt()))
+                            s.items(), s.deliveryPlace(), s.deliveryAt(), s.pickupPlace(), s.pickupAt(), rpm.contact()))
                     .toList();
         } catch (DataAccessException e) {
             log.error("내 기어 드롭 신청 조회 실패: {}", e.getMessage());

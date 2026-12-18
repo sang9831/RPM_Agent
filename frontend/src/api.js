@@ -83,11 +83,6 @@ export function fetchMyGearDrops() {
   return authed("/gear-drops/mine", {}, CHAT_API_BASE);
 }
 
-/** 내 신청 조회 (#94). 연락처가 주소에 남지 않게 POST */
-export function lookupGearDrop(number, phone) {
-  return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) }, CHAT_API_BASE);
-}
-
 // ---- 관리자 (#93). admin 역할로 로그인한 사용자만 (#122) ----
 
 export function fetchGearDrops() {

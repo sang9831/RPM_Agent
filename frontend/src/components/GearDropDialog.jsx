@@ -283,7 +283,7 @@ function Done({ saved, courseName, catalog, onClose }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 m-0 text-sm pt-2 border-t border-border/60">
         <dt className="text-muted-foreground font-medium">신청번호</dt>
         <dd className="m-0">
-          <strong className="text-sea">{saved.number}</strong> · 상태를 조회할 때 연락처와 함께 필요해요
+          <strong className="text-sea">{saved.number}</strong> · 취소·변경을 말할 때 알려 주세요
         </dd>
         <dt className="text-muted-foreground font-medium">코스</dt>
         <dd className="m-0">{courseName}</dd>
@@ -306,7 +306,7 @@ function Done({ saved, courseName, catalog, onClose }) {
 
       <div className="sticky -bottom-6 -mx-6 -mb-6 px-6 pt-3 pb-5 mt-4 bg-card border-t border-border/70 flex flex-wrap justify-end gap-2">
         <a className={buttonVariants({ variant: "outline" })} href="/my-gear-drop" target="_blank" rel="noreferrer">
-          신청 조회
+          내 신청 보기
         </a>
         <Button type="button" onClick={onClose}>
           확인

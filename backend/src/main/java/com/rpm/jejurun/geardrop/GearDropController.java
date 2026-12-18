@@ -4,8 +4,6 @@ import com.rpm.jejurun.config.ClientIp;
 import com.rpm.jejurun.config.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -21,13 +19,9 @@ import java.util.UUID;
 public class GearDropController {
 
     static final int MAX_SUBMITS = 5;
-    static final int MAX_LOOKUPS = 10;
-
-    public record Lookup(@NotBlank @Size(max = 20) String number, @NotBlank @Size(max = 30) String phone) {}
 
     private final GearDropService service;
     private final RateLimiter limiter = new RateLimiter(MAX_SUBMITS, Duration.ofMinutes(10));
-    private final RateLimiter lookupLimiter = new RateLimiter(MAX_LOOKUPS, Duration.ofMinutes(10));
 
     public GearDropController(GearDropService service) {
         this.service = service;
@@ -48,14 +42,5 @@ public class GearDropController {
     @GetMapping("/mine")
     public List<GearDropService.Mine> mine(@AuthenticationPrincipal Jwt jwt) {
         return service.findMine(UUID.fromString(jwt.getSubject()));
-    }
-
-    /** 신청번호·연락처로 조회 (#94). 연락처가 주소나 접속 기록에 남지 않게 POST로 받음 */
-    @PostMapping("/lookup")
-    public GearDropService.Found lookup(@Valid @RequestBody Lookup lookup, HttpServletRequest http) {
-        if (!lookupLimiter.tryAcquire(ClientIp.of(http))) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "조회를 너무 자주 했어요");
-        }
-        return service.find(lookup.number(), lookup.phone());
     }
 }
