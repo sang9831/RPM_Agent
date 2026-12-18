@@ -252,7 +252,7 @@ export default function App() {
   if (history.length === 0 && !result) {
     return (
       <>
-        <Home onSend={send} favorites={favorites} onOpen={(f) => openLink(f.query, "즐겨찾기한 코스예요.")} error={openError} account={account} />
+        <Home onSend={send} favorites={favorites} onOpen={(f) => openLink(f.query, "즐겨찾기한 코스예요.")} error={openError} account={account} loggedIn={Boolean(auth.user)} />
         {authDialogs}
       </>
     );

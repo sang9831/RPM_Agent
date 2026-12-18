@@ -41,7 +41,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain apiSecurity(HttpSecurity http, UserRoles roles) throws Exception {
-        return http.securityMatcher("/api/admin/**", "/api/me", "/api/gear-drops")
+        return http.securityMatcher("/api/admin/**", "/api/me", "/api/gear-drops", "/api/gear-drops/mine")
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.OPTIONS).permitAll()
                         .requestMatchers("/api/admin/**").hasRole(ADMIN)

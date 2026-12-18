@@ -11,7 +11,7 @@
 - **한 문장 추천**: "애월에서 일몰 보며 5km" 같은 말을 AI 에이전트(Claude 또는 Gemini)가 도구를 불러 처리하고, 코스 카드·지도·추천 이유를 스트림(SSE)으로 보여 줌
 - **구간 자르기**: 긴 올레 코스에서 원하는 거리만큼 GPX 구간을 잘라 지도에 표시, 페이스 기준 예상 시간 안내
 - **날씨·일몰 반영**: 기상청 단기예보·특보, 천문연구원 출몰시각. 특보면 추천을 멈추고 안내만
-- **러닝 스테이션·기어 드롭**: 코스 근처 RPM 스테이션 안내, 짐 맡기기 신청(장소 검색 포함), 신청번호로 내 신청 조회
+- **러닝 스테이션·기어 드롭**: 코스 근처 RPM 스테이션 안내, 짐 맡기기 신청(장소 검색 포함), 로그인하면 내 신청 목록
 - **회원가입·로그인**: 카카오, 구글 (Supabase Auth). 기어 드롭 신청은 로그인 후
 - **관리자 페이지**: 기어 드롭 신청 확인·확정·취소·삭제 (`admin` 역할 계정만)
 - **개인정보처리방침**: `/privacy`
@@ -36,7 +36,7 @@ RPM_Agent/
 │   └── src/
 │       ├── App.jsx        # 화면 흐름과 상태 (홈 → 채팅 → 카드·지도 → 상세 → 기어 드롭)
 │       ├── Admin.jsx      # /admin 관리자 페이지
-│       ├── MyGearDrop.jsx # /my-gear-drop 내 신청 조회
+│       ├── MyGearDrop.jsx # /my-gear-drop 내 신청 목록
 │       ├── api.js, config.js
 │       ├── lib/           # 주의 문구, 페이스, 구간, 즐겨찾기 저장 등
 │       └── components/    # Home, ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
@@ -47,7 +47,7 @@ RPM_Agent/
 │       │   └── tools/     # geocode_place, search_courses, get_weather ... 9개 도구
 │       ├── chat/          # POST /api/chat/stream (SSE)
 │       ├── course/        # 코스 데이터 (Supabase 또는 courses.json), GET /api/courses
-│       ├── geardrop/      # /api/gear-drops 신청·조회
+│       ├── geardrop/      # /api/gear-drops 신청·내 신청 목록
 │       ├── admin/         # /api/admin/gear-drops 관리자 API
 │       ├── weather/       # 기상청 예보·특보, 출몰시각
 │       ├── place/         # 카카오 장소 검색
@@ -144,7 +144,7 @@ npm run dev                    # http://localhost:3000
 
 #### 로그인과 관리자 (#122)
 
-회원가입·로그인은 Supabase Auth로 합니다. 카카오와 구글 두 가지이고, 처음 로그인하면 바로 가입됩니다. 비밀번호는 받지 않습니다. 기어 드롭 신청과 관리자 페이지만 로그인이 필요하고, 코스 추천과 신청 조회는 로그인 없이 됩니다.
+회원가입·로그인은 Supabase Auth로 합니다. 카카오와 구글 두 가지이고, 처음 로그인하면 바로 가입됩니다. 비밀번호는 받지 않습니다. 기어 드롭 신청, 내 신청 목록, 관리자 페이지만 로그인이 필요하고, 코스 추천은 로그인 없이 됩니다.
 
 1. **Supabase 테이블**: SQL Editor에서 [db/auth.sql](db/auth.sql)을 실행합니다. 가입한 사용자마다 `profiles`에 역할(`user`)이 생깁니다.
 2. **Supabase 주소 설정**: Authentication → URL Configuration
@@ -170,9 +170,9 @@ npm run dev                    # http://localhost:3000
 
 카카오·구글 로그인은 작은 창에서 진행해 보던 추천 결과가 그대로 남습니다. 브라우저가 팝업을 막으면 페이지 전체가 로그인 화면으로 넘어갔다 돌아옵니다.
 
-#### 내 신청 조회 (`/my-gear-drop`)
+#### 내 신청 (`/my-gear-drop`)
 
-러너가 신청번호(신청 완료 화면에 나오는 8자리)와 연락처로 신청 상태를 봅니다. 둘 다 맞아야 하고, 같은 IP에서 10분에 10번까지 조회할 수 있습니다.
+로그인한 러너가 자기 계정으로 낸 신청과 상태를 최근 것부터 봅니다. 신청번호(8자리)는 RPM에 취소·변경을 말할 때 씁니다.
 
 #### 신청 내역 삭제 (시연 후)
 
@@ -187,7 +187,7 @@ DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 �
 | 이름 | 용도 | 발급처 |
 | --- | --- | --- |
 | `VITE_API_BASE` | 서버 API 주소. 개발 중에는 비움(`/api` → Vite 프록시), 배포 때 `https://서버도메인/api` | — |
-| `VITE_CHAT_API_BASE` | 추천 스트림과 기어 드롭 신청·조회를 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
+| `VITE_CHAT_API_BASE` | 추천 스트림과 기어 드롭 신청·내 신청 목록을 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
 | `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 앱 → 플랫폼 키 → JavaScript 키. 그 키의 JavaScript SDK 도메인에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
 
 카카오 REST 키와 JavaScript 키는 같은 앱에서 나오지만, REST 키는 서버에만 둡니다.
@@ -217,7 +217,7 @@ python eval/run_eval.py
 
 ## 현재 상태
 
-- [x] 화면: 홈, 채팅·카드·지도·상세, 기어 드롭 신청·조회, 관리자 페이지, 즐겨찾기·공유
+- [x] 화면: 홈, 채팅·카드·지도·상세, 기어 드롭 신청·내 신청 목록, 관리자 페이지, 즐겨찾기·공유
 - [x] 에이전트 루프(Claude·Gemini), 도구 9개, 안전장치(호출 제한·중복 호출·특보 중단·코스 ID 검증·금지 표현)
 - [x] 공공데이터 CSV/GPX → courses.json 변환, AI 소개글 검수
 - [x] 기상청 단기예보·특보, 천문연구원 출몰시각, 카카오 로컬 API 연동
