@@ -96,7 +96,7 @@ class SearchCoursesToolTest {
         assertThat((int) r.get("count")).isEqualTo(34);   // 38개 중 섬 코스 4개 제외
         assertThat(list(r, "courses")).noneSatisfy(c -> assertThat(c).containsEntry("type", "ISLAND"));
         assertThat(list(r, "courses")).filteredOn(c -> "olle-7".equals(c.get("id"))).singleElement()
-                .satisfies(c -> assertThat(c).containsEntry("routeIncomplete", true).containsKey("notice"));
+                .satisfies(c -> assertThat(c).doesNotContainKey("routeIncomplete").containsKey("notice"));  // 우회 구간은 길찾기 경로로 채움 (#8)
         assertThat(list(r, "courses")).filteredOn(c -> "dulle-3".equals(c.get("id"))).singleElement()
                 .satisfies(c -> assertThat(c).containsKey("notice"));
     }
