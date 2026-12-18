@@ -5,7 +5,6 @@ import com.rpm.jejurun.config.DbConfig;
 import com.rpm.jejurun.config.RateLimiter;
 import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository;
-import com.jayway.jsonpath.JsonPath;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -21,7 +19,6 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -90,56 +87,6 @@ class GearDropControllerTest {
         for (int i = 0; i < GearDropController.MAX_SUBMITS; i++) assertThat(submit(mvc, BODY, "1")).isEqualTo(201);
         assertThat(submit(mvc, BODY, "1")).isEqualTo(429);
         assertThat(submit(mvc, BODY, "2")).as("다른 IP").isEqualTo(201);
-    }
-
-    private static MockHttpServletResponse lookup(MockMvc mvc, String number, String phone, String ip) throws Exception {
-        return mvc.perform(post("/api/gear-drops/lookup").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"number\": \"%s\", \"phone\": \"%s\"}".formatted(number, phone))
-                .with(r -> { r.setRemoteAddr(ip); return r; })).andReturn().getResponse();
-    }
-
-    @Test
-    void 조회도_같은_IP에서_10분에_10번을_넘으면_429() throws Exception {
-        MockMvc mvc = mvc(null);
-        assertThat(lookup(mvc, "", "010-0000-0000", "1").getStatus()).as("빈 신청번호").isEqualTo(400);
-        for (int i = 0; i < GearDropController.MAX_LOOKUPS; i++) {
-            assertThat(lookup(mvc, "ABCD1234", "010-0000-0000", "1").getStatus()).as("DB 없음").isEqualTo(503);
-        }
-        assertThat(lookup(mvc, "ABCD1234", "010-0000-0000", "1").getStatus()).isEqualTo(429);
-        assertThat(submit(mvc, BODY, "1")).as("신청 횟수와 따로 셈").isEqualTo(201);
-    }
-
-    @Test
-    @EnabledIfEnvironmentVariable(named = "TEST_DB_URL", matches = ".+")
-    void 신청번호와_연락처가_모두_맞아야_조회된다() throws Exception {
-        try (HikariDataSource ds = new DbConfig().dataSource(System.getenv("TEST_DB_URL"), "postgres", "test")) {
-            JdbcClient db = JdbcClient.create(ds);
-            db.sql(Files.readString(Path.of("../db/schema.sql"))).update();
-            db.sql("insert into courses values ('olle-14', 0, '{}', 'SRID=4326;LINESTRING(126 33, 127 33)'::geography) on conflict do nothing").update();
-            db.sql("delete from gear_drop_requests").update();
-            MockMvc mvc = mvc(db);
-            String submitted = mvc.perform(post("/api/gear-drops").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-            String number = JsonPath.read(submitted, "$.number");
-            assertThat(number).matches("[0-9A-F]{8}");
-
-            MockHttpServletResponse found = lookup(mvc, number, "010-0000-0000", "1");
-            assertThat(found.getStatus()).isEqualTo(200);
-            assertThat(found.getContentAsString(StandardCharsets.UTF_8)).contains("REQUESTED", "올레 14코스", "협재해수욕장")
-                    .as("이름과 연락처는 돌려주지 않음").doesNotContain("테스트", "010-0000-0000");
-            String typed = number.substring(0, 4).toLowerCase() + "-" + number.substring(4);
-            assertThat(lookup(mvc, typed, "010 0000 0000", "1").getStatus()).as("소문자, 하이픈").isEqualTo(200);
-
-            MockHttpServletResponse wrongPhone = lookup(mvc, number, "010-0000-0001", "1");
-            MockHttpServletResponse wrongNumber = lookup(mvc, "ZZZZZZZZ", "010-0000-0000", "1");
-            assertThat(wrongPhone.getStatus()).isEqualTo(404);
-            assertThat(wrongNumber.getStatus()).isEqualTo(404);
-            assertThat(wrongPhone.getErrorMessage()).as("무엇이 틀렸는지 구분되지 않음").isEqualTo(wrongNumber.getErrorMessage());
-
-            db.sql("update gear_drop_requests set phone = 'abc'").update();
-            assertThat(lookup(mvc, number, "xyz", "1").getStatus()).as("숫자 없는 연락처").isEqualTo(404);
-            db.sql("delete from gear_drop_requests").update();
-        }
     }
 
     @Test

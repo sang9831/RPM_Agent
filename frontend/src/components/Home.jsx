@@ -117,7 +117,7 @@ export default function Home({ onSend, favorites, onOpen, error, account }) {
             className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sea hover:underline underline-offset-4"
           >
             <PackageSearch className="w-3.5 h-3.5" />
-            내 기어 드롭 신청 조회
+            내 기어 드롭 신청
           </a>
         </p>
         <p className="mt-2">
