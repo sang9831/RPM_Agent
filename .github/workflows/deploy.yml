@@ -1,6 +1,7 @@
 # 배포 (#35)
 # - main push(또는 수동 실행): 이미지 2개(backend, web)를 amd64·arm64로 만들어 GHCR에 올리고,
 #   서버 정보(secrets)가 있으면 SSH로 서버에서 deploy.sh(blue-green 무중단)를 실행
+#   Render 배포 훅(secret)이 있으면 Render 백엔드를 이번 커밋 이미지로 배포 (화면은 Render가 main을 직접 빌드, render.yaml)
 # - develop·main으로 가는 PR: Dockerfile이 빌드되는지만 확인 (올리지 않음)
 name: Deploy
 
@@ -115,3 +116,25 @@ jobs:
           ssh_ "cd '$DEPLOY_PATH' && TAG='${{ github.sha }}' ./deploy.sh" || status=$?
           ssh_ "docker logout ghcr.io" > /dev/null || true
           exit $status
+
+  render:
+    name: Render 배포
+    needs: image
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      IMAGE: ghcr.io/sang9831/rpm-agent-backend:${{ github.sha }}
+    steps:
+      - name: 배포 훅이 없으면 건너뜀
+        if: env.HOOK == ''
+        run: echo "::notice::RENDER_DEPLOY_HOOK secret이 없어 Render 배포는 건너뜁니다 (docs/배포.md)"
+      - name: 이번 커밋 이미지로 배포 요청
+        if: env.HOOK != ''
+        run: |
+          # latest가 아니라 커밋 해시 태그를 지정 → 이번에 만든 이미지가 정확히 올라감.
+          # 요청만 보내고, 새 서버가 /api/health로 응답해야 Render가 교체함 (실패하면 옛 버전 유지)
+          img=$(python3 -c 'import os,urllib.parse;print(urllib.parse.quote(os.environ["IMAGE"],safe=""))')
+          curl -fsS -X POST "${HOOK}&imgURL=${img}" -o /dev/null
+          echo "Render에 배포를 요청했어요: $IMAGE"
