@@ -28,7 +28,11 @@ export default function MyGearDrop() {
   useEffect(() => {
     setMine(null);
     setLogin(false); // 로그인하면 로그인 창을 닫음
-    if (auth.user) Api.fetchMyGearDrops().then(setMine, () => setMine("error"));
+    if (!auth.user) return;
+    // 관리자는 신청 관리만 함: 첫 화면(관리자 화면)으로 보냄
+    Api.fetchMe()
+      .then((me) => (me.admin ? location.replace("/") : Api.fetchMyGearDrops().then(setMine)))
+      .catch(() => setMine("error"));
   }, [auth.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
