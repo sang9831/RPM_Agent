@@ -19,6 +19,9 @@ services:
       # CPU가 적어서 JIT를 1단계까지만 써 켜지는 시간을 줄임
       - key: JAVA_TOOL_OPTIONS
         value: "-Xmx256m -Xss512k -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+      # 반복 요청 제한에 쓸 사용자 IP. Render 앞단 프록시가 요청마다 달라 이 헤더(진짜 IP로 덮어써 줌)로 셈 (#35)
+      - key: CLIENT_IP_HEADER
+        value: True-Client-IP
       # 아래는 대시보드에서 직접 넣는 값 (backend/.env와 같은 값)
       - key: FRONTEND_ORIGIN
         sync: false
@@ -62,6 +65,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       # 추천 스트림은 백엔드로 직접 (재작성을 거치면 진행 단계가 끝에 한꺼번에 옴). 백엔드 FRONTEND_ORIGIN이 화면 주소여야 함
+      # 기어 드롭 신청·조회도 이 주소로 (재작성을 거치면 사용자 IP가 안 보여 반복 요청 제한이 안 됨)
       - key: VITE_CHAT_API_BASE
         value: https://rpm-agent-api.onrender.com/api
       # 카카오맵 JavaScript 키 (도메인 제한을 건 공개 키, 빌드에 들어감)

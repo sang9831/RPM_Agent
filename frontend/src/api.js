@@ -1,8 +1,8 @@
 // 서버 API 호출
 import { API_BASE, CHAT_API_BASE } from "./config.js";
 
-async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
+async function request(path, options = {}, base = API_BASE) {
+  const res = await fetch(`${base}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
@@ -60,13 +60,14 @@ export function fetchRpm() {
   return request("/rpm");
 }
 
+// 신청·조회도 백엔드로 직접: 재작성을 거치면 모두 Render 프록시 IP로 보여 반복 요청 제한이 사람별로 안 됨 (#35)
 export function submitGearDrop(payload) {
-  return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) });
+  return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) }, CHAT_API_BASE);
 }
 
 /** 내 신청 조회 (#94). 연락처가 주소에 남지 않게 POST */
 export function lookupGearDrop(number, phone) {
-  return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) });
+  return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) }, CHAT_API_BASE);
 }
 
 // ---- 관리자 (#93). 로그인은 세션 쿠키, 바꾸는 요청에는 서버가 쿠키로 준 CSRF 토큰을 헤더로 돌려보냄 ----
