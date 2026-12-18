@@ -103,6 +103,7 @@ class AdminTest {
         assertThat(post("/api/admin/gear-drops/delete", null, "{\"ids\":[]}").statusCode()).isEqualTo(401);
         assertThat(get("/api/me", null).statusCode()).isEqualTo(401);
         assertThat(post("/api/gear-drops", null, "{}").statusCode()).as("기어 드롭 신청").isEqualTo(401);
+        assertThat(get("/api/gear-drops/mine", null).statusCode()).as("내 신청 목록").isEqualTo(401);
         assertThat(get("/api/courses", null).statusCode()).isEqualTo(200);
         assertThat(post("/api/gear-drops/lookup", null, "{}").statusCode()).as("신청 조회는 그대로").isEqualTo(400);
         assertThat(get("/api/me", "fake-token").statusCode()).as("잘못된 토큰").isEqualTo(401);
@@ -112,6 +113,7 @@ class AdminTest {
     void 일반_사용자는_신청할_수_있지만_관리자_API는_403() throws Exception {
         assertThat(get("/api/me", "user-token").body()).contains(USER_ID, "user@test.kr", "\"admin\":false");
         assertThat(post("/api/gear-drops", "user-token", "{}").statusCode()).as("입력 검사까지 감").isEqualTo(400);
+        assertThat(get("/api/gear-drops/mine", "user-token").statusCode()).as("내 신청 목록").isNotIn(401, 403);
         assertThat(get("/api/admin/gear-drops", "user-token").statusCode()).isEqualTo(403);
         assertThat(post("/api/admin/gear-drops/delete", "user-token", "{\"ids\":[]}").statusCode()).isEqualTo(403);
     }
@@ -142,6 +144,9 @@ class AdminTest {
         sql.sql("delete from gear_drop_requests").update();
         assertThat(post("/api/gear-drops", "user-token", BODY).statusCode()).isEqualTo(201);
         assertThat(sql.sql("select user_id::text from gear_drop_requests").query(String.class).single()).as("신청한 사람").isEqualTo(USER_ID);
+        assertThat(get("/api/gear-drops/mine", "user-token").body()).as("내 신청 목록").contains("올레 14코스", "REQUESTED")
+                .doesNotContain("테스트", "010-0000-0000");
+        assertThat(get("/api/gear-drops/mine", "admin-token").body()).as("다른 사람의 신청은 안 보임").isEqualTo("[]");
 
         assertThat(get("/api/admin/gear-drops", "admin-token").body()).contains("올레 14코스", "로드 러닝화 · 250mm", "2026-12-18T08:00", "REQUESTED", "010-0000-0000");
         String id = sql.sql("select id::text from gear_drop_requests").query(String.class).single();

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -43,7 +44,13 @@ public class GearDropController {
         return service.submit(request, UUID.fromString(jwt.getSubject()));
     }
 
-    /** 내 신청 조회 (#94). 연락처가 주소나 접속 기록에 남지 않게 POST로 받음 */
+    /** 로그인한 사람의 신청 목록 (#122, SecurityConfig에서 로그인 필요) */
+    @GetMapping("/mine")
+    public List<GearDropService.Mine> mine(@AuthenticationPrincipal Jwt jwt) {
+        return service.findMine(UUID.fromString(jwt.getSubject()));
+    }
+
+    /** 신청번호·연락처로 조회 (#94). 연락처가 주소나 접속 기록에 남지 않게 POST로 받음 */
     @PostMapping("/lookup")
     public GearDropService.Found lookup(@Valid @RequestBody Lookup lookup, HttpServletRequest http) {
         if (!lookupLimiter.tryAcquire(ClientIp.of(http))) {

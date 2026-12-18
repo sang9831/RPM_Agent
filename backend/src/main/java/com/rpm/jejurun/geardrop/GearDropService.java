@@ -54,6 +54,10 @@ public class GearDropService {
                         String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt,
                         String contact) {}
 
+    /** 로그인한 사람의 신청 (#122). 신청번호를 함께 돌려주고, 이름과 연락처는 돌려주지 않음 */
+    public record Mine(String number, Status status, LocalDateTime createdAt, String courseName, List<String> items,
+                       String deliveryPlace, LocalDateTime deliveryAt, String pickupPlace, LocalDateTime pickupAt) {}
+
     private final RpmDataRepository rpm;
     private final CourseRepository courses;
     private final JdbcClient db;        // DB 설정이 없으면 null
@@ -113,6 +117,20 @@ public class GearDropService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "맞는 신청이 없어요"));
         } catch (DataAccessException e) {
             log.error("기어 드롭 신청 조회 실패: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "신청을 조회하지 못했어요");
+        }
+    }
+
+    /** 그 사람이 로그인해서 낸 신청, 최근 것부터 (#122) */
+    public List<Mine> findMine(UUID userId) {
+        try {
+            return requireDb().sql("select * from gear_drop_requests where user_id = :userId order by created_at desc")
+                    .param("userId", userId).query(this::saved).list().stream()
+                    .map(s -> new Mine(s.id().toString().substring(0, 8).toUpperCase(), s.status(), s.createdAt(), s.courseName(),
+                            s.items(), s.deliveryPlace(), s.deliveryAt(), s.pickupPlace(), s.pickupAt()))
+                    .toList();
+        } catch (DataAccessException e) {
+            log.error("내 기어 드롭 신청 조회 실패: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "신청을 조회하지 못했어요");
         }
     }
