@@ -44,14 +44,9 @@ export default function MyGearDrop() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="px-6 py-3.5 max-[800px]:px-4 border-b border-border bg-card flex items-center justify-between gap-3">
-        <h1 className="m-0 text-lg sm:text-xl font-extrabold tracking-tight text-sea flex items-center gap-2">
-          <span className="inline-flex items-center" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-sea" />
-            <span className="w-2 h-2 rounded-full bg-tangerine -ml-0.5 mt-1.5 ring-2 ring-card" />
-            <span className="w-2 h-2 rounded-full bg-forest -ml-0.5 -mt-1 ring-2 ring-card" />
-          </span>
-          뛰멍쉬멍
+      <header className="px-6 py-2 max-[800px]:px-4 border-b border-border bg-card flex items-center justify-between gap-3">
+        <h1 className="m-0 flex items-center shrink-0">
+          <img src="/logo-jeju.png" alt="뛰멍쉬멍" className="h-9 sm:h-10 w-auto object-contain select-none" />
         </h1>
         <a href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
           <ArrowLeft className="w-3.5 h-3.5" />
