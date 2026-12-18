@@ -7,12 +7,17 @@ import com.rpm.jejurun.course.CourseRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository;
 import com.jayway.jsonpath.JsonPath;
 import com.zaxxer.hikari.HikariDataSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -49,10 +54,19 @@ class GearDropControllerTest {
         rpm.load();
         courses = new CourseRepository(PROPS);
         courses.load();
+        // 로그인 확인은 AdminTest에서. 여기서는 로그인한 사용자 한 명으로 둠 (#122)
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(
+                Jwt.withTokenValue("t").header("alg", "ES256").subject("11111111-1111-1111-1111-111111111111").build()));
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     private MockMvc mvc(JdbcClient db) {
-        return MockMvcBuilders.standaloneSetup(new GearDropController(new GearDropService(rpm, courses, db))).build();
+        return MockMvcBuilders.standaloneSetup(new GearDropController(new GearDropService(rpm, courses, db)))
+                .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver()).build();
     }
 
     private static int submit(MockMvc mvc, String body, String ip) throws Exception {

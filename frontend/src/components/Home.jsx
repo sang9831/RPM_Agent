@@ -4,7 +4,7 @@ import { EXAMPLES } from "../lib/examples.js";
 import { Button } from "./ui/button.jsx";
 
 /** 첫 화면: 가운데 입력창 하나, 전송 버튼, 예시 문장 버튼 3개, 즐겨찾기. 보내면 추천 화면으로 넘어감 */
-export default function Home({ onSend, favorites, onOpen, error }) {
+export default function Home({ onSend, favorites, onOpen, error, account }) {
   const [text, setText] = useState("");
 
   function submit(e) {
@@ -18,6 +18,8 @@ export default function Home({ onSend, favorites, onOpen, error }) {
         aria-hidden="true"
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-80 w-[42rem] rounded-full bg-[#24b4b8]/12 blur-3xl"
       />
+
+      {account && <div className="absolute top-4 right-4 z-20 max-[800px]:top-3 max-[800px]:right-3">{account}</div>}
 
       <div className="relative z-10 w-full max-w-2xl text-center">
         <div className="flex justify-center mb-3">
@@ -116,6 +118,11 @@ export default function Home({ onSend, favorites, onOpen, error }) {
           >
             <PackageSearch className="w-3.5 h-3.5" />
             내 기어 드롭 신청 조회
+          </a>
+        </p>
+        <p className="mt-2">
+          <a href="/privacy" className="text-[11px] text-muted-foreground hover:underline underline-offset-4">
+            개인정보처리방침
           </a>
         </p>
       </div>

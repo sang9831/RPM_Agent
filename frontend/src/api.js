@@ -1,13 +1,25 @@
 // 서버 API 호출
 import { API_BASE, CHAT_API_BASE } from "./config.js";
+import { accessToken } from "./lib/auth.js";
 
 async function request(path, options = {}, base = API_BASE) {
   const res = await fetch(`${base}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
-  return res.json();
+  return res.status === 204 ? null : res.json();
+}
+
+/** 로그인이 필요한 요청 (#122): Supabase 로그인 토큰을 붙임 */
+async function authed(path, options = {}, base = API_BASE) {
+  const token = await accessToken();
+  return request(path, { ...options, headers: { ...(token && { Authorization: `Bearer ${token}` }) } }, base);
+}
+
+/** 로그인한 사용자 { id, email, admin } */
+export function fetchMe() {
+  return authed("/me");
 }
 
 /**
@@ -61,8 +73,9 @@ export function fetchRpm() {
 }
 
 // 신청·조회도 백엔드로 직접: 재작성을 거치면 모두 Render 프록시 IP로 보여 반복 요청 제한이 사람별로 안 됨 (#35)
+// 로그인해야 신청할 수 있음 (#122)
 export function submitGearDrop(payload) {
-  return request("/gear-drops", { method: "POST", body: JSON.stringify(payload) }, CHAT_API_BASE);
+  return authed("/gear-drops", { method: "POST", body: JSON.stringify(payload) }, CHAT_API_BASE);
 }
 
 /** 내 신청 조회 (#94). 연락처가 주소에 남지 않게 POST */
@@ -70,38 +83,16 @@ export function lookupGearDrop(number, phone) {
   return request("/gear-drops/lookup", { method: "POST", body: JSON.stringify({ number, phone }) }, CHAT_API_BASE);
 }
 
-// ---- 관리자 (#93). 로그인은 세션 쿠키, 바꾸는 요청에는 서버가 쿠키로 준 CSRF 토큰을 헤더로 돌려보냄 ----
-
-async function adminRequest(path, options = {}) {
-  const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
-  const res = await fetch(`${API_BASE}/admin${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...(token && { "X-XSRF-TOKEN": token }), ...options.headers },
-  });
-  if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
-  return res.status === 204 ? null : res.json();
-}
-
-export function adminLogin(username, password) {
-  return adminRequest("/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ username, password }).toString(),
-  });
-}
-
-export function adminLogout() {
-  return adminRequest("/logout", { method: "POST" });
-}
+// ---- 관리자 (#93). admin 역할로 로그인한 사용자만 (#122) ----
 
 export function fetchGearDrops() {
-  return adminRequest("/gear-drops");
+  return authed("/admin/gear-drops");
 }
 
 export function changeGearDropStatus(id, status) {
-  return adminRequest(`/gear-drops/${id}/status`, { method: "POST", body: JSON.stringify({ status }) });
+  return authed(`/admin/gear-drops/${id}/status`, { method: "POST", body: JSON.stringify({ status }) });
 }
 
 export function deleteGearDrops(ids) {
-  return adminRequest("/gear-drops/delete", { method: "POST", body: JSON.stringify({ ids }) });
+  return authed("/admin/gear-drops/delete", { method: "POST", body: JSON.stringify({ ids }) });
 }

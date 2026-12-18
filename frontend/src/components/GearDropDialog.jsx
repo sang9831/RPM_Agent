@@ -92,6 +92,8 @@ export default function GearDropDialog({ pick, pace, catalog, gear: suggestion, 
       setError(
         err.status === 429
           ? "신청을 여러 번 보냈어요. 10분 뒤에 다시 시도해 주세요."
+          : err.status === 401
+          ? "로그인이 풀렸어요. 다시 로그인한 뒤 신청해 주세요."
           : "신청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
       );
     } finally {

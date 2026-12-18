@@ -37,9 +37,8 @@ services:
         sync: false
       - key: SUPABASE_DB_PASSWORD
         sync: false
-      - key: ADMIN_USERNAME
-        sync: false
-      - key: ADMIN_PASSWORD_HASH
+      # 로그인 토큰을 확인할 Supabase 프로젝트 주소 (#122). README "로그인과 관리자"
+      - key: SUPABASE_URL
         sync: false
 
   # 화면: Render가 main을 직접 빌드. CI가 통과한 커밋만 배포
@@ -52,7 +51,7 @@ services:
     staticPublishPath: dist
     autoDeployTrigger: checksPass
     routes:
-      # /api는 백엔드로 넘김 → 화면과 API가 같은 주소라 CORS·관리자 쿠키(SameSite=Strict) 문제가 없음.
+      # /api는 백엔드로 넘김 → 화면과 API가 같은 주소라 CORS 문제가 없음.
       # 백엔드 주소가 다르게 만들어졌으면 여기를 고칠 것
       - type: rewrite
         source: /api/*
@@ -70,4 +69,9 @@ services:
         value: https://rpm-agent-api.onrender.com/api
       # 카카오맵 JavaScript 키 (도메인 제한을 건 공개 키, 빌드에 들어감)
       - key: VITE_KAKAO_JS_KEY
+        sync: false
+      # Supabase 로그인 (#122). Project URL과 anon(public) 키 (공개용, 빌드에 들어감)
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
         sync: false

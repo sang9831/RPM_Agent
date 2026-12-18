@@ -12,7 +12,9 @@
 - **구간 자르기**: 긴 올레 코스에서 원하는 거리만큼 GPX 구간을 잘라 지도에 표시, 페이스 기준 예상 시간 안내
 - **날씨·일몰 반영**: 기상청 단기예보·특보, 천문연구원 출몰시각. 특보면 추천을 멈추고 안내만
 - **러닝 스테이션·기어 드롭**: 코스 근처 RPM 스테이션 안내, 짐 맡기기 신청(장소 검색 포함), 신청번호로 내 신청 조회
-- **관리자 페이지**: 기어 드롭 신청 확인·확정·취소·삭제 (Argon2id 로그인)
+- **회원가입·로그인**: 카카오, 구글, 이메일 (Supabase Auth). 기어 드롭 신청은 로그인 후
+- **관리자 페이지**: 기어 드롭 신청 확인·확정·취소·삭제 (`admin` 역할 계정만)
+- **개인정보처리방침**: `/privacy`
 - **즐겨찾기·공유 링크**: 구간까지 그대로 여는 링크, 장비 사이즈 저장
 - **AI 코스 소개글**: 38개 코스 소개글을 검수해 상세 화면에 표시
 
@@ -39,7 +41,6 @@ RPM_Agent/
 │       ├── lib/           # 주의 문구, 페이스, 구간, 즐겨찾기 저장 등
 │       └── components/    # Home, ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
 ├── backend/               # 서버 (Spring Boot)
-│   ├── scripts/hash_password.py   # 관리자 비밀번호 해시 만들기
 │   └── src/main/java/com/rpm/jejurun/
 │       ├── agent/         # 에이전트 루프, 도구 레지스트리, 안전장치, 소개 문구
 │       │   ├── llm/       # Claude·Gemini 클라이언트
@@ -126,7 +127,7 @@ npm run dev                    # http://localhost:3000
 | `FRONTEND_ORIGIN` | 선택 (기본 `http://localhost:3000`) | CORS 허용 화면 주소. 배포 때 화면 주소로 | — |
 | `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
 | `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 선택 (없으면 `courses.json`) | 코스 데이터 DB (PostgreSQL + PostGIS). 아래 "DB 연결" 참고 | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | 선택 (없으면 로그인 불가) | 관리자 페이지 계정. 아래 "관리자 페이지" 참고 | 직접 정함 |
+| `SUPABASE_URL` | 로그인 (없으면 로그인 불가) | 로그인 토큰을 확인할 Supabase 프로젝트 주소. 아래 "로그인과 관리자" 참고 | Supabase → Project Settings → API의 Project URL |
 | `CLIENT_IP_HEADER` | 선택 | 반복 요청 제한에 쓸 사용자 IP 헤더. 비우면 접속 주소. Render에서는 `True-Client-IP` ([docs/배포.md](docs/배포.md)). 프록시가 덮어써 주지 않는 곳에서 넣으면 가짜 IP로 제한을 피할 수 있음 | — |
 
 #### DB 연결 (Supabase)
@@ -141,19 +142,33 @@ npm run dev                    # http://localhost:3000
 
 화면은 DB에 직접 접속하지 않습니다. 모든 테이블에 RLS를 켜서 Supabase 공개 API로도 읽을 수 없습니다.
 
-#### 관리자 페이지 (`/admin`)
+#### 로그인과 관리자 (#122)
 
-기어 드롭 신청을 보고 확정·취소·삭제합니다. 계정은 하나이고 등록 화면은 없습니다.
+회원가입·로그인은 Supabase Auth로 합니다. 카카오, 구글, 이메일(서비스 자체 가입) 세 가지이고, 비밀번호는 우리 서버에 저장하지 않습니다. 기어 드롭 신청과 관리자 페이지만 로그인이 필요하고, 코스 추천과 신청 조회는 로그인 없이 됩니다.
 
-1. 비밀번호를 해시(Argon2id)로 바꿉니다. 비밀번호는 12자 이상이고, 입력해도 화면에 보이지 않습니다.
+1. **Supabase 테이블**: SQL Editor에서 [db/auth.sql](db/auth.sql)을 실행합니다. 가입한 사용자마다 `profiles`에 역할(`user`)이 생깁니다.
+2. **Supabase 주소 설정**: Authentication → URL Configuration
+   - Site URL: 화면 주소 (예: `https://rpm-agent-j5yz.onrender.com`)
+   - Redirect URLs: `https://rpm-agent-j5yz.onrender.com/**`, `http://localhost:3000/**`
+3. **이메일 가입**: Authentication → Sign In / Providers → Email을 켜고 "Confirm email"을 켭니다. 기본 메일 발송은 시간당 몇 통으로 제한되므로, 실제로 쓰려면 Custom SMTP를 넣습니다.
+4. **카카오**: [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션. Supabase는 카카오에 이메일 동의를 항상 요청하므로, 앱을 **개인 개발자 비즈 앱**으로 전환(앱 아이콘 등록 → 카카오비즈니스 약관 동의·본인인증)하고 카카오계정(이메일)을 필수 동의로 켭니다
+   - 카카오 로그인 → 활성화 ON, Redirect URI에 `https://PROJECT_ID.supabase.co/auth/v1/callback`
+   - 카카오 로그인 → 보안 → Client Secret 만들고 활성화
+   - 동의항목: 닉네임(필수), 프로필 사진(선택), 카카오계정(이메일, 필수)
+   - Supabase Providers → Kakao에 REST API 키(Client ID)와 Client Secret을 넣고 켭니다
+5. **구글**: [Google Cloud Console](https://console.cloud.google.com/) → API 및 서비스
+   - OAuth 동의 화면을 만들고, 사용자 인증 정보 → OAuth 클라이언트 ID(웹 애플리케이션)
+   - 승인된 리디렉션 URI에 `https://PROJECT_ID.supabase.co/auth/v1/callback`
+   - Supabase Providers → Google에 클라이언트 ID와 Secret을 넣고 켭니다
+6. **환경변수**: 서버에 `SUPABASE_URL`, 화면에 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`(Project Settings → API의 anon public 키). service_role 키는 어디에도 넣지 않습니다.
+7. **관리자 지정**: 관리자로 쓸 계정으로 한 번 로그인한 뒤 SQL Editor에서 실행합니다. 그 계정으로 로그인하면 첫 화면이 채팅 대신 기어 드롭 신청 내역으로 바뀝니다 (`/admin`도 같음).
+   ```sql
+   update public.profiles set role = 'admin' where email = '관리자@이메일';
    ```
-   python -m pip install argon2-cffi
-   python backend/scripts/hash_password.py
-   ```
-2. 나온 `ADMIN_PASSWORD_HASH=...` 줄과 `ADMIN_USERNAME=아이디`를 서버 `.env`에 넣고 서버를 다시 시작합니다.
-3. `http://localhost:3000/admin`에서 로그인합니다. 비밀번호를 바꿀 때도 같은 순서입니다.
 
-화면과 서버 주소(도메인)가 같아야 로그인이 유지됩니다. 이름과 연락처가 나오므로 HTTPS가 아닌 주소로 외부에 열지 않습니다.
+구글 앱을 "프로덕션"으로 게시하려면 브랜딩에 홈페이지(`https://rpm-agent-j5yz.onrender.com`)와 개인정보처리방침(`/privacy`) 주소가 필요합니다. 게시 전에는 테스트 사용자로 등록한 계정만 구글로 로그인할 수 있습니다.
+
+카카오·구글 로그인은 작은 창에서 진행해 보던 추천 결과가 그대로 남습니다. 브라우저가 팝업을 막으면 페이지 전체가 로그인 화면으로 넘어갔다 돌아옵니다.
 
 #### 내 신청 조회 (`/my-gear-drop`)
 
