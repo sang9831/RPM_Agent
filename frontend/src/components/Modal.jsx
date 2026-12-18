@@ -28,7 +28,7 @@ export default function Modal({ open, label, onClose, children }) {
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className="shadcn-dialog w-[min(540px,92vw)] max-h-[88vh] m-auto border border-border rounded-2xl bg-card text-card-foreground p-6 shadow-2xl outline-0 overflow-y-auto"
       tabIndex={-1}
       aria-label={label}
       onCancel={(e) => {
