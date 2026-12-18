@@ -1,10 +1,10 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.config.AppProperties;
-import com.rpm.jejurun.config.EstimateProperties;
-import com.rpm.jejurun.course.CourseRepository;
-import com.rpm.jejurun.course.GeoUtils;
-import com.rpm.jejurun.weather.SunTimesService;
+import com.rpm.jejurun.config.properties.AppProperties;
+import com.rpm.jejurun.config.properties.EstimateProperties;
+import com.rpm.jejurun.course.repository.CourseRepository;
+import com.rpm.jejurun.course.util.GeoUtils;
+import com.rpm.jejurun.weather.service.SunTimesService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

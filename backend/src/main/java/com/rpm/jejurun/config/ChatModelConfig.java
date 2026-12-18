@@ -1,5 +1,6 @@
 package com.rpm.jejurun.config;
 
+import com.rpm.jejurun.config.properties.AppProperties;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.rpm.jejurun.agent.llm.AnthropicChatModel;

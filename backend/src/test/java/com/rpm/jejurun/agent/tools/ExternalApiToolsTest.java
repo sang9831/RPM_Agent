@@ -1,9 +1,9 @@
 package com.rpm.jejurun.agent.tools;
 
 import com.rpm.jejurun.place.PlaceSearchService;
-import com.rpm.jejurun.weather.SunTimesService;
-import com.rpm.jejurun.weather.WeatherService;
-import com.rpm.jejurun.weather.WeatherWarningService;
+import com.rpm.jejurun.weather.service.SunTimesService;
+import com.rpm.jejurun.weather.service.WeatherService;
+import com.rpm.jejurun.weather.service.WeatherWarningService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;

@@ -3,7 +3,7 @@ package com.rpm.jejurun.rpm;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
-import com.rpm.jejurun.config.AppProperties;
+import com.rpm.jejurun.config.properties.AppProperties;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Repository;
 
