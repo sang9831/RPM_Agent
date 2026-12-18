@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { JEJU_CENTER, KAKAO_JS_KEY } from "../config.js";
 
-const COLORS = ["#1f6f8b", "#e07a2f", "#3a7d44"];
+const COLORS = ["#147D8C", "#EA6A0B", "#52942B"];
 
 let sdkPromise = null;
-function loadKakaoSdk() {
+export function loadKakaoSdk() {
   if (!sdkPromise) {
     sdkPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
+      script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false&libraries=services`;
       script.onload = () => window.kakao.maps.load(() => resolve(window.kakao));
       script.onerror = () => {
         sdkPromise = null;
@@ -170,8 +170,8 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
   else if (error) notice = error;
 
   return (
-    <div ref={boxRef} className="map">
-      {notice && <p className="map-notice">{notice}</p>}
+    <div ref={boxRef} className="w-full h-full bg-[#dfe8ea]">
+      {notice && <p className="m-0 p-4 text-sm text-muted-foreground">{notice}</p>}
     </div>
   );
 }
