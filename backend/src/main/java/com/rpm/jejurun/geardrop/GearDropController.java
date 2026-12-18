@@ -1,5 +1,6 @@
 package com.rpm.jejurun.geardrop;
 
+import com.rpm.jejurun.config.ClientIp;
 import com.rpm.jejurun.config.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,7 +32,7 @@ public class GearDropController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public GearDropService.Submitted submit(@Valid @RequestBody GearDropRequest request, HttpServletRequest http) {
-        if (!limiter.tryAcquire(http.getRemoteAddr())) {
+        if (!limiter.tryAcquire(ClientIp.of(http))) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "신청을 너무 자주 보냈어요");
         }
         return service.submit(request);
@@ -40,7 +41,7 @@ public class GearDropController {
     /** 내 신청 조회 (#94). 연락처가 주소나 접속 기록에 남지 않게 POST로 받음 */
     @PostMapping("/lookup")
     public GearDropService.Found lookup(@Valid @RequestBody Lookup lookup, HttpServletRequest http) {
-        if (!lookupLimiter.tryAcquire(http.getRemoteAddr())) {
+        if (!lookupLimiter.tryAcquire(ClientIp.of(http))) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "조회를 너무 자주 했어요");
         }
         return service.find(lookup.number(), lookup.phone());

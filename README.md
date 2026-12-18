@@ -96,6 +96,7 @@ npm run dev                    # http://localhost:3000
 | `DATA_DIR` | 선택 (기본 `../data`) | `courses.json`·`rpm.sample.json`이 있는 폴더 | — |
 | `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | 선택 (없으면 `courses.json`) | 코스 데이터 DB (PostgreSQL + PostGIS). 아래 "DB 연결" 참고 | [Supabase](https://supabase.com/) → 프로젝트 → Connect |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | 선택 (없으면 로그인 불가) | 관리자 페이지 계정. 아래 "관리자 페이지" 참고 | 직접 정함 |
+| `CLIENT_IP_HEADER` | 선택 | 반복 요청 제한에 쓸 사용자 IP 헤더. 비우면 접속 주소. Render에서는 `True-Client-IP` ([docs/배포.md](docs/배포.md)). 프록시가 덮어써 주지 않는 곳에서 넣으면 가짜 IP로 제한을 피할 수 있음 | — |
 
 #### DB 연결 (Supabase)
 
@@ -140,7 +141,7 @@ DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 �
 | 이름 | 용도 | 발급처 |
 | --- | --- | --- |
 | `VITE_API_BASE` | 서버 API 주소. 개발 중에는 비움(`/api` → Vite 프록시), 배포 때 `https://서버도메인/api` | — |
-| `VITE_CHAT_API_BASE` | 추천 스트림만 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
+| `VITE_CHAT_API_BASE` | 추천 스트림과 기어 드롭 신청·조회를 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
 | `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 앱 → 플랫폼 키 → JavaScript 키. 그 키의 JavaScript SDK 도메인에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
 
 카카오 REST 키와 JavaScript 키는 같은 앱에서 나오지만, REST 키는 서버에만 둡니다.
