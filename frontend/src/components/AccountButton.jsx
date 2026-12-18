@@ -14,7 +14,7 @@ export default function AccountButton({ user, onLogin }) {
       </Button>
     );
   }
-  // 카카오·구글은 닉네임과 사진을 주고, 이메일로 가입한 회원은 이메일 앞부분을 이름으로 씀
+  // 카카오·구글이 주는 닉네임과 사진. 없으면 이메일 앞부분과 첫 글자
   const meta = user.user_metadata ?? {};
   const name = meta.name || meta.full_name || meta.nickname || user.email?.split("@")[0] || "회원";
   return (

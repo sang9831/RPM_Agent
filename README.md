@@ -12,7 +12,7 @@
 - **구간 자르기**: 긴 올레 코스에서 원하는 거리만큼 GPX 구간을 잘라 지도에 표시, 페이스 기준 예상 시간 안내
 - **날씨·일몰 반영**: 기상청 단기예보·특보, 천문연구원 출몰시각. 특보면 추천을 멈추고 안내만
 - **러닝 스테이션·기어 드롭**: 코스 근처 RPM 스테이션 안내, 짐 맡기기 신청(장소 검색 포함), 신청번호로 내 신청 조회
-- **회원가입·로그인**: 카카오, 구글, 이메일 (Supabase Auth). 기어 드롭 신청은 로그인 후
+- **회원가입·로그인**: 카카오, 구글 (Supabase Auth). 기어 드롭 신청은 로그인 후
 - **관리자 페이지**: 기어 드롭 신청 확인·확정·취소·삭제 (`admin` 역할 계정만)
 - **개인정보처리방침**: `/privacy`
 - **즐겨찾기·공유 링크**: 구간까지 그대로 여는 링크, 장비 사이즈 저장
@@ -144,13 +144,13 @@ npm run dev                    # http://localhost:3000
 
 #### 로그인과 관리자 (#122)
 
-회원가입·로그인은 Supabase Auth로 합니다. 카카오, 구글, 이메일(서비스 자체 가입) 세 가지이고, 비밀번호는 우리 서버에 저장하지 않습니다. 기어 드롭 신청과 관리자 페이지만 로그인이 필요하고, 코스 추천과 신청 조회는 로그인 없이 됩니다.
+회원가입·로그인은 Supabase Auth로 합니다. 카카오와 구글 두 가지이고, 처음 로그인하면 바로 가입됩니다. 비밀번호는 받지 않습니다. 기어 드롭 신청과 관리자 페이지만 로그인이 필요하고, 코스 추천과 신청 조회는 로그인 없이 됩니다.
 
 1. **Supabase 테이블**: SQL Editor에서 [db/auth.sql](db/auth.sql)을 실행합니다. 가입한 사용자마다 `profiles`에 역할(`user`)이 생깁니다.
 2. **Supabase 주소 설정**: Authentication → URL Configuration
    - Site URL: 화면 주소 (예: `https://rpm-agent-j5yz.onrender.com`)
    - Redirect URLs: `https://rpm-agent-j5yz.onrender.com/**`, `http://localhost:3000/**`
-3. **이메일 가입**: Authentication → Sign In / Providers → Email을 켜고 "Confirm email"을 켭니다. 기본 메일 발송은 시간당 몇 통으로 제한되므로, 실제로 쓰려면 Custom SMTP를 넣습니다.
+3. **이메일 가입은 끕니다**: Authentication → Sign In / Providers → Email을 끕니다. Supabase 기본 메일은 인증 메일을 시간당 몇 통, 프로젝트 팀원 주소로만 보내서 일반 사용자는 가입할 수 없습니다. 이메일 가입을 쓰려면 Custom SMTP를 넣어야 합니다.
 4. **카카오**: [Kakao Developers](https://developers.kakao.com/) → 내 애플리케이션. Supabase는 카카오에 이메일 동의를 항상 요청하므로, 앱을 **개인 개발자 비즈 앱**으로 전환(앱 아이콘 등록 → 카카오비즈니스 약관 동의·본인인증)하고 카카오계정(이메일)을 필수 동의로 켭니다
    - 카카오 로그인 → 활성화 ON, Redirect URI에 `https://PROJECT_ID.supabase.co/auth/v1/callback`
    - 카카오 로그인 → 보안 → Client Secret 만들고 활성화

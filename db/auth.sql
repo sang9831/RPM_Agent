@@ -11,7 +11,7 @@ create table if not exists public.profiles (
 -- 공개 API로는 못 읽게 정책 없이 RLS만 켬. 서버는 테이블 소유자로 접속해 영향 없음
 alter table public.profiles enable row level security;
 
--- 가입하면(카카오·구글·이메일 모두) profiles에 user로 한 줄 추가
+-- 가입하면(카카오·구글) profiles에 user로 한 줄 추가
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql

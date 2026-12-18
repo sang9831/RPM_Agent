@@ -22,13 +22,11 @@ export async function accessToken() {
 }
 
 /**
- * 로그인 상태. recovery는 비밀번호 재설정 메일의 링크로 들어온 상태 (새 비밀번호를 받아야 함).
- * 카카오·구글은 작은 창에서 로그인하므로, 그 창이 저장한 로그인을 storage 이벤트로 받아 옴
+ * 로그인 상태. 카카오·구글은 작은 창에서 로그인하므로, 그 창이 저장한 로그인을 storage 이벤트로 받아 옴
  */
 export function useAuth() {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(!supabase);
-  const [recovery, setRecovery] = useState(false);
   const [failed] = useState(() => Boolean(supabase) && !isAuthPopup() && oauthFailed());
 
   useEffect(() => {
@@ -39,10 +37,7 @@ export function useAuth() {
       // 로그인하고 돌아온 주소(?auth=popup, 에러)를 지워 새로고침·공유 때 남지 않게 함
       if (location.search.includes("auth=popup") || failed) history.replaceState(null, "", location.pathname);
     });
-    const { data } = supabase.auth.onAuthStateChange((event, s) => {
-      setSession(s);
-      if (event === "PASSWORD_RECOVERY") setRecovery(true);
-    });
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     const onStorage = (e) => {
       if (e.key?.startsWith("sb-")) supabase.auth.getSession().then(({ data: d }) => setSession(d.session));
     };
@@ -53,7 +48,7 @@ export function useAuth() {
     };
   }, []);
 
-  return { session, user: session?.user ?? null, ready, failed, recovery, endRecovery: () => setRecovery(false) };
+  return { session, user: session?.user ?? null, ready, failed };
 }
 
 /**

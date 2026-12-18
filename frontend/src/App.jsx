@@ -50,7 +50,7 @@ export default function App() {
 
   // 기어 드롭은 로그인해야 신청할 수 있음. 로그인 창에서 로그인하면 바로 신청 창을 엶
   function openGearDrop() {
-    if (supabase && !auth.user) setLogin({ reason: "기어 드롭을 신청하려면 로그인해 주세요. 처음이면 바로 가입돼요.", then: "geardrop" });
+    if (supabase && !auth.user) setLogin({ reason: "기어 드롭을 신청하려면 로그인해 주세요.", then: "geardrop" });
     else setDialog("geardrop");
   }
 
@@ -245,13 +245,7 @@ export default function App() {
 
   // 아직 아무것도 묻지 않았고 링크·즐겨찾기로 연 코스도 없으면 첫 화면
   const account = <AccountButton user={auth.user} onLogin={() => setLogin({})} />;
-  const authDialogs = (
-    <>
-      {login && <AuthDialog reason={login.reason} onClose={() => setLogin(null)} />}
-      {/* 비밀번호 재설정 메일의 링크로 들어오면 새 비밀번호를 받음 */}
-      {auth.recovery && <AuthDialog initialMode="newPassword" onClose={auth.endRecovery} onDone={auth.endRecovery} />}
-    </>
-  );
+  const authDialogs = login && <AuthDialog reason={login.reason} onClose={() => setLogin(null)} />;
 
   if (admin) return <Admin />;
 
