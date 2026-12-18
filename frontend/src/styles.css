@@ -1,260 +1,209 @@
+@import "tailwindcss";
+
 :root {
-  --sea: #1f6f8b;
-  --forest: #3a7d44;
-  --sand: #f5efe6;
-  --ink: #1d2a2f;
-  --muted: #6b7a80;
-  --line: #dde3e6;
-  --warn: #c0562b;
-  --radius: 12px;
+  --sea: #147d8c;
+  --sea-light: #e5f6f7;
+  --forest: #52942b;
+  --forest-light: #eef7e6;
+  --tangerine: #ea6a0b;
+  --tangerine-light: #fff3e6;
+  --sand: #fbf8f1;
+  --warn: #c24d18;
+  --warn-light: #fff2eb;
+
+  --background: #fbf8f1;
+  --foreground: #23282d;
+  --card: #ffffff;
+  --card-foreground: #23282d;
+  --popover: #ffffff;
+  --popover-foreground: #23282d;
+  --primary: #147d8c;
+  --primary-foreground: #ffffff;
+  --secondary: #ebf3f4;
+  --secondary-foreground: #23282d;
+  --muted: #f2f6f6;
+  --muted-foreground: #58666c;
+  --accent: #e5f6f7;
+  --accent-foreground: #0f626e;
+  --destructive: #c0432a;
+  --destructive-foreground: #ffffff;
+  --border: #d8e4e6;
+  --input: #d8e4e6;
+  --ring: #147d8c;
+  --radius: 0.75rem;
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  color: var(--ink);
-  background: var(--sand);
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sea: var(--sea);
+  --color-sea-light: var(--sea-light);
+  --color-forest: var(--forest);
+  --color-forest-light: var(--forest-light);
+  --color-tangerine: var(--tangerine);
+  --color-tangerine-light: var(--tangerine-light);
+  --color-sand: var(--sand);
+  --color-warn: var(--warn);
+  --color-warn-light: var(--warn-light);
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
-.hidden { display: none !important; }
-
-.topbar { padding: 16px 24px; border-bottom: 1px solid var(--line); background: #fff; }
-.topbar h1 { margin: 0; font-size: 20px; color: var(--sea); }
-.topbar p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-
-/* 위: 지도 (제주도가 가로로 길어서 넓게) / 아래: 채팅·추천 카드 */
-.layout {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 74px);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 }
 
-.panel {
-  flex: 1;
-  min-height: 0;
-  display: flex; flex-direction: column; gap: 12px;
-  /* 넓은 화면에서도 글줄이 너무 길지 않게 가운데 960px */
-  padding: 16px max(16px, calc((100% - 960px) / 2));
-  overflow-y: auto;
-  background: #fff;
-}
-
-.weather { padding: 10px 12px; border-radius: var(--radius); background: #eef6f8; font-size: 14px; }
-.weather-caution { margin-top: 6px; color: #9a5b00; font-size: 13px; }
-
-.messages { display: flex; flex-direction: column; gap: 8px; }
-.msg, .run-summary h3 { scroll-margin-top: 12px; }
-.msg { max-width: 90%; padding: 10px 12px; border-radius: var(--radius); line-height: 1.5; font-size: 14px; }
-.msg.user { align-self: flex-end; background: var(--sea); color: #fff; }
-.msg.assistant { align-self: flex-start; background: #f1f3f4; }
-.msg .assumption { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
-
-.examples { display: flex; flex-wrap: wrap; gap: 6px; }
-.examples button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
-
-.progress { color: var(--muted); font-size: 13px; }
-
-/* 페이스 선택 (#38) */
-.pace-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
-.pace-bar button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: inherit; cursor: pointer; }
-.pace-bar button small { color: var(--muted); }
-.pace-bar button.active { border-color: var(--sea); background: var(--sea); color: #fff; }
-.pace-bar button.active small { color: #d6eaf1; }
-.pace-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
-.pace-input input { width: 52px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
-.pace-note { color: var(--muted); }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.card:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
-.card { border: 1px solid var(--line); border-left: 6px solid var(--sea); border-radius: var(--radius); padding: 12px; cursor: pointer; }
-.card.forest { border-left-color: var(--forest); }
-.card h3 { margin: 0 0 4px; font-size: 16px; }
-.card .meta { color: var(--muted); font-size: 13px; }
-.card .reason { margin: 8px 0; font-size: 14px; }
-.caution { color: var(--warn); font-size: 13px; }
-.card .rpm { margin-top: 4px; color: var(--sea); font-size: 13px; }
-/* 코스 상세 소개글·경관 포인트 (#26) */
-.intro { font-size: 14px; line-height: 1.6; }
-.scenic { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
-.scenic strong { color: var(--sea); }
-.source { color: var(--muted); font-size: 12px; }
-.share-link { overflow-wrap: anywhere; }
-
-/* 이 코스로 달리기: 출발 요약 (#37) */
-.run-summary { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-.run-summary h3 { margin: 0 0 8px; font-size: 17px; outline: 0; }
-.run-summary dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
-.run-summary dt { color: var(--muted); }
-.run-summary dd { margin: 0; }
-
-.chat-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: #fff; margin-top: auto; }
-.chat-form input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
-.chat-form button, .dialog-actions button, .dialog-actions .button { padding: 10px 14px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; cursor: pointer; }
-
-.map-wrap { position: relative; flex: 0 0 46vh; min-height: 260px; border-bottom: 1px solid var(--line); }
-.map { width: 100%; height: 100%; background: #dfe8ea; }
-.map-notice { margin: 0; padding: 16px; color: var(--muted); font-size: 14px; }
-/* ---- 지도 마커 ---- */
-/* 출발·도착: 말풍선 모양, 아래 꼬리 끝이 좌표. --pin은 경로 색 */
+/* ---- 지도 마커 (KakaoMap CustomOverlay용 raw DOM 클래스) ---- */
 .pin {
-  position: relative; display: inline-flex; align-items: center; gap: 4px;
-  margin-bottom: 9px; padding: 5px 10px 5px 8px;
-  border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 9px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
 }
 .pin::after {
-  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
-  border: 7px solid transparent; border-bottom: 0; border-top-color: inherit;
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: inherit;
 }
-.pin-start, .pin-loop { background: var(--pin); color: #fff; border-color: var(--pin); }
-.pin-end { background: #fff; color: var(--pin); border: 2px solid var(--pin); padding: 3px 9px 3px 7px; }
-.pin-end::after { bottom: -8px; }
-.pin-icon { display: inline-flex; }
+.pin-start,
+.pin-loop {
+  background: var(--pin);
+  color: #fff;
+  border-color: var(--pin);
+}
+.pin-end {
+  background: #fff;
+  color: var(--pin);
+  border: 2px solid var(--pin);
+  padding: 3px 9px 3px 7px;
+}
+.pin-end::after {
+  bottom: -8px;
+}
+.pin-icon {
+  display: inline-flex;
+}
 .pin-order {
-  display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 2px;
-  border-radius: 50%; font-size: 11px;
-  background: #fff; color: var(--pin);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 2px;
+  border-radius: 50%;
+  font-size: 11px;
+  background: #fff;
+  color: var(--pin);
 }
-.pin-end .pin-order { background: var(--pin); color: #fff; }
+.pin-end .pin-order {
+  background: var(--pin);
+  color: #fff;
+}
 
 /* RPM 러닝 스테이션: 진한 배지 + 이름 카드 */
 .station {
-  position: relative; display: inline-flex; align-items: stretch;
-  margin-bottom: 10px; border-radius: 12px; overflow: visible;
-  background: #fff; color: var(--ink);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); cursor: default; white-space: nowrap;
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  overflow: visible;
+  background: var(--foreground);
+  color: var(--foreground);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: default;
+  white-space: nowrap;
 }
 .station::after {
-  content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
-  border: 8px solid transparent; border-bottom: 0; border-top-color: #fff;
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--foreground);
 }
 .station-badge {
-  display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
-  border-radius: 12px 0 0 12px; background: var(--ink); color: #ffd84d; font-size: 12px; letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: var(--foreground);
+  color: #ffd84d;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
-.station-badge b { color: #fff; }
-.station-text { display: flex; flex-direction: column; justify-content: center; padding: 4px 10px 4px 8px; }
-.station-name { font-size: 12px; font-weight: 700; }
-.station-sub { font-size: 10px; color: var(--muted); }
-.station-sub:empty { display: none; }
+.station-badge b {
+  color: #fff;
+}
+/* 네이티브 <dialog> 백드롭 & 모달 애니메이션 */
+dialog.shadcn-dialog::backdrop {
+  background: rgba(15, 23, 28, 0.45);
+  backdrop-filter: blur(2px);
+}
 
-.dialog { width: min(520px, 92vw); border: 0; border-radius: var(--radius); padding: 20px; outline: 0; }
-/* 내용이 길어도 닫기 버튼이 항상 보이게 */
-.dialog .dialog-actions { position: sticky; bottom: -20px; padding: 10px 0 20px; margin-bottom: -20px; background: #fff; }
-.dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
-.dialog fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px; }
-.dialog input { padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
-.dialog-actions .button { font-size: 13.333px; text-decoration: none; }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.dialog-actions button.secondary { background: #e6eaec; color: var(--ink); }
-button:disabled { opacity: 0.5; cursor: default; }
-.badge { font-size: 12px; color: var(--warn); font-weight: normal; }
-.gear-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14px; }
-.gear-row small { flex-basis: 100%; color: var(--muted); }
-.dialog select { padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.dialog fieldset p { margin: 0; }
-.dialog fieldset label { font-size: 14px; }
-.dialog .run-summary { border: 0; padding: 0; }
-.choices { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-
+/* 모바일 iOS 입력 시 화면 확대 방지 (16px 이상) */
 @media (max-width: 800px) {
-  /* 휴대폰: 지도는 위에 붙여 두고 채팅·카드만 스크롤 (#31) */
-  .topbar { padding: 10px 16px; }
-  .topbar p { display: none; }
-  .layout { height: auto; }
-  .map-wrap { position: sticky; top: 0; z-index: 1; flex: none; height: 34vh; min-height: 200px; }
-  .panel { overflow: visible; }
-  .msg, .run-summary h3 { scroll-margin-top: calc(max(34vh, 200px) + 12px); }
-  .chat-form { padding-bottom: 10px; }
-  .chat-form input, .dialog input, .dialog select { font-size: 16px; } /* 16px보다 작으면 iOS가 입력할 때 화면을 확대함 */
+  .ios-input-safe {
+    font-size: 16px !important;
+  }
 }
 
-/* ---- 첫 화면 ---- */
-.home {
-  position: relative;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px 20px 140px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #ffffff 0%, #f4f9fb 60%, #e8f3f6 100%);
+/* AI 진행 중 문구: 글자 위로 빛이 지나감 (움직임 줄이기 설정이면 그냥 글자색) */
+.working-shimmer {
+  color: var(--sea);
 }
-.home-inner { position: relative; z-index: 1; width: min(640px, 100%); text-align: center; }
-.home-logo {
-  display: inline-flex; align-items: center; gap: 10px;
-  margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; color: var(--sea);
+@media (prefers-reduced-motion: no-preference) {
+  .working-shimmer {
+    background: linear-gradient(90deg, var(--sea) 0%, var(--sea) 40%, #9be3ea 50%, var(--sea) 60%, var(--sea) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: working-shimmer 1.8s linear infinite;
+  }
 }
-.home-mark {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--sea); box-shadow: 18px 0 0 -3px var(--forest);
-  margin-right: 14px;
+@keyframes working-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
-.home-lead { margin: 12px 0 32px; color: var(--muted); font-size: 17px; text-wrap: balance; }
-
-.home-form {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 8px 8px 20px;
-  background: #fff; border: 1px solid var(--line); border-radius: 999px;
-  box-shadow: 0 8px 30px rgba(31, 111, 139, 0.10);
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.home-form:focus-within { border-color: var(--sea); box-shadow: 0 8px 30px rgba(31, 111, 139, 0.18); }
-.home-form input {
-  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-  font: inherit; font-size: 17px; color: var(--ink); padding: 10px 0;
-}
-.home-form input::placeholder { color: #9aa7ac; }
-.home-form button {
-  flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--sea); color: #fff; cursor: pointer; transition: background 0.15s, transform 0.1s;
-}
-.home-form button:not(:disabled):hover { background: #185a71; }
-.home-form button:not(:disabled):active { transform: scale(0.95); }
-.home-form button:focus-visible { outline: 3px solid rgba(31, 111, 139, 0.35); outline-offset: 2px; }
-
-.home-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
-.home-examples button {
-  padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
-  background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-.home-examples button:hover { border-color: var(--sea); color: var(--sea); background: #f4f9fb; }
-.home-examples button:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
-
-.home-foot { margin: 40px 0 0; color: #8b989d; font-size: 13px; text-wrap: balance; }
-
-.home-link { margin: 10px 0 0; font-size: 13px; }
-.home-link a { color: var(--sea); }
-
-.home-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; }
-.home-wave path:first-child { fill: rgba(31, 111, 139, 0.10); }
-.home-wave path:last-child { fill: rgba(31, 111, 139, 0.16); }
-
-@media (max-width: 600px) {
-  .home-logo { font-size: 32px; }
-  .home-lead { font-size: 15px; margin-bottom: 24px; }
-  .home-form input { font-size: 16px; }
-  .home-form button { width: 44px; height: 44px; }
-}
-
-/* ---- 관리자 페이지 (#93) ---- */
-.admin-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.admin-bar button, .admin-tools button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: inherit; font-size: 14px; cursor: pointer; }
-.admin { max-width: 760px; margin: 0 auto; padding: 16px; }
-.admin h2 { margin: 0 0 12px; font-size: 18px; }
-.admin .run-summary { margin-top: 10px; background: #fff; }
-.admin .run-summary dd { overflow-wrap: anywhere; }
-.admin-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-.admin-tools button[aria-pressed="true"] { border-color: var(--sea); background: var(--sea); color: #fff; }
-.admin-tools .danger { color: var(--warn); border-color: var(--warn); }
-.admin-login { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 10vh auto 0; }
-.admin-login.lookup { margin-top: 24px; } /* 내 신청 조회 (#94) */
-.admin-login input { padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
-.admin-login button { padding: 12px; border: 0; border-radius: var(--radius); background: var(--sea); color: #fff; font-size: 15px; cursor: pointer; }
-.admin-login p { margin: 0; }
-.status { margin-left: 4px; font-size: 13px; color: var(--warn); }
-.status.confirmed { color: var(--forest); }
-.status.canceled { color: var(--muted); }

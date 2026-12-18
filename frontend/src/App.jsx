@@ -11,7 +11,7 @@ import RunSummary from "./components/RunSummary.jsx";
 import StationDialog from "./components/StationDialog.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { REGIONS } from "./lib/examples.js";
-import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
+import { DEFAULT_PACE, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
 import { nearStation, planOf } from "./lib/route.js";
 import { linkQuery, loadFavorites, saveFavorites } from "./lib/saved.js";
@@ -202,7 +202,7 @@ export default function App() {
     return saved;
   }
 
-  /** "안 빌릴래요": 아직 보낸 것이 없으므로 초안만 버리고 보던 코스 안내로 돌아감 */
+  /** 기어 드롭 "취소": 아직 보낸 것이 없으므로 초안만 버리고 보던 코스 안내로 돌아감 */
   function discardGearDrop() {
     setResult((prev) => {
       const { suggest_gear, draft_gear_drop, ...toolOutputs } = prev.toolOutputs || {};
@@ -221,14 +221,22 @@ export default function App() {
 
   return (
     <>
-      <header className="topbar">
-        <h1>뛰멍쉬멍</h1>
-        <p>오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.</p>
+      <header className="px-6 py-2 max-[800px]:px-4 max-[800px]:py-2 border-b border-border bg-card flex items-center gap-3">
+        <h1 className="m-0 flex items-center shrink-0">
+          <img
+            src="/logo-jeju.png"
+            alt="뛰멍쉬멍"
+            className="h-9 sm:h-10 w-auto object-contain select-none"
+          />
+        </h1>
+        <p className="m-0 text-xs sm:text-sm text-muted-foreground max-[800px]:hidden">
+          오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.
+        </p>
       </header>
 
       {/* 제주도는 가로로 길어서 지도를 위에 넓게, 채팅은 아래에 */}
-      <main className="layout">
-        <section className="map-wrap">
+      <main className="flex flex-col h-[calc(100vh-57px)] max-[800px]:h-auto">
+        <section className="relative flex-none h-[44vh] min-h-[250px] border-b border-border max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-20 max-[800px]:h-[34vh] max-[800px]:min-h-[200px]">
           <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
         </section>
 
@@ -258,7 +266,6 @@ export default function App() {
               picks={picks}
               pace={pace}
               sunset={result?.toolOutputs?.get_sun_times?.sunset}
-              onPace={changePace}
               onSelect={openDetail}
             />
           )}
@@ -269,7 +276,6 @@ export default function App() {
       <DetailDialog
         open={dialog === "detail"}
         selected={selected}
-        walking={isWalk(pace)}
         favorite={Boolean(selected) && favorites.some((f) => f.query === linkQuery(selected))}
         onFavorite={() => toggleFavorite(selected)}
         onRun={startRun}
