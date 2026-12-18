@@ -1,5 +1,6 @@
 package com.rpm.jejurun.admin;
 
+import com.rpm.jejurun.config.ClientIp;
 import com.rpm.jejurun.config.RateLimiter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -76,7 +77,7 @@ public class AdminSecurityConfig {
         @Override
         protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                 throws ServletException, IOException {
-            if ("POST".equals(req.getMethod()) && LOGIN.equals(req.getRequestURI()) && !limiter.tryAcquire(req.getRemoteAddr())) {
+            if ("POST".equals(req.getMethod()) && LOGIN.equals(req.getRequestURI()) && !limiter.tryAcquire(ClientIp.of(req))) {
                 res.setStatus(429);
                 return;
             }
