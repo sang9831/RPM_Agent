@@ -1,7 +1,7 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.config.AppProperties;
-import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.config.properties.AppProperties;
+import com.rpm.jejurun.course.repository.CourseRepository;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -108,7 +108,7 @@ class ScoreCoursesToolTest {
         assertThat(rules(ranked(input("courseIds", List.of("olle-15b"), "windMs", 8.9)).get(0))).doesNotContain("강풍-바다길");
         assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "rainProb", 60)).get(0))).contains("비-바윗길·흙길");
         assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "rainProb", 59)).get(0))).doesNotContain("비-바윗길·흙길");
-        double hot = com.rpm.jejurun.config.ScoreProperties.defaults().hotC();
+        double hot = com.rpm.jejurun.config.properties.ScoreProperties.defaults().hotC();
         assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "tempC", hot)).get(0))).contains("더위-숲길");
         assertThat(rules(ranked(input("courseIds", List.of("dulle-1"), "tempC", hot - 0.1)).get(0))).doesNotContain("더위-숲길");
     }

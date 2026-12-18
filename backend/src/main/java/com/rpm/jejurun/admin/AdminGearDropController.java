@@ -1,8 +1,8 @@
 package com.rpm.jejurun.admin;
 
-import com.rpm.jejurun.geardrop.GearDropService;
-import com.rpm.jejurun.geardrop.GearDropService.Saved;
-import com.rpm.jejurun.geardrop.GearDropService.Status;
+import com.rpm.jejurun.geardrop.service.GearDropService;
+import com.rpm.jejurun.geardrop.service.GearDropService.Saved;
+import com.rpm.jejurun.geardrop.service.GearDropService.Status;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

@@ -1,8 +1,8 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.course.Course;
-import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.agent.tools.AgentTool;
+import com.rpm.jejurun.course.domain.Course;
+import com.rpm.jejurun.course.repository.CourseRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.*;

@@ -1,7 +1,7 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.config.AppProperties;
-import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.config.properties.AppProperties;
+import com.rpm.jejurun.course.repository.CourseRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

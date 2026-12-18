@@ -1,6 +1,6 @@
 package com.rpm.jejurun.support;
 
-import com.rpm.jejurun.config.AppProperties;
+import com.rpm.jejurun.config.properties.AppProperties;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

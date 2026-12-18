@@ -1,11 +1,11 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.config.EstimateProperties;
-import com.rpm.jejurun.course.Course;
-import com.rpm.jejurun.course.CourseRepository;
-import com.rpm.jejurun.course.GeoUtils;
-import com.rpm.jejurun.course.PlaceNames;
+import com.rpm.jejurun.agent.tools.AgentTool;
+import com.rpm.jejurun.config.properties.EstimateProperties;
+import com.rpm.jejurun.course.domain.Course;
+import com.rpm.jejurun.course.repository.CourseRepository;
+import com.rpm.jejurun.course.util.GeoUtils;
+import com.rpm.jejurun.course.util.PlaceNames;
 import com.rpm.jejurun.rpm.RpmDataRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository.Station;
 import org.springframework.stereotype.Component;

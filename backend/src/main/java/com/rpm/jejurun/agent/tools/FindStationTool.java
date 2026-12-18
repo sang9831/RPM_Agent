@@ -1,8 +1,8 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.course.CourseRepository;
-import com.rpm.jejurun.course.GeoUtils;
+import com.rpm.jejurun.agent.tools.AgentTool;
+import com.rpm.jejurun.course.repository.CourseRepository;
+import com.rpm.jejurun.course.util.GeoUtils;
 import com.rpm.jejurun.rpm.RpmDataRepository;
 import com.rpm.jejurun.rpm.RpmDataRepository.Station;
 import com.rpm.jejurun.rpm.RpmDataRepository.StartRoute;

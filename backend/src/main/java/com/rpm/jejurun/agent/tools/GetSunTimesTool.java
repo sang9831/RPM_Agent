@@ -1,7 +1,7 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.weather.SunTimesService;
+import com.rpm.jejurun.agent.tools.AgentTool;
+import com.rpm.jejurun.weather.service.SunTimesService;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;

@@ -41,18 +41,23 @@ RPM_Agent/
 │       ├── lib/           # 주의 문구, 페이스, 구간, 즐겨찾기 저장 등
 │       └── components/    # Home, ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
 ├── backend/               # 서버 (Spring Boot)
-│   └── src/main/java/com/rpm/jejurun/
-│       ├── agent/         # 에이전트 루프, 도구 레지스트리, 안전장치, 소개 문구
+│   └── src/main/java/com/rpm/jejurun/   # 기능별 폴더. 여러 종류가 섞이면 안에서 controller/ service/ repository/ dto/ domain/ util/ 등으로 나눔
+│       ├── agent/         # 에이전트
+│       │   ├── service/   # 에이전트 루프(AgentService), 안전장치, 소개 문구
+│       │   ├── dto/       # 실행 결과, 직전 턴 요약
 │       │   ├── llm/       # Claude·Gemini 클라이언트
-│       │   └── tools/     # geocode_place, search_courses, get_weather ... 9개 도구
+│       │   └── tools/     # 도구 인터페이스·레지스트리, geocode_place, search_courses, get_weather ... 9개 도구
+│       ├── auth/          # 로그인 확인 (controller: /api/me, config: 보안 설정, service: 관리자 역할)
 │       ├── chat/          # POST /api/chat/stream (SSE)
-│       ├── course/        # 코스 데이터 (Supabase 또는 courses.json), GET /api/courses
-│       ├── geardrop/      # /api/gear-drops 신청·내 신청 목록
+│       ├── course/        # 코스 데이터 (controller: GET /api/courses, domain, repository, service: DB 업로드, util: 거리·지명)
+│       ├── geardrop/      # 기어 드롭 (controller: /api/gear-drops 신청·내 신청 목록, service, dto)
 │       ├── admin/         # /api/admin/gear-drops 관리자 API
-│       ├── weather/       # 기상청 예보·특보, 출몰시각
+│       ├── weather/       # 기상청 예보·특보, 출몰시각 (service, util: 격자 변환)
 │       ├── place/         # 카카오 장소 검색
 │       ├── rpm/           # 러닝 스테이션·장비 예시 데이터
-│       └── config/        # CORS, DB, 반복 요청 제한, 점수·예상시간 설정
+│       ├── external/      # 외부 API 호출 공통
+│       ├── health/        # GET /api/health
+│       └── config/        # CORS·DB·AI 모델 설정 (properties: 설정값, util: 반복 요청 제한·사용자 IP)
 ├── data/
 │   ├── raw/               # 길관광정보 CSV, GPX 38개 원본 (git 제외)
 │   ├── courses.json       # 화면·서버가 쓰는 코스 데이터
