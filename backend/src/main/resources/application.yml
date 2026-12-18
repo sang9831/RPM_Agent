@@ -22,10 +22,9 @@ app:
     api-key: ${ANTHROPIC_API_KEY:}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   data-dir: ${DATA_DIR:../data}
-  # 관리자 페이지 계정 (#93). 비우면 로그인할 수 없음
-  admin:
-    username: ${ADMIN_USERNAME:}
-    password-hash: ${ADMIN_PASSWORD_HASH:}
+  # Supabase 프로젝트 주소 (#122). 로그인 토큰을 이 프로젝트의 공개 키로 확인. 비우면 아무도 로그인할 수 없음
+  auth:
+    supabase-url: ${SUPABASE_URL:}
   # 비우면 DB 없이 data-dir의 courses.json을 씀 (#33)
   db:
     url: ${SUPABASE_DB_URL:}

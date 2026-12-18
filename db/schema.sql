@@ -34,6 +34,8 @@ create table if not exists gear_drop_requests (
     status           text not null default 'REQUESTED', -- REQUESTED / CONFIRMED / CANCELED
     created_at       timestamptz not null default now()
 );
+-- 신청한 사람의 Supabase 사용자 id (#122). 로그인 전에 들어온 신청은 비어 있음
+alter table gear_drop_requests add column if not exists user_id uuid;
 
 -- Supabase는 public 테이블을 공개 API로도 열어 둡니다. 정책 없이 RLS만 켜서 그 길을 막습니다.
 -- 서버는 테이블 소유자(postgres)로 접속하므로 영향이 없습니다.

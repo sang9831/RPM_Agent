@@ -69,7 +69,8 @@ public class GearDropService {
         this.db = db;
     }
 
-    public Submitted submit(GearDropRequest req) {
+    /** userId: 신청한 사람의 Supabase 사용자 id (#122). 로그인해야 신청할 수 있음 */
+    public Submitted submit(GearDropRequest req, UUID userId) {
         if (!courses.exists(req.courseId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "알 수 없는 코스예요");
         }
@@ -83,7 +84,7 @@ public class GearDropService {
             return s;
         }
         try {
-            save(id, s);
+            save(id, s, userId);
         } catch (DataAccessException e) {
             // 개인정보는 로그에 남기지 않습니다 (DB 오류의 상세 내용은 DbConfig에서 끔)
             log.error("기어 드롭 신청 저장 실패 id={}: {}", id, e.getMessage());
@@ -153,18 +154,19 @@ public class GearDropService {
         return rs.getObject(column, OffsetDateTime.class).atZoneSameInstant(KST).toLocalDateTime();
     }
 
-    private void save(UUID id, Submitted s) {
+    private void save(UUID id, Submitted s, UUID userId) {
         GearDropRequest r = s.request();
         db.sql("""
                 insert into gear_drop_requests (id, course_id, items, delivery_place, delivery_at, pickup_place, pickup_at,
-                                                name, phone, consent, status, created_at)
+                                                name, phone, consent, status, created_at, user_id)
                 values (:id, :courseId, :items::jsonb, :deliveryPlace, :deliveryAt, :pickupPlace, :pickupAt,
-                        :name, :phone, :consent, :status, :createdAt)""")
+                        :name, :phone, :consent, :status, :createdAt, :userId)""")
                 .param("id", id).param("courseId", r.courseId()).param("items", MAPPER.writeValueAsString(r.items()))
                 .param("deliveryPlace", r.deliveryPlace()).param("deliveryAt", kst(r.deliveryAt()))
                 .param("pickupPlace", r.pickupPlace()).param("pickupAt", kst(r.pickupAt()))
                 .param("name", r.name()).param("phone", r.phone()).param("consent", r.consent())
-                .param("status", s.status()).param("createdAt", s.createdAt().atOffset(ZoneOffset.UTC)).update();
+                .param("status", s.status()).param("createdAt", s.createdAt().atOffset(ZoneOffset.UTC))
+                .param("userId", userId).update();
     }
 
     /** 화면의 시각은 한국 시각 */
