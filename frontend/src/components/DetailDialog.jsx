@@ -73,6 +73,7 @@ export default function DetailDialog({ open, selected, walking, favorite, onFavo
           {shared.copied ? "링크를 복사했어요." : <>이 링크를 복사해 주세요: {link}</>}
         </p>
       )}
+      {walking && <p className="source">걷기에는 장비 대여를 안내하지 않아요. 카드 목록에서 페이스를 바꾸면 신청할 수 있어요.</p>}
       <div className="dialog-actions">
         <button type="button" onClick={onRun}>이 코스로 달리기</button>
         <button type="button" onClick={share}>공유</button>

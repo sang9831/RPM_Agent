@@ -21,6 +21,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'   // 관리자 로그인 (#93)
+    runtimeOnly 'org.bouncycastle:bcprov-jdk18on:1.87'   // Argon2PasswordEncoder가 씀
     implementation 'com.anthropic:anthropic-java:3.16.0'
 
     // Supabase(PostgreSQL) 연결 (#33). starter-jdbc는 접속 정보가 없으면 서버가 뜨지 않아서 필요한 것만 씀

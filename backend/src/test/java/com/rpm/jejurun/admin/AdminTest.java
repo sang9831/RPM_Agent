@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdminTest {
 
     /** hash_password.py로 만든 "test-password-1" */
-    private static final String HASH = "000102030405060708090a0b0c0d0e0f2243cdcebaa2f96d2c13eecce8e83476a79316c622b00eedc3705efe0a25f44c";
+    private static final String HASH = "JGFyZ29uMmlkJHY9MTkkbT0xOTQ1Nix0PTIscD0xJGk5b1FoQ0ZGRFlPQTFFZ3l1Z0RGc3ckTjJxbU4vUmc3cGk0WmpyamlwZE9Sa0t1UjRzelMwd1N2b2IzZVZnSmZKYw==";
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
