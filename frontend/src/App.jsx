@@ -1,6 +1,9 @@
 // 화면 흐름: 채팅 입력 → 추천 결과(카드·지도) → 코스 상세 → 기어 드롭 신청
 import { useEffect, useMemo, useState } from "react";
+import Admin from "./Admin.jsx";
 import * as Api from "./api.js";
+import AccountButton from "./components/AccountButton.jsx";
+import AuthDialog from "./components/AuthDialog.jsx";
 import ChatPanel from "./components/ChatPanel.jsx";
 import CourseCards from "./components/CourseCards.jsx";
 import DetailDialog from "./components/DetailDialog.jsx";
@@ -10,6 +13,7 @@ import KakaoMap from "./components/KakaoMap.jsx";
 import RunSummary from "./components/RunSummary.jsx";
 import StationDialog from "./components/StationDialog.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
+import { supabase, useAuth } from "./lib/auth.js";
 import { REGIONS } from "./lib/examples.js";
 import { DEFAULT_PACE, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
@@ -35,6 +39,31 @@ export default function App() {
   const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
   const [favorites, setFavorites] = useState(loadFavorites); // [{ query, name }] (#32)
   const [openError, setOpenError] = useState(""); // 링크·즐겨찾기를 열지 못했을 때 첫 화면에 보임
+  const auth = useAuth();
+  const [login, setLogin] = useState(null); // 로그인 창: { reason, then: 로그인 뒤 열 창 } | null (#122)
+  const [admin, setAdmin] = useState(false); // 관리자로 로그인하면 채팅 대신 기어 드롭 신청 내역만 보여 줌
+
+  useEffect(() => {
+    setAdmin(false);
+    if (auth.user) Api.fetchMe().then((me) => setAdmin(me.admin), () => {});
+  }, [auth.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 기어 드롭은 로그인해야 신청할 수 있음. 로그인 창에서 로그인하면 바로 신청 창을 엶
+  function openGearDrop() {
+    if (supabase && !auth.user) setLogin({ reason: "기어 드롭을 신청하려면 로그인해 주세요.", then: "geardrop" });
+    else setDialog("geardrop");
+  }
+
+  // 카카오·구글 로그인이 실패해 돌아오면 로그인 창에 안내
+  useEffect(() => {
+    if (auth.failed) setLogin({ reason: "로그인하지 못했어요. 다시 시도해 주세요." });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!auth.user || !login) return;
+    if (login.then) setDialog(login.then);
+    setLogin(null);
+  }, [auth.user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function changePace(value) {
     setPace(value);
@@ -215,8 +244,18 @@ export default function App() {
   const forSelected = (output) => (output?.courseId === selected?.course.id ? output : null);
 
   // 아직 아무것도 묻지 않았고 링크·즐겨찾기로 연 코스도 없으면 첫 화면
+  const account = <AccountButton user={auth.user} onLogin={() => setLogin({})} />;
+  const authDialogs = login && <AuthDialog reason={login.reason} onClose={() => setLogin(null)} />;
+
+  if (admin) return <Admin />;
+
   if (history.length === 0 && !result) {
-    return <Home onSend={send} favorites={favorites} onOpen={(f) => openLink(f.query, "즐겨찾기한 코스예요.")} error={openError} />;
+    return (
+      <>
+        <Home onSend={send} favorites={favorites} onOpen={(f) => openLink(f.query, "즐겨찾기한 코스예요.")} error={openError} account={account} />
+        {authDialogs}
+      </>
+    );
   }
 
   return (
@@ -232,6 +271,7 @@ export default function App() {
         <p className="m-0 text-xs sm:text-sm text-muted-foreground max-[800px]:hidden">
           오늘의 나에게 맞는 올레길·숲길 러닝 코스를 AI 에이전트가 찾아 줍니다.
         </p>
+        <div className="ml-auto">{account}</div>
       </header>
 
       {/* 제주도는 가로로 길어서 지도를 위에 넓게, 채팅은 아래에 */}
@@ -256,7 +296,7 @@ export default function App() {
               pace={pace}
               sunset={result?.toolOutputs?.get_sun_times?.sunset}
               onStation={() => setDialog("station")}
-              onGearDrop={() => setDialog("geardrop")}
+              onGearDrop={openGearDrop}
               onBack={backToCards}
             />
           ) : (
@@ -280,7 +320,7 @@ export default function App() {
         onFavorite={() => toggleFavorite(selected)}
         onRun={startRun}
         onStation={() => setDialog("station")}
-        onGearDrop={() => setDialog("geardrop")}
+        onGearDrop={openGearDrop}
         onClose={() => setDialog(null)}
       />
 
@@ -298,6 +338,8 @@ export default function App() {
           onClose={() => setDialog(null)}
         />
       )}
+
+      {authDialogs}
     </>
   );
 }

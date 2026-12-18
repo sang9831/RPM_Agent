@@ -1,12 +1,14 @@
-// 관리자 페이지 (#93): /admin. 로그인한 뒤 기어 드롭 신청을 보고 확정·취소·삭제
+// 관리자 페이지 (#93): /admin. admin 역할 계정으로 로그인한 뒤(#122) 기어 드롭 신청을 보고 확정·취소·삭제
 import { useEffect, useState } from "react";
-import { LogOut, RefreshCw, Trash2 } from "lucide-react";
+import { LogIn, RefreshCw, Trash2 } from "lucide-react";
 import * as Api from "./api.js";
+import AccountButton from "./components/AccountButton.jsx";
+import AuthDialog from "./components/AuthDialog.jsx";
 import { Badge } from "./components/ui/badge.jsx";
 import { Button } from "./components/ui/button.jsx";
 import { Card } from "./components/ui/card.jsx";
-import { Input } from "./components/ui/input.jsx";
 import { formatAt } from "./lib/gear.js";
+import { signOut, useAuth } from "./lib/auth.js";
 import { cn } from "./lib/utils.js";
 
 const STATUS = { REQUESTED: "신청됨", CONFIRMED: "확정", CANCELED: "취소" };
@@ -14,14 +16,16 @@ const STATUS_VARIANT = { REQUESTED: "warn", CONFIRMED: "forest", CANCELED: "mute
 
 export default function Admin() {
   const [rows, setRows] = useState(null); // 신청 목록. 로그인 전이면 null
-  const [needLogin, setNeedLogin] = useState(false);
+  const [denied, setDenied] = useState(null); // 401 = 로그인 필요, 403 = 관리자 아님
+  const [login, setLogin] = useState(false);
+  const auth = useAuth();
   const [filter, setFilter] = useState(""); // "" = 전체
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function load() {
     setRows(await Api.fetchGearDrops());
-    setNeedLogin(false);
+    setDenied(null);
   }
 
   /** 요청하는 동안 버튼을 막고, 로그인이 풀렸으면 로그인 폼으로 */
@@ -31,9 +35,9 @@ export default function Admin() {
     try {
       await action();
     } catch (e) {
-      if (e.status === 401) {
+      if (e.status === 401 || e.status === 403) {
         setRows(null);
-        setNeedLogin(true);
+        setDenied(e.status);
       } else {
         setError(e.status === 503 ? "DB에 연결되지 않아 신청을 불러올 수 없어요." : "처리하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.");
       }
@@ -44,8 +48,14 @@ export default function Admin() {
 
   useEffect(() => {
     document.title = "뛰멍쉬멍 관리자";
-    run(load);
   }, []);
+
+  // 로그인 상태가 정해지거나 바뀌면 다시 불러옴
+  useEffect(() => {
+    if (!auth.ready) return;
+    setLogin(false);
+    run(load);
+  }, [auth.ready, auth.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = (row, status) => run(async () => {
     await Api.changeGearDropStatus(row.id, status);
@@ -69,18 +79,7 @@ export default function Admin() {
           <img src="/logo-jeju.png" alt="뛰멍쉬멍" className="h-9 sm:h-10 w-auto object-contain select-none" />
           <span className="text-sm sm:text-base font-bold text-foreground">관리자</span>
         </h1>
-        {rows && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => run(async () => { await Api.adminLogout(); await load(); })}
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            로그아웃
-          </Button>
-        )}
+        <AccountButton user={auth.user} onLogin={() => setLogin(true)} />
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
@@ -89,7 +88,8 @@ export default function Admin() {
             {error}
           </p>
         )}
-        {needLogin && <Login onLogin={() => run(load)} />}
+        {denied && <Denied status={denied} onLogin={() => setLogin(true)} />}
+        {login && <AuthDialog reason="관리자 역할이 있는 계정으로 로그인해 주세요." onClose={() => setLogin(false)} />}
         {rows && (
           <>
             <h2 className="m-0 text-lg font-bold text-foreground">기어 드롭 신청</h2>
@@ -182,43 +182,27 @@ export default function Admin() {
   );
 }
 
-function Login({ onLogin }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function submit(e) {
-    e.preventDefault();
-    const form = new FormData(e.target);
-    setBusy(true);
-    setError("");
-    try {
-      await Api.adminLogin(form.get("username"), form.get("password"));
-      onLogin();
-    } catch (err) {
-      setError(
-        err.status === 401 ? "아이디나 비밀번호가 맞지 않아요."
-          : err.status === 429 ? "로그인을 여러 번 시도했어요. 10분 뒤에 다시 해 주세요."
-            : "로그인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.",
-      );
-      setBusy(false);
-    }
-  }
-
+/** 로그인 전이면 로그인 버튼, 관리자가 아닌 계정이면 안내와 로그아웃 */
+function Denied({ status, onLogin }) {
   return (
-    <Card className="max-w-xs mx-auto mt-[8vh] p-6">
-      <form className="flex flex-col gap-3" onSubmit={submit}>
-        <h2 className="m-0 mb-1 text-lg font-bold text-foreground">관리자 로그인</h2>
-        <Input name="username" aria-label="아이디" placeholder="아이디" autoComplete="username" required />
-        <Input name="password" type="password" aria-label="비밀번호" placeholder="비밀번호" autoComplete="current-password" required />
-        {error && (
-          <p className="m-0 rounded-lg bg-warn-light px-3 py-2 text-xs font-medium text-warn" role="alert">
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={busy} className="w-full mt-1">
-          로그인
-        </Button>
-      </form>
+    <Card className="max-w-sm mx-auto mt-[8vh] p-6 flex flex-col gap-3 text-center">
+      <h2 className="m-0 text-lg font-bold text-foreground">관리자 로그인</h2>
+      {status === 401 ? (
+        <>
+          <p className="m-0 text-sm text-muted-foreground">관리자 역할이 있는 계정으로 로그인해 주세요.</p>
+          <Button type="button" onClick={onLogin}>
+            <LogIn className="w-4 h-4" />
+            로그인
+          </Button>
+        </>
+      ) : (
+        <>
+          <p className="m-0 text-sm text-muted-foreground">이 계정에는 관리자 권한이 없어요. 다른 계정으로 로그인해 주세요.</p>
+          <Button type="button" variant="outline" onClick={signOut}>
+            로그아웃
+          </Button>
+        </>
+      )}
     </Card>
   );
 }

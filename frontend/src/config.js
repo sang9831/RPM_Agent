@@ -7,3 +7,6 @@ export const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 export const CHAT_API_BASE = import.meta.env.VITE_CHAT_API_BASE || API_BASE;
 export const KAKAO_JS_KEY = import.meta.env.VITE_KAKAO_JS_KEY || "";
 export const JEJU_CENTER = { lat: 33.38, lng: 126.55 };
+// Supabase 로그인 (#122). anon 키는 공개용이라 화면에 넣어도 됨 (권한은 서버와 RLS가 막음). 비우면 로그인 기능이 꺼짐
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
+export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
