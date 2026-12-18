@@ -61,6 +61,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # 추천 스트림은 백엔드로 직접 (재작성을 거치면 진행 단계가 끝에 한꺼번에 옴). 백엔드 FRONTEND_ORIGIN이 화면 주소여야 함
+      - key: VITE_CHAT_API_BASE
+        value: https://rpm-agent-api.onrender.com/api
       # 카카오맵 JavaScript 키 (도메인 제한을 건 공개 키, 빌드에 들어감)
       - key: VITE_KAKAO_JS_KEY
         sync: false
