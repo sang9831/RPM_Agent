@@ -140,7 +140,8 @@ DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 �
 | 이름 | 용도 | 발급처 |
 | --- | --- | --- |
 | `VITE_API_BASE` | 서버 API 주소. 개발 중에는 비움(`/api` → Vite 프록시), 배포 때 `https://서버도메인/api` | — |
-| `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 JavaScript 키. 플랫폼 → Web에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
+| `VITE_CHAT_API_BASE` | 추천 스트림만 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
+| `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 앱 → 플랫폼 키 → JavaScript 키. 그 키의 JavaScript SDK 도메인에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
 
 카카오 REST 키와 JavaScript 키는 같은 앱에서 나오지만, REST 키는 서버에만 둡니다.
 
