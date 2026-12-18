@@ -1,6 +1,6 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
+import com.rpm.jejurun.agent.tools.AgentTool;
 import com.rpm.jejurun.place.PlaceSearchService;
 import org.springframework.stereotype.Component;
 

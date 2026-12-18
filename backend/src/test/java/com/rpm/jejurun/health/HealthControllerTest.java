@@ -1,7 +1,7 @@
 package com.rpm.jejurun.health;
 
-import com.rpm.jejurun.config.AppProperties;
-import com.rpm.jejurun.course.CourseRepository;
+import com.rpm.jejurun.config.properties.AppProperties;
+import com.rpm.jejurun.course.repository.CourseRepository;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,6 +1,6 @@
 package com.rpm.jejurun.place;
 
-import com.rpm.jejurun.config.AppProperties;
+import com.rpm.jejurun.config.properties.AppProperties;
 import com.rpm.jejurun.external.ExternalHttp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

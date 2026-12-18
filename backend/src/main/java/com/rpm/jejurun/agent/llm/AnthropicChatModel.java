@@ -3,8 +3,8 @@ package com.rpm.jejurun.agent.llm;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.core.JsonValue;
 import com.anthropic.models.messages.*;
-import com.rpm.jejurun.agent.AgentService.ChatMessage;
-import com.rpm.jejurun.agent.AgentTool;
+import com.rpm.jejurun.agent.service.AgentService.ChatMessage;
+import com.rpm.jejurun.agent.tools.AgentTool;
 
 import java.util.ArrayList;
 import java.util.List;

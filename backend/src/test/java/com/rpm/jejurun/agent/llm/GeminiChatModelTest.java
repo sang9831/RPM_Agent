@@ -1,7 +1,7 @@
 package com.rpm.jejurun.agent.llm;
 
-import com.rpm.jejurun.agent.AgentService.ChatMessage;
-import com.rpm.jejurun.agent.AgentTool;
+import com.rpm.jejurun.agent.service.AgentService.ChatMessage;
+import com.rpm.jejurun.agent.tools.AgentTool;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

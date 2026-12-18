@@ -1,8 +1,8 @@
 package com.rpm.jejurun.agent.tools;
 
-import com.rpm.jejurun.agent.AgentTool;
-import com.rpm.jejurun.weather.WeatherService;
-import com.rpm.jejurun.weather.WeatherWarningService;
+import com.rpm.jejurun.agent.tools.AgentTool;
+import com.rpm.jejurun.weather.service.WeatherService;
+import com.rpm.jejurun.weather.service.WeatherWarningService;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;

@@ -1,7 +1,7 @@
 package com.rpm.jejurun.chat;
 
-import com.rpm.jejurun.agent.AgentResult;
-import com.rpm.jejurun.agent.AgentService;
+import com.rpm.jejurun.agent.dto.AgentResult;
+import com.rpm.jejurun.agent.service.AgentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;

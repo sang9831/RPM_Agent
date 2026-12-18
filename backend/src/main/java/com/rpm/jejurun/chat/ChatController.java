@@ -1,8 +1,8 @@
 package com.rpm.jejurun.chat;
 
-import com.rpm.jejurun.agent.AgentResult;
-import com.rpm.jejurun.agent.AgentService;
-import com.rpm.jejurun.agent.AgentService.ChatMessage;
+import com.rpm.jejurun.agent.dto.AgentResult;
+import com.rpm.jejurun.agent.service.AgentService;
+import com.rpm.jejurun.agent.service.AgentService.ChatMessage;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import org.slf4j.Logger;
