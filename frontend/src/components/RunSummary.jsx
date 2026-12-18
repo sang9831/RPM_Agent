@@ -46,11 +46,6 @@ export default function RunSummary({ pick, pace, sunset, onStation, onGearDrop, 
       </dl>
 
       {course.notice && <p className="mt-3 mb-0 text-xs font-medium text-warn">{course.notice}</p>}
-      {isWalk(pace) && (
-        <p className="mt-2.5 mb-0 text-xs text-muted-foreground">
-          걷기에는 장비 대여를 안내하지 않아요. 카드 목록에서 페이스를 바꾸면 신청할 수 있어요.
-        </p>
-      )}
 
       <div className="flex flex-wrap items-center justify-end gap-2 mt-4 pt-3 border-t border-border/60">
         <a
@@ -68,13 +63,10 @@ export default function RunSummary({ pick, pace, sunset, onStation, onGearDrop, 
             스테이션 이용 안내
           </Button>
         )}
-        {/* 걷기 기준이면 러닝 장비 대여는 안내하지 않음 (#38) */}
-        {!isWalk(pace) && (
-          <Button type="button" variant="outline" onClick={onGearDrop}>
-            <PackageCheck className="w-4 h-4" />
-            기어 드롭 신청
-          </Button>
-        )}
+        <Button type="button" variant="outline" onClick={onGearDrop}>
+          <PackageCheck className="w-4 h-4" />
+          기어 드롭 신청
+        </Button>
         <Button type="button" variant="secondary" onClick={onBack}>
           <ArrowLeft className="w-4 h-4" />
           다른 코스 보기
