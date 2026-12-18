@@ -4,7 +4,7 @@ import { EXAMPLES } from "../lib/examples.js";
 import { Button } from "./ui/button.jsx";
 
 /** 첫 화면: 가운데 입력창 하나, 전송 버튼, 예시 문장 버튼 3개, 즐겨찾기. 보내면 추천 화면으로 넘어감 */
-export default function Home({ onSend, favorites, onOpen, error, account }) {
+export default function Home({ onSend, favorites, onOpen, error, account, loggedIn }) {
   const [text, setText] = useState("");
 
   function submit(e) {
@@ -111,16 +111,19 @@ export default function Home({ onSend, favorites, onOpen, error, account }) {
         <p className="mt-10 text-xs sm:text-[13px] text-muted-foreground text-balance">
           기상청 단기예보와 일출·일몰 시각을 반영해 안전한 코스를 추천해요
         </p>
-        <p className="mt-3">
-          <a
-            href="/my-gear-drop"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sea hover:underline underline-offset-4"
-          >
-            <PackageSearch className="w-3.5 h-3.5" />
-            내 기어 드롭 신청
-          </a>
-        </p>
-        <p className="mt-2">
+        {/* 내 신청은 로그인해야 볼 수 있어서 로그인했을 때만 (#122) */}
+        {loggedIn && (
+          <p className="mt-3">
+            <a
+              href="/my-gear-drop"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sea hover:underline underline-offset-4"
+            >
+              <PackageSearch className="w-3.5 h-3.5" />
+              내 기어 드롭 신청
+            </a>
+          </p>
+        )}
+        <p className={loggedIn ? "mt-2" : "mt-3"}>
           <a href="/privacy" className="text-[11px] text-muted-foreground hover:underline underline-offset-4">
             개인정보처리방침
           </a>
