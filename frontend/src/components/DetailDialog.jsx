@@ -6,7 +6,7 @@ import Modal from "./Modal.jsx";
 import { Button } from "./ui/button.jsx";
 
 /** 코스 상세: 경유지, 소개글 자리, 항상 보이는 주의할 점, 공유·스테이션·기어 드롭 버튼 */
-export default function DetailDialog({ open, selected, walking, favorite, onFavorite, onRun, onStation, onGearDrop, onClose }) {
+export default function DetailDialog({ open, selected, favorite, onFavorite, onRun, onStation, onGearDrop, onClose }) {
   const course = selected?.course;
   const segment = selected?.segment;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
@@ -108,12 +108,6 @@ export default function DetailDialog({ open, selected, walking, favorite, onFavo
         </p>
       )}
 
-      {walking && (
-        <p className="mt-3 mb-0 text-xs text-muted-foreground">
-          걷기에는 장비 대여를 안내하지 않아요. 카드 목록에서 페이스를 바꾸면 신청할 수 있어요.
-        </p>
-      )}
-
       <div className="sticky -bottom-6 -mx-6 -mb-6 px-6 pt-3 pb-5 mt-5 bg-card border-t border-border/70 flex flex-wrap justify-end gap-2">
         <Button type="button" onClick={onRun}>
           <Play className="w-4 h-4" />
@@ -133,13 +127,10 @@ export default function DetailDialog({ open, selected, walking, favorite, onFavo
             스테이션 이용 안내
           </Button>
         )}
-        {/* 걷기 기준이면 러닝 장비 대여는 안내하지 않음 (#38) */}
-        {!walking && (
-          <Button type="button" variant="outline" onClick={onGearDrop}>
-            <PackageCheck className="w-4 h-4" />
-            기어 드롭 신청
-          </Button>
-        )}
+        <Button type="button" variant="outline" onClick={onGearDrop}>
+          <PackageCheck className="w-4 h-4" />
+          기어 드롭 신청
+        </Button>
       </div>
     </Modal>
   );

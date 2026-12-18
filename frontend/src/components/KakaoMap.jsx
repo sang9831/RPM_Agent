@@ -118,16 +118,10 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     const overlays = stations.map((s) => {
       const content = document.createElement("div");
       content.className = "station";
-      // 이름의 괄호 부분(예: "1호점, 준비 중")은 작은 글씨로
-      const [, title = s.name, sub] = s.name.match(/^(.*?)\s*(?:\((.*)\))?$/) || [];
-      content.innerHTML =
-        `<span class="station-badge">${RUN_ICON}<b>RPM</b></span>` +
-        `<span class="station-text"><span class="station-name"></span><small class="station-sub"></small></span>`;
-      content.querySelector(".station-name").textContent = title;
-      content.querySelector(".station-sub").textContent =
-        [sub, s.locationNote ? "예시 위치" : null].filter(Boolean).join(" · ");
-      // 좌표가 확정 전 추정값이면 마우스를 올렸을 때 근거를 보여 줌
-      content.title = s.locationNote || s.name;
+      // 지도를 덜 가리게 배지(RPM)만 보여 주고, 이름·위치 근거는 마우스를 올렸을 때
+      content.innerHTML = `<span class="station-badge">${RUN_ICON}<b>RPM</b></span>`;
+      content.title = [s.name, s.locationNote].filter(Boolean).join("\n");
+      content.setAttribute("aria-label", s.name);
       return new kakao.maps.CustomOverlay({
         map,
         position: new kakao.maps.LatLng(s.lat, s.lng),

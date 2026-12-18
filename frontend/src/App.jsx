@@ -11,7 +11,7 @@ import RunSummary from "./components/RunSummary.jsx";
 import StationDialog from "./components/StationDialog.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { REGIONS } from "./lib/examples.js";
-import { DEFAULT_PACE, isWalk, loadPace, savePace } from "./lib/pace.js";
+import { DEFAULT_PACE, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
 import { nearStation, planOf } from "./lib/route.js";
 import { linkQuery, loadFavorites, saveFavorites } from "./lib/saved.js";
@@ -266,7 +266,6 @@ export default function App() {
               picks={picks}
               pace={pace}
               sunset={result?.toolOutputs?.get_sun_times?.sunset}
-              onPace={changePace}
               onSelect={openDetail}
             />
           )}
@@ -277,7 +276,6 @@ export default function App() {
       <DetailDialog
         open={dialog === "detail"}
         selected={selected}
-        walking={isWalk(pace)}
         favorite={Boolean(selected) && favorites.some((f) => f.query === linkQuery(selected))}
         onFavorite={() => toggleFavorite(selected)}
         onRun={startRun}
