@@ -12,8 +12,8 @@ public final class ClientIp {
     private ClientIp() {}
 
     public static String of(HttpServletRequest req) {
-        if (log.isDebugEnabled()) {
-            log.debug("client-ip remote={} xff={} true-client-ip={} cf-connecting-ip={} x-real-ip={} uri={}",
+        {
+            log.info("client-ip remote={} xff={} true-client-ip={} cf-connecting-ip={} x-real-ip={} uri={}",
                     req.getRemoteAddr(), req.getHeader("X-Forwarded-For"), req.getHeader("True-Client-IP"),
                     req.getHeader("CF-Connecting-IP"), req.getHeader("X-Real-IP"), req.getRequestURI());
         }
