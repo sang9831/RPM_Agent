@@ -1,5 +1,5 @@
 // 서버 API 호출
-import { API_BASE } from "./config.js";
+import { API_BASE, CHAT_API_BASE } from "./config.js";
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -17,7 +17,7 @@ async function request(path, options = {}) {
  * POST라 EventSource 대신 fetch로 읽어서 "event:"/"data:" 줄을 직접 나눔
  */
 export async function chatStream(messages, onTool) {
-  const res = await fetch(`${API_BASE}/chat/stream`, {
+  const res = await fetch(`${CHAT_API_BASE}/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify({ messages }),
