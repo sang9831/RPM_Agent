@@ -66,12 +66,15 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
     loadKakaoSdk()
       .then((kakao) => {
         if (cancelled) return;
-        setMap(
-          new kakao.maps.Map(boxRef.current, {
-            center: new kakao.maps.LatLng(JEJU_CENTER.lat, JEJU_CENTER.lng),
-            level: 10,
-          }),
-        );
+        const m = new kakao.maps.Map(boxRef.current, {
+          center: new kakao.maps.LatLng(JEJU_CENTER.lat, JEJU_CENTER.lng),
+          level: 10,
+          // 사용자가 지도를 끌거나 확대·축소하지 못하게 고정 (경로에 맞춘 범위는 코드로만 바꿈)
+          draggable: false,
+          disableDoubleClickZoom: true,
+        });
+        m.setZoomable(false);
+        setMap(m);
       })
       .catch((e) => !cancelled && setError(e.message));
     return () => {
