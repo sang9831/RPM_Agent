@@ -10,7 +10,7 @@
                                     해안선까지 거리(routeCoastM)를 넣는다 (#17). © OpenStreetMap contributors (ODbL)
     data/raw/osm_places.json        (선택) OSM 장소·화장실. fetch_places.py로 받는다. 있으면 경로 근처 지점 이름(landmarks)과
                                     화장실(toilets)을 넣는다 (#78). © OpenStreetMap contributors (ODbL)
-    data/raw/olle7_detour.json      (선택) 올레 7코스 우회 구간. fetch_detour.py로 받는다 (#8)
+    data/olle7_detour.json          올레 7코스 우회 구간. 손으로 따라 그린 좌표 (git에 포함, #8)
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
                                     carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
                                     km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
@@ -28,9 +28,9 @@ GPX ↔ CSV 대응은 2026-12-15에 파일을 하나씩 대조해 정했다.
 거리를 GPX로 바꾼 코스(LENGTH_FROM_GPX)는 CSV 소요시간도 믿을 수 없어서,
 같은 분류(올레/둘레길) 다른 코스의 km당 소요시간 중앙값으로 다시 계산한다.
 
-  우회 구간 GPX는 구할 수 없어서 경유지를 OSM 도보 길찾기로 이은 경로(fetch_detour.py → olle7_detour.json)를
+  우회 구간 GPX는 구할 수 없어서 카카오맵의 올레 7코스 표시를 보고 손으로 따라 그린 좌표(data/olle7_detour.json)를
   두머니물 뒤에 이어 붙인다 (#8). 이 파일이 없으면 두머니물까지만 쓰고 routeIncomplete로 표시한다.
-  길찾기 점에는 고도가 없어 두머니물 고도로 채운다.
+  따라 그린 점에는 고도가 없어 두머니물 고도로 채운다.
 """
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ NOTES_NO_DETOUR = {
 NOTES: dict[str, dict] = {
     "olle-7": {
         "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정). "
-                  "두머니물 → 법환초 → 월드컵경기장 → 터미널 약 3km는 길찾기로 이은 추정 경로라 현장 표식과 다를 수 있어요",
+                  "두머니물 → 법환초 → 월드컵경기장 → 터미널 약 3km는 지도의 올레 표시를 보고 따라 그린 경로라 현장 표식과 조금 다를 수 있어요",
     },
     # CSV 총길이 0.2km는 오류라 GPX 거리를 쓴다(LENGTH_FROM_GPX). 그 GPX에 휴양림 순환 구간이 들어 있다.
     "dulle-3": {
@@ -169,7 +169,7 @@ LENGTH_NOTES: dict[str, str] = {
     "olle-21": SPARSE_GPX,
     "olle-1-1": SPARSE_GPX + ". 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
     "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
-    "olle-7": "GPX(두머니물까지) + 길찾기 우회 구간 약 3.2km(#8). GPX 점 간격이 넓어 짧게 계산됨. 공공데이터 총길이 사용",
+    "olle-7": "GPX(두머니물까지) + 따라 그린 우회 구간(#8). GPX 점 간격이 넓어 짧게 계산됨. 공공데이터 총길이 사용",
     "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
     "dulle-1": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
     "dulle-2": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
@@ -535,10 +535,10 @@ def main() -> None:
     tags = load_tags(Path(args.tags))
     rows = read_csv_rows(raw / "jeju_trails.csv")
     coast = load_coastline(raw / "osm_coastline.json")
-    detour_path = raw / "olle7_detour.json"
+    detour_path = Path("data/olle7_detour.json")
     detour = json.loads(detour_path.read_text(encoding="utf-8"))["points"] if detour_path.exists() else None
     if detour is None:
-        print("  ! 올레 7코스 우회 경로 없음 → 두머니물까지만 씁니다 (python data/scripts/fetch_detour.py)", file=sys.stderr)
+        print("  ! 올레 7코스 우회 경로 없음 → 두머니물까지만 씁니다 (data/olle7_detour.json)", file=sys.stderr)
     places_path = raw / "osm_places.json"
     places = Places(json.loads(places_path.read_text(encoding="utf-8"))["places"]) if places_path.exists() else None
     if places is None:
