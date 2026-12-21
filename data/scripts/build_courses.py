@@ -138,6 +138,11 @@ NOTES_NO_DETOUR = {
     "missingSection": "두머니물 → 법환초등학교 → 제주월드컵경기장 → 서귀포버스터미널 (약 3km)",
 }
 
+# GPX가 옛 경로인 구간을 바꿔 끼울 좌표. 파일의 첫 점과 끝 점에 가장 가까운 GPX 점 사이를 바꾼다
+SECTION_FILES = {
+    "olle-1-1": Path("data/olle1-1_section.json"),  # 하고수동 → 비양도 입구 → 우도담수장 → 우도봉 아래
+}
+
 # 변환 결과에 그대로 붙는 데이터 메모
 NOTES: dict[str, dict] = {
     "olle-7": {
@@ -167,7 +172,8 @@ LENGTH_NOTES: dict[str, str] = {
     "olle-2": SPARSE_GPX,
     "olle-17": SPARSE_GPX + " (제주올레 안내 19.5km와 일치)",
     "olle-21": SPARSE_GPX,
-    "olle-1-1": SPARSE_GPX + ". 우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
+    "olle-1-1": SPARSE_GPX + ". 하고수동~우도봉 아래는 바뀐 경로로 바꿔 끼움(data/olle1-1_section.json). "
+                "우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
     "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
     "olle-7": "GPX(두머니물까지) + 따라 그린 우회 구간(#8). GPX 점 간격이 넓어 짧게 계산됨. 공공데이터 총길이 사용",
     "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
@@ -309,6 +315,15 @@ def fix_route(course_id: str, points: list[dict]) -> list[dict]:
     if course_id in TRIM_AT:
         points = trim_at(points, TRIM_AT[course_id])
     return points
+
+
+def splice_section(points: list[dict], section: list[list[float]]) -> list[dict]:
+    """section의 첫 점·끝 점에 가장 가까운 GPX 점 사이를 section으로 바꾼다. 바꾼 점에는 고도가 없음"""
+    nearest = lambda lat, lng: min(range(len(points)), key=lambda i: haversine_km(_xy(points[i]), (lat, lng)))
+    i, j = nearest(*section[0]), nearest(*section[-1])
+    if i >= j:
+        raise ValueError(f"바꿀 구간의 순서가 GPX와 반대: {i} >= {j}")
+    return points[:i] + [{"lat": lat, "lng": lng, "ele": None} for lat, lng in section] + points[j + 1:]
 
 
 def thin(points: list[dict], min_m: float = THIN_M) -> list[dict]:
@@ -570,6 +585,8 @@ def main() -> None:
             points = fix_route(course_id, read_gpx(gpx_path))
             if course_id == DETOUR_COURSE and detour:
                 points += [{"lat": lat, "lng": lng, "ele": None} for lat, lng in detour]
+            if course_id in SECTION_FILES:
+                points = splice_section(points, json.loads(SECTION_FILES[course_id].read_text(encoding="utf-8"))["points"])
             for p, e in zip(points, aligned_elevations(points)):
                 p["sele"] = e
         stats = route_stats(points) if points else {}

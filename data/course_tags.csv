@@ -1,6 +1,6 @@
 id,type,region,coast,seasons,surface,carTraffic,carSections,lateAfternoonCaution,sights,note
 olle-1,SEA,SEOGWIPO_EAST,EAST,,PAVED,true,5.2-6.0 용눈이오름로;9.0-9.4 해맞이해안로;9.8-10.5 해맞이해안로;10.9-11.4 한도로,false,말미오름;알오름;성산일출봉;광치기해변,오름 2개 뒤 성산 해안 / 봄 유채 / 계절 SPRING 제거(CSV 근거 없음)
-olle-1-1,ISLAND,JEJU_EAST,EAST,SUMMER,PAVED,true,1.6-2.4 우도해안길;2.8-3.1 우도해안길;5.2-7.9 조일길;10.2-10.4 우도해안길,true,하고수동해수욕장;비양도;우도등대,우도 일주 / 해안도로에 차·스쿠터 많음 / 마지막 배 시간 주의
+olle-1-1,ISLAND,JEJU_EAST,EAST,SUMMER,PAVED,true,1.6-2.4 우도해안길;2.8-3.1 우도해안길;5.2-6.2 조일길;12.1-12.3 우도해안길,true,하고수동해수욕장;비양도;우도등대,우도 일주 / 해안도로에 차·스쿠터 많음 / 마지막 배 시간 주의
 olle-2,SEA,SEOGWIPO_EAST,EAST,SPRING;WINTER,PAVED,true,4.7-5.1 고성동서로;10.7-11.2 혼인지로,false,식산봉;대수산봉;혼인지,설명: 봄 유채꽃밭 / 겨울 철새 노랑부리저어새
 olle-3a,FOREST,SEOGWIPO_EAST,,AUTUMN,TRAIL,true,0.1-0.8 온평포구로62번길;7.9-8.2 독자봉로;11.7-12.5 삼달로;13.8-14.1 일주동로;18.3-18.9 일주동로5661번길,true,통오름;독자봉;김영갑갤러리,중산간 20.9km / 설명: 가을 보랏빛 들꽃 / 인적 드묾
 olle-3b,SEA,SEOGWIPO_EAST,EAST,SUMMER,PAVED,true,0.2-0.6 환해장성로;2.7-5.5 환해장성로;13.4-13.7 표선백사로,false,신산환해장성;신풍신천바다목장;표선해수욕장,짧은 숲길 뒤 해안 / 오르막 거의 없음 / 여름: 경유지 해수욕장
