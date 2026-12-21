@@ -20,8 +20,8 @@
 출력: backend Course 레코드(com.rpm.jejurun.course.Course)와 같은 모양의 courses.json
 
 GPX ↔ CSV 대응은 2026-12-15에 파일을 하나씩 대조해 정했다.
-- 방향이 CSV와 반대인 4개는 뒤집는다 (REVERSE).
-- 둘레길 7구간은 두 갈래가 붙어 있어 한 줄로 다시 잇는다 (BRANCH_JOIN).
+- 방향이 CSV와 반대인 5개는 뒤집는다 (REVERSE).
+- 트랙 순서가 섞인 둘레길 4·7구간은 순서대로 다시 잇는다 (SEGMENT_ORDER).
 - 올레 7코스는 해안도로 공사로 서귀포버스터미널까지 임시 우회 중이다 (2028년 월평 복구 예정).
   가진 GPX는 모두 원래 경로(월평)라서 두머니물까지만 쓰고, 두머니물 → 터미널 약 3km는 비어 있다.
 
@@ -96,15 +96,16 @@ COURSE_GPX: dict[str, str] = {
     "olle-19": "제주올레길 19구간 (조천-김녕).gpx",
     "olle-20": "제주올레길 20구간 (김녕-하도).gpx",
     "olle-21": "제주올레길 21구간 (하도-종달).gpx",
-    "dulle-1": "한라산둘레길 1구간 (천아숲길).gpx",
-    "dulle-2": "한라산둘레길 2구간 (돌오름길).gpx",
-    "dulle-3": "한라산둘레길 3구간 (자연휴양길).gpx",  # CSV '산림휴양길'
-    "dulle-4": "한라산둘레길 4구간 (동백길).gpx",
-    "dulle-5": "한라산둘레길 5구간 (수악산).gpx",  # CSV '수악길'
-    "dulle-6": "한라산둘레길 6구간 (시험림길) (국가숲길-산림청).gpx",
-    "dulle-7": "한라산둘레길 7구간 (사려니숲길) (국가숲길-산림청).gpx",
-    "dulle-8": "한라산둘레길 8구간 절몰조릿대길 (국가숲길-산림청).gpx",  # 파일명 오타(절물)
-    "dulle-9": "한라산둘레길 9구간 (숫모르편백숲길).gpx",
+    # 둘레길은 2026-12-21 새로 받은 파일 (Locus Map 기록). 예전 파일보다 구간 끝이 서로 맞물리고 공식 길이에 가까움
+    "dulle-1": "1구간_천아숲길.gpx",
+    "dulle-2": "2구간_돌오름길.gpx",
+    "dulle-3": "3구간_산림휴양길.gpx",
+    "dulle-4": "4구간_동백길.gpx",
+    "dulle-5": "5구간_수악길.gpx",
+    "dulle-6": "6구간_시험림길.gpx",
+    "dulle-7": "7구간_사려니숲길.gpx",
+    "dulle-8": "8구간_절물조릿대길.gpx",
+    "dulle-9": "9구간_숯모르편백숲길.gpx",
 }
 
 # 쓰지 않는 파일 (중복이거나 예전 버전). gpx 폴더에 있어도 경고하지 않는다.
@@ -117,14 +118,25 @@ EXCLUDED_GPX: dict[str, str] = {
     "제주올레길 10구간 (화순-모슬포).gpx": "점 11개뿐인 잘린 트랙",
     "제주올레길 18-1코스 (추자면사무소-봉글레산-추자등개-돈대산-신항만).gpx": "18-1 새 파일로 대체",
     "제주올레길 18-1코스 (추자면사무소-봉글레산-돈대산-신항만-추자면사무소).gpx": "18-1에 면사무소 복귀 구간이 붙은 파일",
+    "한라산둘레길 1구간 (천아숲길).gpx": "예전 파일, 돌오름 앞까지 2구간을 1.2km 더 감",
+    "한라산둘레길 2구간 (돌오름길).gpx": "예전 파일, 보림농장 삼거리~돌오름 2.5km 빠짐",
+    "한라산둘레길 3구간 (자연휴양길).gpx": "예전 파일, 휴양림 안 순환길이고 법정사에 닿지 않음",
+    "한라산둘레길 4구간 (동백길).gpx": "예전 파일, 끝 0.9km가 돈내코가 아닌 쪽으로 빠짐",
+    "한라산둘레길 5구간 (수악산).gpx": "예전 파일, 이승악을 지나 6구간 쪽으로 4km 더 감",
+    "한라산둘레길 6구간 (시험림길) (국가숲길-산림청).gpx": "예전 파일, 이승악 쪽 끝 2km 빠짐",
+    "한라산둘레길 7구간 (사려니숲길) (국가숲길-산림청).gpx": "예전 파일, 갈래길이 섞여 13.8km",
+    "한라산둘레길 8구간 절몰조릿대길 (국가숲길-산림청).gpx": "예전 파일",
+    "한라산둘레길 9구간 (숫모르편백숲길).gpx": "예전 파일",
 }
 
 # GPX 진행 방향이 CSV(시작 → 종료)와 반대인 코스
-REVERSE = {"olle-7-1", "olle-12", "olle-19", "dulle-5"}
+REVERSE = {"olle-7-1", "olle-12", "olle-19", "dulle-1", "dulle-6"}
 
-# 두 갈래가 이어 붙어 있는 코스: 가장 큰 끊김에서 나눠 뒷부분을 뒤집어 잇는다.
-# 둘레길 7: [남조로 → 시험림길 삼거리] + [비자림로 → 삼거리] → 남조로 → 삼거리 → 비자림로
-BRANCH_JOIN = {"dulle-7"}
+# 트랙(trkseg)이 여러 개이고 순서가 섞인 파일: (trkseg 번호, 뒤집기) 순서로 잇는다
+SEGMENT_ORDER = {
+    "dulle-4": [(1, True), (0, True), (2, True)],    # 법정사 → 시오름 → 돈내코
+    "dulle-7": [(2, False), (1, False), (0, False)],  # 남조로 → 시험림길 삼거리 → 비자림로
+}
 
 # 이 좌표에서 가장 가까운 점까지만 쓴다.
 TRIM_AT = {
@@ -145,15 +157,14 @@ SECTION_FILES = {
     "olle-17": Path("data/olle17_section.json"),    # 관덕정 → 김만덕기념관 (종점)
 }
 
+# 올레 코스에서 GPX가 카카오맵 올레 표시와 어긋난 구간들 (코스별 목록, GPX 진행 순서). 만든 방법은 파일의 note
+KAKAO_SECTIONS_FILE = Path("data/olle_kakao_sections.json")
+
 # 변환 결과에 그대로 붙는 데이터 메모
 NOTES: dict[str, dict] = {
     "olle-7": {
         "notice": "해안도로 공사로 서귀포버스터미널까지 임시 우회 중 (2028년 월평 방면 복구 예정). "
                   "두머니물 → 법환초 → 월드컵경기장 → 터미널 약 3km는 지도의 올레 표시를 보고 따라 그린 경로라 현장 표식과 조금 다를 수 있어요",
-    },
-    # CSV 총길이 0.2km는 오류라 GPX 거리를 쓴다(LENGTH_FROM_GPX). 그 GPX에 휴양림 순환 구간이 들어 있다.
-    "dulle-3": {
-        "notice": "서귀포자연휴양림 안 순환 구간이 포함된 거리예요",
     },
 }
 
@@ -178,12 +189,9 @@ LENGTH_NOTES: dict[str, str] = {
                 "우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
     "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
     "olle-7": "GPX(두머니물까지) + 따라 그린 우회 구간(#8). GPX 점 간격이 넓어 짧게 계산됨. 공공데이터 총길이 사용",
+    "olle-13": "GPX가 더 김. 카카오맵 올레 표시로 바꿔 끼운 뒤 16.8km로, 제주올레 안내 16.2km에 가깝고 CSV 14.8km는 옛 값으로 보임. 공공데이터 총길이 사용",
     "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
-    "dulle-1": "GPX가 더 김. 둘레길 GPX(산림청 국가숲길)와 CSV의 구간 기준 차이로 추정. 공공데이터 총길이 사용",
-    "dulle-2": "GPX가 더 짧음(점 간격은 촘촘함). 다른 안내에는 5.6km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
     "dulle-4": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
-    "dulle-5": "GPX가 더 김(산정화구 왕복 포함으로 추정). 공공데이터 총길이 사용",
-    "dulle-6": "GPX가 더 짧음(점 간격은 촘촘함). 구간 기준 차이로 추정. 공공데이터 총길이 사용",
     "dulle-8": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
 }
 LENGTH_WARN_RATIO = 0.10  # check_courses.py와 같은 기준
@@ -278,30 +286,23 @@ def split_waypoints(text: str | None) -> list[str]:
     return [w.strip() for w in (text or "").split("→") if w.strip()]
 
 
-def read_gpx(path: Path) -> list[dict]:
+def read_gpx(path: Path, order: list[tuple[int, bool]] | None = None) -> list[dict]:
     root = ET.parse(path).getroot()
-    points = []
-    for pt in root.iterfind(".//g:trkpt", GPX_NS):
-        ele = pt.find("g:ele", GPX_NS)
-        value = float(ele.text) if ele is not None and ele.text else None
-        points.append({
-            "lat": float(pt.get("lat")),
-            "lng": float(pt.get("lon")),
-            "ele": value if value is not None and value >= 0 else None,  # -1 = 손으로 그린 점, 고도 없음
-        })
-    return points
-
-
-def join_branches(points: list[dict]) -> list[dict]:
-    """가장 큰 끊김에서 나눠 뒷부분 방향을 앞부분 끝에 맞춘다."""
-    gaps = [(haversine_km(_xy(p), _xy(q)), i + 1) for i, (p, q) in enumerate(zip(points, points[1:]))]
-    gap, cut = max(gaps)
-    if gap < GAP_KM:
-        return points
-    head, tail = points[:cut], points[cut:]
-    if haversine_km(_xy(head[-1]), _xy(tail[-1])) < haversine_km(_xy(head[-1]), _xy(tail[0])):
-        tail = tail[::-1]
-    return head + tail
+    segments = []
+    for seg in root.iterfind(".//g:trkseg", GPX_NS):
+        points = []
+        for pt in seg.iterfind("g:trkpt", GPX_NS):
+            ele = pt.find("g:ele", GPX_NS)
+            value = float(ele.text) if ele is not None and ele.text else None
+            points.append({
+                "lat": float(pt.get("lat")),
+                "lng": float(pt.get("lon")),
+                "ele": value if value is not None and value >= 0 else None,  # -1 = 손으로 그린 점, 고도 없음
+            })
+        segments.append(points)
+    if order:
+        segments = [segments[i][::-1] if rev else segments[i] for i, rev in order]
+    return [p for seg in segments for p in seg]
 
 
 def trim_at(points: list[dict], target: tuple[float, float]) -> list[dict]:
@@ -310,8 +311,6 @@ def trim_at(points: list[dict], target: tuple[float, float]) -> list[dict]:
 
 
 def fix_route(course_id: str, points: list[dict]) -> list[dict]:
-    if course_id in BRANCH_JOIN:
-        points = join_branches(points)
     if course_id in REVERSE:
         points = points[::-1]
     if course_id in TRIM_AT:
@@ -567,6 +566,7 @@ def main() -> None:
         print(f"  ! 검수 전 소개글 {len(unreviewed)}개는 넣지 않음 ({args.intros}에서 reviewed를 true로)", file=sys.stderr)
     if coast is None:
         print("  ! 해안선 파일 없음 → routeCoastM 없이 만듭니다 (python data/scripts/fetch_coastline.py)", file=sys.stderr)
+    kakao_sections = json.loads(KAKAO_SECTIONS_FILE.read_text(encoding="utf-8"))["courses"]
     courses = []
     problems = []
     if not tags:
@@ -584,11 +584,13 @@ def main() -> None:
         elif not gpx_path.exists():
             problems.append(f"{course_id}: 파일 없음 → {gpx_path}")
         else:
-            points = fix_route(course_id, read_gpx(gpx_path))
+            points = fix_route(course_id, read_gpx(gpx_path, SEGMENT_ORDER.get(course_id)))
             if course_id == DETOUR_COURSE and detour:
                 points += [{"lat": lat, "lng": lng, "ele": None} for lat, lng in detour]
             if course_id in SECTION_FILES:
                 points = splice_section(points, json.loads(SECTION_FILES[course_id].read_text(encoding="utf-8"))["points"])
+            for section in kakao_sections.get(course_id, []):
+                points = splice_section(points, section)
             for p, e in zip(points, aligned_elevations(points)):
                 p["sele"] = e
         stats = route_stats(points) if points else {}
