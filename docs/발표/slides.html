@@ -79,6 +79,25 @@
   .links { margin-top: 30px; background: #fff; border-radius: 16px; padding: 24px 40px; }
   .links p { font-size: 38px; line-height: 1.6; }
   .links b { display: inline-block; width: 200px; color: var(--accent); }
+  /* 영상 장: 제목은 한 줄로 줄이고 영상을 크게 */
+  .slide.has-video { padding: 36px 60px; justify-content: flex-start; align-items: center; }
+  .vhead { align-self: stretch; display: flex; align-items: baseline; gap: 24px; margin-bottom: 24px; }
+  .vhead .tag { margin: 0; }
+  .vhead b { font-size: 48px; }
+  .has-video video { height: 760px; aspect-ratio: 16 / 9; border-radius: 16px; background: #000;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  /* 시연 ② 스크린샷 4장: 2×2, 순서대로 등장 */
+  .shots { display: grid; grid-template-columns: repeat(2, 640px); gap: 16px 28px; }
+  .shots figure { margin: 0; position: relative; }
+  .shots img { width: 640px; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.35); }
+  .shots figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--accent); color: #fff;
+    font-size: 26px; font-weight: 700; padding: 6px 16px; border-radius: 999px; }
+  .slide.active .shots > * { animation: rise .6s ease-out both; }
+  .slide.active .shots > :nth-child(1) { animation-delay: .3s; }
+  .slide.active .shots > :nth-child(2) { animation-delay: 1.3s; }
+  .slide.active .shots > :nth-child(3) { animation-delay: 2.3s; }
+  .slide.active .shots > :nth-child(4) { animation-delay: 3.3s; }
   .page { position: absolute; right: 50px; bottom: 36px; font-size: 26px; opacity: .5; }
 </style>
 </head>
@@ -131,18 +150,19 @@
     <p class="note">공공데이터 <span class="em">38개 코스</span> · 특보가 있으면 <span class="em">추천을 멈춥니다</span></p>
   </section>
 
-  <section class="slide demo">
-    <div class="tag">시연 ①</div>
-    <h2>코스 추천과 구간 자르기</h2>
-    <div class="quote">“애월에서 일몰 보며 5km”</div>
-    <div class="video">시연 영상 자리</div>
+  <section class="slide demo has-video">
+    <div class="vhead"><span class="tag">시연 ①</span><b>코스 추천과 구간 자르기</b></div>
+    <video src="demo1.webm" muted playsinline></video>
   </section>
 
-  <section class="slide demo">
-    <div class="tag">시연 ②</div>
-    <h2>러닝 스테이션과 기어 드롭</h2>
-    <div class="quote">코스 근처 RPM 스테이션 → 짐 맡기기 신청</div>
-    <div class="video">시연 영상 자리</div>
+  <section class="slide demo has-video">
+    <div class="vhead"><span class="tag">시연 ②</span><b>러닝 스테이션과 기어 드롭</b></div>
+    <div class="shots">
+      <figure><img src="demo2-1-station-map.png" alt=""><figcaption>① 코스 바로 옆 RPM 스테이션</figcaption></figure>
+      <figure><img src="demo2-2-station-info.png" alt=""><figcaption>② 스테이션 이용 안내</figcaption></figure>
+      <figure><img src="demo2-3-geardrop.jpg" alt=""><figcaption>③ 기어 드롭 신청</figcaption></figure>
+      <figure><img src="demo2-4-admin-list.png" alt=""><figcaption>④ RPM 관리자: 신청 목록</figcaption></figure>
+    </div>
   </section>
 
   <section class="slide">
@@ -169,6 +189,10 @@
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('back', back); });
     page.textContent = (i + 1) + ' / ' + slides.length;
+    // 영상 장에 오면 처음부터 재생, 떠나면 멈춤
+    document.querySelectorAll('video').forEach(v => {
+      if (slides[i].contains(v)) { v.currentTime = 0; v.play(); } else v.pause();
+    });
   }
   function fit() {
     const s = Math.min(innerWidth / 1600, innerHeight / 900);
