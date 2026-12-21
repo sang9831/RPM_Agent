@@ -37,7 +37,9 @@ const SECTIONS = [
 
 export default function Privacy() {
   useEffect(() => {
+    const prev = document.title;
     document.title = "개인정보처리방침 · 뛰멍쉬멍";
+    return () => { document.title = prev; };
   }, []);
 
   return (
