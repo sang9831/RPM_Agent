@@ -141,6 +141,8 @@ NOTES_NO_DETOUR = {
 # GPX가 옛 경로인 구간을 바꿔 끼울 좌표. 파일의 첫 점과 끝 점에 가장 가까운 GPX 점 사이를 바꾼다
 SECTION_FILES = {
     "olle-1-1": Path("data/olle1-1_section.json"),  # 하고수동 → 비양도 입구 → 우도담수장 → 우도봉 아래
+    "olle-21": Path("data/olle21_section.json"),    # 면수동 마을회관 → 별방밭길 → 별방진
+    "olle-17": Path("data/olle17_section.json"),    # 관덕정 → 김만덕기념관 (종점)
 }
 
 # 변환 결과에 그대로 붙는 데이터 메모
