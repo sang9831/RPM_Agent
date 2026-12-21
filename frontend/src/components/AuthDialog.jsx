@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "./ui/button.jsx";
 import { signInWithProvider } from "../lib/auth.js";
 import Modal from "./Modal.jsx";
 
@@ -21,9 +23,14 @@ export default function AuthDialog({ reason, onClose }) {
   return (
     <Modal label="로그인" open onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <div>
-          <h2 className="m-0 text-xl font-bold text-foreground">로그인</h2>
-          {reason && <p className="mt-1 mb-0 text-sm text-muted-foreground">{reason}</p>}
+        <div className="flex items-start gap-2">
+          <div className="flex-1">
+            <h2 className="m-0 text-xl font-bold text-foreground">로그인</h2>
+            {reason && <p className="mt-1 mb-0 text-sm text-muted-foreground">{reason}</p>}
+          </div>
+          <Button type="button" variant="ghost" size="icon" aria-label="닫기" onClick={onClose} className="-mt-1.5 -mr-2 shrink-0">
+            <X className="w-5 h-5" />
+          </Button>
         </div>
 
         <div className="flex flex-col gap-2">

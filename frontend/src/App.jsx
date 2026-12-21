@@ -274,12 +274,13 @@ export default function App() {
         <div className="ml-auto">{account}</div>
       </header>
 
-      {/* 제주도는 가로로 길어서 지도를 위에 넓게, 채팅은 아래에 */}
-      <main className="flex flex-col h-[calc(100vh-57px)] max-[800px]:h-auto">
-        <section className="relative flex-none h-[44vh] min-h-[250px] border-b border-border max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-20 max-[800px]:h-[34vh] max-[800px]:min-h-[200px]">
+      {/* 데스크톱: 지도 서비스처럼 왼쪽 지도, 오른쪽 채팅. 모바일: 위 지도, 아래 채팅 */}
+      <main className="flex flex-row h-[calc(100vh-57px)] max-[800px]:flex-col max-[800px]:h-auto">
+        <section className="relative flex-1 min-w-0 border-r border-border max-[800px]:flex-none max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-20 max-[800px]:h-[34vh] max-[800px]:min-h-[200px]">
           <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
         </section>
 
+        <div className="flex flex-col w-[440px] shrink-0 min-h-0 max-[800px]:w-full">
         <ChatPanel
           messages={messages}
           showExamples={history.length === 0}
@@ -310,6 +311,7 @@ export default function App() {
             />
           )}
         </ChatPanel>
+        </div>
 
       </main>
 
