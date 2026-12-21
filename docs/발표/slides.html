@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>뛰멍쉬멍 발표</title>
+<style>
+  :root { --bg: #F7F4EC; --ink: #1F3B33; --accent: #E8743B; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #111; overflow: hidden;
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .stage { position: absolute; top: 50%; left: 50%; width: 1600px; height: 900px;
+    transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); color: var(--ink);
+    padding: 90px 110px; display: none; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  .tag { font-size: 30px; font-weight: 700; color: var(--accent); margin-bottom: 24px; }
+  h1 { font-size: 110px; line-height: 1.15; font-weight: 800; }
+  h2 { font-size: 80px; line-height: 1.2; font-weight: 800; margin-bottom: 56px; }
+  p, li { font-size: 46px; line-height: 1.5; }
+  ul { list-style: none; }
+  li { margin-bottom: 22px; padding-left: 48px; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 24px; width: 22px; height: 22px;
+    border-radius: 50%; background: var(--accent); }
+  .em { color: var(--accent); }
+  .sub { font-size: 50px; margin-top: 36px; }
+  .small { font-size: 34px; margin-top: 60px; opacity: .75; }
+  .quote { font-size: 64px; font-weight: 700; background: #fff; border-left: 14px solid var(--accent);
+    padding: 34px 48px; border-radius: 12px; }
+  .flow { display: flex; align-items: center; gap: 30px; margin-top: 60px; }
+  .box { flex: 1; background: var(--ink); color: var(--bg); border-radius: 20px;
+    padding: 36px 24px; text-align: center; font-size: 44px; font-weight: 700; }
+  .box.light { background: #fff; color: var(--ink); border: 4px solid var(--ink); }
+  .arrow { font-size: 60px; color: var(--accent); font-weight: 800; }
+  .demo { background: var(--ink); color: var(--bg); }
+  .demo h2 { color: var(--bg); }
+  .demo .quote { color: var(--ink); }
+  .video { margin-top: 50px; flex: 1; border: 5px dashed var(--accent); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: .8; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .grid .box { font-size: 40px; }
+  .grid .box small { display: block; font-size: 30px; font-weight: 400; margin-top: 10px; opacity: .85; }
+  /* 애니메이션: 장이 바뀌면 화면이 살짝 밀려 들어오고, 요소가 차례로 떠오름 */
+  .slide.active { animation: slideIn .5s ease-out; }
+  .slide.active.back { animation-name: slideInBack; }
+  .slide.active > *, .slide.active li, .slide.active .flow > *, .slide.active .grid > * {
+    animation: rise .6s ease-out both; }
+  .slide.active > :nth-child(2) { animation-delay: .15s; }
+  .slide.active > :nth-child(3) { animation-delay: .3s; }
+  .slide.active > :nth-child(4) { animation-delay: .45s; }
+  .slide.active > :nth-child(5) { animation-delay: .6s; }
+  .slide.active li:nth-child(1) { animation-delay: .4s; }
+  .slide.active li:nth-child(2) { animation-delay: .7s; }
+  .slide.active li:nth-child(3) { animation-delay: 1s; }
+  .slide.active .flow > :nth-child(1) { animation-delay: .3s; }
+  .slide.active .flow > :nth-child(2) { animation-delay: .55s; }
+  .slide.active .flow > :nth-child(3) { animation-delay: .8s; }
+  .slide.active .flow > :nth-child(4) { animation-delay: 1.05s; }
+  .slide.active .flow > :nth-child(5) { animation-delay: 1.3s; }
+  .slide.active .grid > :nth-child(1) { animation-delay: .3s; }
+  .slide.active .grid > :nth-child(2) { animation-delay: .4s; }
+  .slide.active .grid > :nth-child(3) { animation-delay: .5s; }
+  .slide.active .grid > :nth-child(4) { animation-delay: .6s; }
+  .slide.active .grid > :nth-child(5) { animation-delay: .7s; }
+  .slide.active .grid > :nth-child(6) { animation-delay: .8s; }
+  .slide.active > img { animation: pop .8s cubic-bezier(.3,1.5,.6,1) .3s both; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+  @keyframes slideInBack { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-50%) scale(.6) rotate(-8deg); }
+                   to { opacity: 1; transform: translateY(-50%) scale(1) rotate(0); } }
+  /* 해결책 + 작동 원리 합친 장: 흐름도 아래 AI가 조회하는 도구 3개 */
+  .tools { display: flex; justify-content: center; gap: 24px; margin-top: 34px;
+    padding-top: 34px; border-top: 4px dotted var(--accent); }
+  .tools > div { background: var(--ink); color: var(--bg); border-radius: 999px;
+    padding: 18px 40px; font-size: 38px; font-weight: 700; }
+  .note { font-size: 40px; text-align: center; margin-top: 44px; }
+  .slide.active > .tools { animation-delay: 1.6s; }
+  .slide.active > .note { animation-delay: 2.1s; }
+  .links { margin-top: 30px; background: #fff; border-radius: 16px; padding: 24px 40px; }
+  .links p { font-size: 38px; line-height: 1.6; }
+  .links b { display: inline-block; width: 200px; color: var(--accent); }
+  .page { position: absolute; right: 50px; bottom: 36px; font-size: 26px; opacity: .5; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <section class="slide">
+    <img src="icon.png" alt="뛰멍쉬멍 아이콘" style="position:absolute; right:110px; top:50%; transform:translateY(-50%); width:440px; border-radius:90px;">
+    <div class="tag">러너패스 RPM 기업과제</div>
+    <h1>뛰멍쉬멍</h1>
+    <p class="sub">제주 자연 맞춤 <span class="em">러닝 코스 추천 AI</span></p>
+    <p class="small">제주 콘텐츠 AI 부트캠프 · 안상민</p>
+  </section>
+
+  <section class="slide">
+    <h2>제주에서 <span class="em">어디를</span> 달려야 할까?</h2>
+    <ul>
+      <li>코스는 많은데, 나에게 맞는 걸 고르기 어렵다</li>
+      <li>거리 · 풍경 · 날씨를 따로따로 찾아봐야 한다</li>
+      <li>달리는 동안 짐은 어디에 두지?</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>기술 스택과 배포</h2>
+    <div class="grid">
+      <div class="box light">화면<small>React · 카카오맵</small></div>
+      <div class="box light">서버<small>Spring Boot</small></div>
+      <div class="box">AI<small>Claude · Gemini</small></div>
+      <div class="box light">데이터<small>Supabase · PostGIS</small></div>
+      <div class="box light">배포<small>Docker · GitHub Actions</small></div>
+      <div class="box light">공공데이터<small>기상청 · 천문연구원</small></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>한 문장이면 <span class="em">코스</span>가 나옵니다</h2>
+    <div class="flow">
+      <div class="box light">“애월에서 일몰 보며 5km”</div>
+      <div class="arrow">→</div>
+      <div class="box">AI 에이전트</div>
+      <div class="arrow">→</div>
+      <div class="box light">코스 · 지도 · 추천 이유</div>
+    </div>
+    <div class="tools">
+      <div>날씨 · 특보</div>
+      <div>일몰 시각</div>
+      <div>코스 조회</div>
+    </div>
+    <p class="note">공공데이터 <span class="em">38개 코스</span> · 특보가 있으면 <span class="em">추천을 멈춥니다</span></p>
+  </section>
+
+  <section class="slide demo">
+    <div class="tag">시연 ①</div>
+    <h2>코스 추천과 구간 자르기</h2>
+    <div class="quote">“애월에서 일몰 보며 5km”</div>
+    <div class="video">시연 영상 자리</div>
+  </section>
+
+  <section class="slide demo">
+    <div class="tag">시연 ②</div>
+    <h2>러닝 스테이션과 기어 드롭</h2>
+    <div class="quote">코스 근처 RPM 스테이션 → 짐 맡기기 신청</div>
+    <div class="video">시연 영상 자리</div>
+  </section>
+
+  <section class="slide">
+    <h2>러너에게는 <span class="em">편하게</span>,<br>RPM에는 <span class="em">새 고객</span>을</h2>
+    <ul>
+      <li>러너: 고민 없이 바로 달리기</li>
+      <li>RPM: 코스와 스테이션 · 기어 드롭 연결</li>
+    </ul>
+    <div class="links">
+      <p><b>서비스</b> rpm-agent-j5yz.onrender.com</p>
+      <p><b>GitHub</b> github.com/sang9831/RPM_Agent</p>
+    </div>
+    <p class="sub" style="font-weight:800">감사합니다</p>
+  </section>
+
+</div>
+<div class="page" id="page"></div>
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const page = document.getElementById('page');
+  let i = 0;
+  function show(n) {
+    const back = n < i;
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('back', back); });
+    page.textContent = (i + 1) + ' / ' + slides.length;
+  }
+  function fit() {
+    const s = Math.min(innerWidth / 1600, innerHeight / 900);
+    document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  addEventListener('resize', fit);
+  fit(); show(0);
+</script>
+</body>
+</html>
