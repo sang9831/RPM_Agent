@@ -93,11 +93,10 @@
     box-shadow: 0 8px 28px rgba(0,0,0,.35); }
   .shots figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--accent); color: #fff;
     font-size: 26px; font-weight: 700; padding: 6px 16px; border-radius: 999px; }
-  .slide.active .shots > * { animation: rise .6s ease-out both; }
-  .slide.active .shots > :nth-child(1) { animation-delay: .3s; }
-  .slide.active .shots > :nth-child(2) { animation-delay: 1.3s; }
-  .slide.active .shots > :nth-child(3) { animation-delay: 2.3s; }
-  .slide.active .shots > :nth-child(4) { animation-delay: 3.3s; }
+  /* → 키를 누를 때마다 한 장씩 (.on이 붙은 것만 보임) */
+  .slide.active .shots > * { visibility: hidden; animation: none; }
+  .slide.active .shots > .on { visibility: visible; animation: rise .5s ease-out both; }
+  .shots > :nth-child(3) { grid-column: 1 / -1; justify-self: center; }
   .page { position: absolute; right: 50px; bottom: 36px; font-size: 26px; opacity: .5; }
 </style>
 </head>
@@ -158,10 +157,9 @@
   <section class="slide demo has-video">
     <div class="vhead"><span class="tag">시연 ②</span><b>러닝 스테이션과 기어 드롭</b></div>
     <div class="shots">
-      <figure><img src="demo2-1-station-map.png" alt=""><figcaption>① 코스 바로 옆 RPM 스테이션</figcaption></figure>
-      <figure><img src="demo2-2-station-info.png" alt=""><figcaption>② 스테이션 이용 안내</figcaption></figure>
-      <figure><img src="demo2-3-geardrop.jpg" alt=""><figcaption>③ 기어 드롭 신청</figcaption></figure>
-      <figure><img src="demo2-4-admin-list.png" alt=""><figcaption>④ RPM 관리자: 신청 목록</figcaption></figure>
+      <figure><img src="demo2-2-station-info.png" alt=""><figcaption>① RPM 러닝 스테이션</figcaption></figure>
+      <figure><img src="demo2-3-geardrop.jpg" alt=""><figcaption>② 기어 드롭 신청</figcaption></figure>
+      <figure><img src="demo2-4-admin-list.png" alt=""><figcaption>③ RPM 관리자: 신청 목록</figcaption></figure>
     </div>
   </section>
 
@@ -189,6 +187,8 @@
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('back', back); });
     page.textContent = (i + 1) + ' / ' + slides.length;
+    // 앞에서 들어오면 사진 없이 시작, 뒤에서 돌아오면 모두 보인 상태
+    slides[i].querySelectorAll('.shots > *').forEach(s => s.classList.toggle('on', back));
     // 영상 장에 오면 처음부터 재생, 떠나면 멈춤
     document.querySelectorAll('video').forEach(v => {
       if (slides[i].contains(v)) { v.currentTime = 0; v.play(); } else v.pause();
@@ -199,9 +199,25 @@
     document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
   }
   addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') show(i + 1);
-    if (e.key === 'ArrowLeft') show(i - 1);
+    // 스크린샷 장: 남은 사진이 있으면 → 는 다음 사진, ← 는 마지막 사진을 숨김
+    const shots = [...slides[i].querySelectorAll('.shots > *')];
+    const shown = shots.filter(s => s.classList.contains('on'));
+    if (e.key === 'ArrowRight') {
+      if (shown.length < shots.length) shots[shown.length].classList.add('on');
+      else show(i + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      if (shown.length) shown[shown.length - 1].classList.remove('on');
+      else show(i - 1);
+    }
+    if (e.key === ' ') { e.preventDefault(); togglePause(); }
   });
+  // 영상 장에서 스페이스바나 영상 클릭으로 멈춤·이어 재생
+  function togglePause() {
+    const v = slides[i].querySelector('video');
+    if (v) v.paused ? v.play() : v.pause();
+  }
+  document.querySelectorAll('video').forEach(v => v.addEventListener('click', togglePause));
   addEventListener('resize', fit);
   fit(); show(0);
 </script>
