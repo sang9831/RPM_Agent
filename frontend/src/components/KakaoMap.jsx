@@ -151,12 +151,25 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
   // 창 크기나 화면 방향이 바뀌면 카카오맵은 크기를 다시 재야 함(relayout). 안 하면 예전 크기로 그려 일부가 잘림 (#27)
   useEffect(() => {
     if (!map) return;
+    // 크기가 바뀌면 지도는 왼쪽 위를 고정해서 커진 만큼 가운데가 밀림.
+    // 사용자가 옮기거나 확대한 가운데만 기억했다가 relayout 뒤에 다시 맞춤.
+    // (idle로 기억하면 창이 바뀐 순간 이미 밀린 가운데를 기억해 버림)
+    const kakao = window.kakao;
+    let center = map.getCenter();
+    const remember = () => (center = map.getCenter());
+    kakao.maps.event.addListener(map, "dragend", remember);
+    kakao.maps.event.addListener(map, "zoom_changed", remember);
     const observer = new ResizeObserver(() => {
       map.relayout();
+      map.setCenter(center);
       fit(focusRef.current);
     });
     observer.observe(boxRef.current);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      kakao.maps.event.removeListener(map, "dragend", remember);
+      kakao.maps.event.removeListener(map, "zoom_changed", remember);
+    };
   }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
   let notice = null;
