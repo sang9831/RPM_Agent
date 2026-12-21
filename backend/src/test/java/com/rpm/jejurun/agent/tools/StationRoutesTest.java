@@ -45,10 +45,10 @@ class StationRoutesTest {
     @Test
     void near는_한림_후보_코스만_true() {
         FindStationTool tool = new FindStationTool(rpm, courses);
-        for (String id : List.of("olle-14", "olle-15a", "olle-15b")) {
+        for (String id : List.of("olle-15b")) {
             assertThat(tool.execute(Map.of("courseIds", List.of(id))).toString()).as(id).contains("near=true");
         }
-        for (String id : List.of("olle-13", "olle-16", "dulle-1")) {
+        for (String id : List.of("olle-14", "olle-15a", "olle-13", "olle-16", "dulle-1")) {
             assertThat(tool.execute(Map.of("courseIds", List.of(id))).toString()).as(id).contains("near=false");
         }
     }
