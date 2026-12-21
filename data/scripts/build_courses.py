@@ -159,6 +159,8 @@ SECTION_FILES = {
 
 # 올레 코스에서 GPX가 카카오맵 올레 표시와 어긋난 구간들 (코스별 목록, GPX 진행 순서). 만든 방법은 파일의 note
 KAKAO_SECTIONS_FILE = Path("data/olle_kakao_sections.json")
+# 코스를 하나씩 카카오맵과 겹쳐 보고 고른 수정 (시작·끝 바꾸기 포함). 위 파일을 반영한 뒤에 덧붙임. 형식은 파일의 note
+REVIEW_FIXES_FILE = Path("data/olle_review_fixes.json")
 
 # 변환 결과에 그대로 붙는 데이터 메모
 NOTES: dict[str, dict] = {
@@ -189,7 +191,8 @@ LENGTH_NOTES: dict[str, str] = {
                 "우도 순환이라 출발 항구(천진항·하우목동항)에 따라 달라질 수 있음",
     "olle-10-1": "GPX가 더 김(섬 안 GPS 오차로 추정). 제주올레 안내 4.2km와 CSV가 일치해 공공데이터 총길이 사용",
     "olle-7": "GPX(두머니물까지) + 따라 그린 우회 구간(#8). GPX 점 간격이 넓어 짧게 계산됨. 공공데이터 총길이 사용",
-    "olle-13": "GPX가 더 김. 카카오맵 올레 표시로 바꿔 끼운 뒤 17.0km로, 제주올레 안내 16.2km에 더 가깝고 CSV 14.8km는 옛 값으로 보임. 공공데이터 총길이 사용",
+    "olle-13": "GPX가 더 김. 카카오맵 올레 표시로 바꿔 끼운 뒤 17.6km로, 제주올레 안내 16.2km에 더 가깝고 CSV 14.8km는 옛 값으로 보임. 공공데이터 총길이 사용",
+    "olle-18": "카카오맵 올레 표시대로 시작·끝과 중간 8곳을 바꿔 끼운 뒤 16.0km로 짧아짐. 공공데이터 총길이 사용",
     "dulle-3": "CSV 0.2km 오류라 GPX 거리 사용",
     "dulle-4": "GPX가 더 김. 다른 안내에는 13.5km도 있어 구간 기준 차이로 추정. 공공데이터 총길이 사용",
     "dulle-8": "GPX가 더 김. 짧은 구간이라 주차장 진입로 차이도 비율이 크게 잡힘. 공공데이터 총길이 사용",
@@ -325,6 +328,24 @@ def splice_section(points: list[dict], section: list[list[float]]) -> list[dict]
     if i >= j:
         raise ValueError(f"바꿀 구간의 순서가 GPX와 반대: {i} >= {j}")
     return points[:i] + [{"lat": lat, "lng": lng, "ele": None} for lat, lng in section] + points[j + 1:]
+
+
+def apply_review_fix(points: list[dict], fix: dict) -> list[dict]:
+    """head로 시작을, sections로 중간을 (앞 구간 뒤에서만 찾음), tail로 끝을 바꾼다. 바꾼 점에는 고도가 없음"""
+    as_points = lambda section: [{"lat": lat, "lng": lng, "ele": None} for lat, lng in section]
+    nearest = lambda xy, start: min(range(start, len(points)), key=lambda i: haversine_km(_xy(points[i]), tuple(xy)))
+    start = 0
+    if "head" in fix:
+        points = as_points(fix["head"]) + points[nearest(fix["head"][-1], 0) + 1:]
+        start = len(fix["head"])
+    for section in fix.get("sections", []):
+        i = nearest(section[0], start)
+        j = nearest(section[-1], i)
+        points = points[:i] + as_points(section) + points[j + 1:]
+        start = i + len(section)
+    if "tail" in fix:
+        points = points[:nearest(fix["tail"][0], start)] + as_points(fix["tail"])
+    return points
 
 
 def thin(points: list[dict], min_m: float = THIN_M) -> list[dict]:
@@ -567,6 +588,7 @@ def main() -> None:
     if coast is None:
         print("  ! 해안선 파일 없음 → routeCoastM 없이 만듭니다 (python data/scripts/fetch_coastline.py)", file=sys.stderr)
     kakao_sections = json.loads(KAKAO_SECTIONS_FILE.read_text(encoding="utf-8"))["courses"]
+    review_fixes = json.loads(REVIEW_FIXES_FILE.read_text(encoding="utf-8"))["courses"]
     courses = []
     problems = []
     if not tags:
@@ -591,6 +613,8 @@ def main() -> None:
                 points = splice_section(points, json.loads(SECTION_FILES[course_id].read_text(encoding="utf-8"))["points"])
             for section in kakao_sections.get(course_id, []):
                 points = splice_section(points, section)
+            if course_id in review_fixes:
+                points = apply_review_fix(points, review_fixes[course_id])
             for p, e in zip(points, aligned_elevations(points)):
                 p["sele"] = e
         stats = route_stats(points) if points else {}
