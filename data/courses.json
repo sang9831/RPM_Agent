@@ -1336,7 +1336,7 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 3.2,
+            "fromKm": 3.3,
             "toKm": 4.7,
             "road": "해맞이해안로"
           },
@@ -3135,7 +3135,7 @@
           },
           {
             "fromKm": 4.9,
-            "toKm": 5.4,
+            "toKm": 5.1,
             "road": "조함해안로"
           },
           {
@@ -5291,7 +5291,7 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.1,
+            "fromKm": 0.2,
             "toKm": 0.8,
             "road": "추자로"
           },
@@ -5307,7 +5307,7 @@
           },
           {
             "fromKm": 8.6,
-            "toKm": 9.4,
+            "toKm": 9.2,
             "road": "추자로"
           }
         ],
@@ -8478,7 +8478,12 @@
           },
           {
             "fromKm": 6.8,
-            "toKm": 8.4,
+            "toKm": 7.7,
+            "road": "감수북길"
+          },
+          {
+            "fromKm": 8.0,
+            "toKm": 8.2,
             "road": "감수북길"
           }
         ],
@@ -10632,7 +10637,7 @@
             "road": "광성로"
           },
           {
-            "fromKm": 6.6,
+            "fromKm": 6.7,
             "toKm": 8.5,
             "road": "태우해안로"
           },
@@ -10648,12 +10653,17 @@
           },
           {
             "fromKm": 13.5,
+            "toKm": 14.2,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 14.3,
             "toKm": 15.9,
             "road": "서해안로"
           },
           {
             "fromKm": 17.2,
-            "toKm": 17.6,
+            "toKm": 17.5,
             "road": "관덕로"
           }
         ],
@@ -13645,6 +13655,11 @@
           },
           {
             "fromKm": 2.0,
+            "toKm": 2.7,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 2.8,
             "toKm": 4.8,
             "road": "애월해안로"
           },
@@ -13659,7 +13674,7 @@
             "road": "하소로"
           },
           {
-            "fromKm": 10.8,
+            "fromKm": 10.9,
             "toKm": 11.2,
             "road": "항파두리로"
           }
@@ -15852,13 +15867,13 @@
           },
           {
             "fromKm": 2.6,
-            "toKm": 5.0,
+            "toKm": 4.3,
             "road": "한림해안로"
           },
           {
-            "fromKm": 12.0,
-            "toKm": 12.5,
-            "road": "애월해안로"
+            "fromKm": 4.6,
+            "toKm": 5.0,
+            "road": "한림해안로"
           }
         ],
         "lateAfternoonCaution": false,
@@ -23541,11 +23556,6 @@
             "fromKm": 10.0,
             "toKm": 10.3,
             "road": "낙수로"
-          },
-          {
-            "fromKm": 17.3,
-            "toKm": 17.6,
-            "road": "중산간서로"
           }
         ],
         "lateAfternoonCaution": true,
@@ -26368,7 +26378,7 @@
             "road": "암반수마농로"
           },
           {
-            "fromKm": 4.4,
+            "fromKm": 4.5,
             "toKm": 5.0,
             "road": "무릉도원로"
           },
@@ -26383,22 +26393,17 @@
             "road": "노을해안로"
           },
           {
-            "fromKm": 8.6,
-            "toKm": 8.9,
-            "road": "도원로"
-          },
-          {
             "fromKm": 9.9,
             "toKm": 10.5,
             "road": "도원로17번길"
           },
           {
-            "fromKm": 12.5,
+            "fromKm": 13.8,
             "toKm": 14.3,
             "road": "노을해안로"
           },
           {
-            "fromKm": 16.1,
+            "fromKm": 16.2,
             "toKm": 16.4,
             "road": "한경해안로"
           }
@@ -28063,8 +28068,8 @@
             "road": "동일하모로149번길"
           },
           {
-            "fromKm": 9.1,
-            "toKm": 10.0,
+            "fromKm": 9.2,
+            "toKm": 9.9,
             "road": "추사로247번길"
           },
           {
@@ -31106,7 +31111,7 @@
           },
           {
             "fromKm": 6.0,
-            "toKm": 7.2,
+            "toKm": 7.1,
             "road": "형제해안로"
           },
           {
@@ -34479,12 +34484,7 @@
             "road": "중문관광로"
           },
           {
-            "fromKm": 7.6,
-            "toKm": 7.8,
-            "road": "중문관광로"
-          },
-          {
-            "fromKm": 9.2,
+            "fromKm": 9.3,
             "toKm": 12.7,
             "road": "중문관광로72번길"
           },
@@ -36465,7 +36465,7 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.3,
+            "fromKm": 0.4,
             "toKm": 0.6,
             "road": "김정문화로"
           },
@@ -44153,6 +44153,11 @@
         "carSections": [
           {
             "fromKm": 0.0,
+            "toKm": 1.0,
+            "road": "쇠소깍로"
+          },
+          {
+            "fromKm": 1.1,
             "toKm": 2.3,
             "road": "쇠소깍로"
           },
@@ -44162,8 +44167,8 @@
             "road": "보목로70번길"
           },
           {
-            "fromKm": 7.6,
-            "toKm": 8.2,
+            "fromKm": 7.7,
+            "toKm": 8.0,
             "road": "소암로"
           },
           {

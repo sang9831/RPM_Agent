@@ -80,6 +80,10 @@ export default function DetailDialog({ open, selected, favorite, onFavorite, onR
             {course.missingSection && <p className="m-0 pl-5.5">지도에 없는 구간: {course.missingSection}</p>}
           </div>
 
+          <p className="m-0 text-xs text-muted-foreground">
+            차도는 OpenStreetMap 도로 분류에서 지역을 잇는 도로(secondary·tertiary 이상)예요. 동네 도로는 넣지 않아서, 표시가 없는 곳에도 차가 다닐 수 있어요.
+          </p>
+
           {course.dataCheckedAt && (
             <p className="m-0 text-xs text-muted-foreground">
               데이터 확인 {course.dataCheckedAt}
