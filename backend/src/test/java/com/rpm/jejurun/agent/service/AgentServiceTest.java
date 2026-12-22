@@ -251,6 +251,19 @@ class AgentServiceTest {
     }
 
     @Test
+    void 차_없는_길을_물으면_AI가_빠뜨려도_서버가_안내를_붙인다() {
+        for (String s : List.of("저지리 근처 차도 없는 올레길 추천해줘", "서귀포 근처 차 안 다니는 숲길 5km",
+                "가파도는 차 없지?", "애월 바다 5km, 차도 옆은 싫어요", "차가 다니지 않는 길", "차없는 길", "차안다니는 코스")) {
+            fake.text(GOOD_REASON);
+            assertThat(agent.run(ask(s)).assumptions()).as(s).contains(AgentService.CAR_NOTE);
+        }
+        for (String s : List.of("애월 바다 5km", "주차 없는 곳", "차가 없어서 버스로 가요", "차가운 바람 없는 코스")) {
+            fake.text(GOOD_REASON);
+            assertThat(agent.run(ask(s)).assumptions()).as(s).doesNotContain(AgentService.CAR_NOTE);
+        }
+    }
+
+    @Test
     void 추천_이유에_숫자가_있으면_다시_받고_또_있으면_숫자_없는_문구로_바꾼다() {   // #23
         String withNumber = GOOD_REASON.replace("바다를 따라 평탄하게 이어져요", "풍속 9m/s라 7km 달리기 좋아요");
         fake.text(withNumber).text(withNumber);

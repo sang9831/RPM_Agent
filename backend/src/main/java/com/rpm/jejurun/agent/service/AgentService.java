@@ -52,6 +52,11 @@ public class AgentService {
             java.util.regex.Pattern.compile("신청\\S*\\s*취소(했|되었|됐|완료|해\\s?드렸)");
     static final String CANNOT_CANCEL = "기어 드롭 신청은 제가 취소할 수 없어요. 러너패스 문의 연락처로 직접 취소해 주세요.";
 
+    /** "차 안 다니는 숲길", "차도 옆은 싫어요", "차 없지?"처럼 차 없는 길을 찾거나 묻는 말 */
+    private static final java.util.regex.Pattern ASKS_NO_CAR =
+            java.util.regex.Pattern.compile("(?<![주기])(차|차량|차도|자동차)(가|는|도|이|은)?(\\s.{0,8}?)?(없[는나지을]|안\\s?다[니녀]|안\\s?지나|다니지\\s?않|싫|피[하해]|적[은게])");
+    static final String CAR_NOTE = "차도 표시는 큰 도로 기준이라, 표시가 없는 곳에도 차가 다닐 수 있어요.";
+
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -87,6 +92,16 @@ public class AgentService {
 
     /** onTool: 도구를 실행하기 직전에 도구 이름을 알려 줌. 화면 진행 상황 표시용 (#24) */
     public AgentResult run(List<ChatMessage> history, Consumer<String> onTool) {
+        AgentResult r = loop(history, onTool);
+        // 차 없는 길을 물으면 AI가 빠뜨려도 서버가 안내를 붙임
+        if (r.status() == AgentResult.Status.ERROR || r.status() == AgentResult.Status.WEATHER_WARNING
+                || !ASKS_NO_CAR.matcher(history.getLast().content()).find()) return r;
+        List<String> notes = new ArrayList<>(r.assumptions());
+        notes.add(CAR_NOTE);
+        return new AgentResult(r.status(), r.reply(), notes, r.recommendations(), r.toolOutputs(), r.trace(), r.ask(), r.context());
+    }
+
+    private AgentResult loop(List<ChatMessage> history, Consumer<String> onTool) {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
