@@ -27,7 +27,7 @@
   .quote { font-size: 64px; font-weight: 700; background: #fff; border-left: 14px solid var(--accent);
     padding: 34px 48px; border-radius: 12px; }
   .flow { display: flex; align-items: center; gap: 30px; margin-top: 60px; }
-  .box { flex: 1; background: var(--ink); color: var(--bg); border-radius: 20px;
+  .box { flex: 1; word-break: keep-all; background: var(--ink); color: var(--bg); border-radius: 20px;
     padding: 36px 24px; text-align: center; font-size: 44px; font-weight: 700; }
   .box.light { background: #fff; color: var(--ink); border: 4px solid var(--ink); }
   .arrow { font-size: 60px; color: var(--accent); font-weight: 800; }
@@ -86,17 +86,8 @@
   .vhead b { font-size: 48px; }
   .has-video video { height: 760px; aspect-ratio: 16 / 9; border-radius: 16px; background: #000;
     box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-  /* 시연 ② 스크린샷 4장: 2×2, 순서대로 등장 */
-  .shots { display: grid; grid-template-columns: repeat(2, 640px); gap: 16px 28px; }
-  .shots figure { margin: 0; position: relative; }
-  .shots img { width: 640px; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px;
-    box-shadow: 0 8px 28px rgba(0,0,0,.35); }
-  .shots figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--accent); color: #fff;
-    font-size: 26px; font-weight: 700; padding: 6px 16px; border-radius: 999px; }
-  /* → 키를 누를 때마다 한 장씩 (.on이 붙은 것만 보임) */
-  .slide.active .shots > * { visibility: hidden; animation: none; }
-  .slide.active .shots > .on { visibility: visible; animation: rise .5s ease-out both; }
-  .shots > :nth-child(3) { grid-column: 1 / -1; justify-self: center; }
+  /* 시연 ② 스크린샷: 한 장에 하나씩 크게 */
+  .shot img { display: block; height: 760px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
   .page { position: absolute; right: 50px; bottom: 36px; font-size: 26px; opacity: .5; }
 </style>
 </head>
@@ -112,12 +103,13 @@
   </section>
 
   <section class="slide">
-    <h2>제주에서 <span class="em">어디를</span> 달려야 할까?</h2>
-    <ul>
-      <li>코스는 많은데, 나에게 맞는 걸 고르기 어렵다</li>
-      <li>거리 · 풍경 · 날씨를 따로따로 찾아봐야 한다</li>
-      <li>달리는 동안 짐은 어디에 두지?</li>
-    </ul>
+    <div class="tag">러너패스 RPM 과제</div>
+    <h2 style="font-size:68px">달리고, 쉬고, 움직이며 즐기는 제주 여행을<br><span class="em">더 많은 사람이</span> 해 보게 하려면?</h2>
+    <div class="grid">
+      <div class="box light"><span class="em">누구에게</span><small>제주에서 달리고 싶은데<br>코스 고르기 힘든 여행자</small></div>
+      <div class="box light"><span class="em">무엇을</span><small>내 거리 · 풍경 · 날씨에<br>맞는 길을 달리는 경험</small></div>
+      <div class="box light"><span class="em">어떤 콘텐츠로</span><small>한 문장으로 추천받는<br>AI 웹 서비스</small></div>
+    </div>
   </section>
 
   <section class="slide">
@@ -125,9 +117,9 @@
     <div class="grid">
       <div class="box light">화면<small>React · 카카오맵</small></div>
       <div class="box light">서버<small>Spring Boot</small></div>
-      <div class="box">AI<small>Claude · Gemini</small></div>
+      <div class="box">AI<small>Gemini</small></div>
       <div class="box light">데이터<small>Supabase · PostGIS</small></div>
-      <div class="box light">배포<small>Docker · GitHub Actions</small></div>
+      <div class="box light">배포<small>Render</small></div>
       <div class="box light">공공데이터<small>기상청 · 천문연구원</small></div>
     </div>
   </section>
@@ -146,7 +138,7 @@
       <div>일몰 시각</div>
       <div>코스 조회</div>
     </div>
-    <p class="note">공공데이터 <span class="em">38개 코스</span> · 특보가 있으면 <span class="em">추천을 멈춥니다</span></p>
+    <p class="note">공공데이터 <span class="em">38개 코스</span><br>안전: <span class="em">차도 구간</span> · <span class="em">해 지기 전 출발</span> 안내, 특보 땐 <span class="em">추천 중단</span></p>
   </section>
 
   <section class="slide demo has-video">
@@ -155,12 +147,18 @@
   </section>
 
   <section class="slide demo has-video">
-    <div class="vhead"><span class="tag">시연 ②</span><b>러닝 스테이션과 기어 드롭</b></div>
-    <div class="shots">
-      <figure><img src="demo2-2-station-info.png" alt=""><figcaption>① RPM 러닝 스테이션</figcaption></figure>
-      <figure><img src="demo2-3-geardrop.jpg" alt=""><figcaption>② 기어 드롭 신청</figcaption></figure>
-      <figure><img src="demo2-4-admin-list.png" alt=""><figcaption>③ RPM 관리자: 신청 목록</figcaption></figure>
-    </div>
+    <div class="vhead"><span class="tag">시연 ②</span><b>RPM 러닝 스테이션</b></div>
+    <div class="shot"><img src="demo2-2-station-info.png" alt="RPM 러닝 스테이션"></div>
+  </section>
+
+  <section class="slide demo has-video">
+    <div class="vhead"><span class="tag">시연 ②</span><b>기어 드롭 신청</b></div>
+    <div class="shot"><img src="demo2-3-geardrop.jpg" alt="기어 드롭 신청"></div>
+  </section>
+
+  <section class="slide demo has-video">
+    <div class="vhead"><span class="tag">시연 ②</span><b>RPM 관리자: 신청 목록</b></div>
+    <div class="shot"><img src="demo2-4-admin-list.png" alt="RPM 관리자: 신청 목록"></div>
   </section>
 
   <section class="slide">
@@ -187,8 +185,6 @@
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('back', back); });
     page.textContent = (i + 1) + ' / ' + slides.length;
-    // 앞에서 들어오면 사진 없이 시작, 뒤에서 돌아오면 모두 보인 상태
-    slides[i].querySelectorAll('.shots > *').forEach(s => s.classList.toggle('on', back));
     // 영상 장에 오면 처음부터 재생, 떠나면 멈춤
     document.querySelectorAll('video').forEach(v => {
       if (slides[i].contains(v)) { v.currentTime = 0; v.play(); } else v.pause();
@@ -199,17 +195,8 @@
     document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
   }
   addEventListener('keydown', e => {
-    // 스크린샷 장: 남은 사진이 있으면 → 는 다음 사진, ← 는 마지막 사진을 숨김
-    const shots = [...slides[i].querySelectorAll('.shots > *')];
-    const shown = shots.filter(s => s.classList.contains('on'));
-    if (e.key === 'ArrowRight') {
-      if (shown.length < shots.length) shots[shown.length].classList.add('on');
-      else show(i + 1);
-    }
-    if (e.key === 'ArrowLeft') {
-      if (shown.length) shown[shown.length - 1].classList.remove('on');
-      else show(i - 1);
-    }
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
     if (e.key === ' ') { e.preventDefault(); togglePause(); }
   });
   // 영상 장에서 스페이스바나 영상 클릭으로 멈춤·이어 재생
