@@ -52,7 +52,15 @@ public class AgentService {
             java.util.regex.Pattern.compile("신청\\S*\\s*취소(했|되었|됐|완료|해\\s?드렸)");
     static final String CANNOT_CANCEL = "기어 드롭 신청은 제가 취소할 수 없어요. 러너패스 문의 연락처로 직접 취소해 주세요.";
 
+    /** "차 안 다니는 숲길", "차도 옆은 싫어요", "차 없지?"처럼 차 없는 길을 찾거나 묻는 말 */
+    private static final java.util.regex.Pattern ASKS_NO_CAR =
+            java.util.regex.Pattern.compile("(?<![주기])(차|차량|차도|자동차)(가|는|도|이|은)?(\\s.{0,8}?)?(없[는나지을]|안\\s?다[니녀]|안\\s?지나|다니지\\s?않|싫|피[하해]|적[은게])");
+    static final String CAR_NOTE = "차도 표시는 큰 도로 기준이라, 표시가 없는 곳에도 차가 다닐 수 있어요.";
+
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
+
+    /** 메모나 계획만 보내고 최종 답을 쓰지 않았을 때 다시 요청하는 횟수 */
+    private static final int MAX_ASK_AGAIN = 2;
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record FinalAnswer(String status, String ask, String reply, List<String> assumptions,
@@ -87,6 +95,16 @@ public class AgentService {
 
     /** onTool: 도구를 실행하기 직전에 도구 이름을 알려 줌. 화면 진행 상황 표시용 (#24) */
     public AgentResult run(List<ChatMessage> history, Consumer<String> onTool) {
+        AgentResult r = loop(history, onTool);
+        // 차 없는 길을 물으면 AI가 빠뜨려도 서버가 안내를 붙임
+        if (r.status() == AgentResult.Status.ERROR || r.status() == AgentResult.Status.WEATHER_WARNING
+                || !ASKS_NO_CAR.matcher(history.getLast().content()).find()) return r;
+        List<String> notes = new ArrayList<>(r.assumptions());
+        notes.add(CAR_NOTE);
+        return new AgentResult(r.status(), r.reply(), notes, r.recommendations(), r.toolOutputs(), r.trace(), r.ask(), r.context());
+    }
+
+    private AgentResult loop(List<ChatMessage> history, Consumer<String> onTool) {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
@@ -94,7 +112,7 @@ public class AgentService {
         List<String> trace = new ArrayList<>();
         Set<String> seenCalls = new HashSet<>();
         int toolCalls = 0;
-        boolean askedAgain = false;
+        int askedAgain = 0;
 
         while (true) {
             ChatModel.Reply reply;
@@ -106,19 +124,19 @@ public class AgentService {
                         reply.toolCalls().stream().map(ChatModel.ToolCall::name).toList());
             } catch (RuntimeException e) {
                 log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
-                return askedAgain ? partialOrError(toolOutputs, trace) : error(MODEL_FAILED, toolOutputs, trace);
+                return askedAgain > 0 ? partialOrError(toolOutputs, trace) : error(MODEL_FAILED, toolOutputs, trace);
             }
             if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
-                // "search_courses로 검색하겠습니다"처럼 계획만 말하고 끝낸 답은 내보내지 않고 한 번만 다시 요청
-                if (mentionsTool(reply.text())) {
-                    log.warn("최종 답에 도구 이름이 있음 (다시 요청함: {}): {}", askedAgain, reply.text());
-                    if (askedAgain) return partialOrError(toolOutputs, trace);
-                    askedAgain = true;
-                    conversation.addUserMessage("방금 답에 내부 도구 이름이 있어. 아직 부르지 않은 도구가 필요하면 말로 하지 말고 지금 불러. "
-                            + "필요 없으면 도구 이름 없이 같은 JSON 형식으로 다시 답해.");
+                // "search_courses로 검색하겠습니다"처럼 계획이나 메모만 쓰고 끝낸 답은 내보내지 않고 다시 요청
+                if (notFinalAnswer(reply.text(), askedAgain > 0)) {
+                    log.warn("최종 답이 아님 (다시 요청한 횟수: {}): {}", askedAgain, reply.text());
+                    if (askedAgain++ == MAX_ASK_AGAIN) return partialOrError(toolOutputs, trace);
+                    conversation.addUserMessage("방금 답은 사용자에게 보여 줄 수 없어. 판단 과정이나 메모, 내부 도구 이름을 글로 쓰지 마. "
+                            + "도구가 더 필요하면 지금 부르고, 아니면 다른 말 없이 {로 시작하는 최종 답 JSON 하나만 써. "
+                            + "reply에는 사용자가 물은 것에 대한 답을 써.");
                     continue;
                 }
                 String finalText = rewriteIfUnsafe(conversation, reply.text());
@@ -162,8 +180,13 @@ public class AgentService {
         }
     }
 
-    private boolean mentionsTool(String text) {
-        return tools.all().stream().anyMatch(t -> text.contains(t.name()));
+    /** 화면에 나갈 내용에 도구 이름이 있는 답. 이미 다시 요청했으면 JSON이 아닌 글도 메모로 봄 */
+    private boolean notFinalAnswer(String text, boolean askedAgain) {
+        FinalAnswer answer = parseFinalAnswer(text);
+        if (answer == null && askedAgain) return true;
+        // JSON 앞에 붙은 메모는 화면에 나가지 않으므로 JSON 안만 봄
+        String shown = answer == null ? text : mapper.writeValueAsString(answer);
+        return tools.all().stream().anyMatch(t -> shown.contains(t.name()));
     }
 
     /** 다시 요청해도 쓸 답을 못 받았을 때: 도구 결과로 추천을 채울 수 있으면 채우고, 없으면 오류 안내 */
@@ -227,7 +250,7 @@ public class AgentService {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
             // JSON 모양인데 못 읽었으면 원문(JSON)을 화면에 보내지 않음 (#25: 모델이 유니코드 이스케이프를 깨뜨린 경우)
-            String reply = text.strip().startsWith("{") ? MODEL_FAILED : safety.sanitize(text);
+            String reply = text.contains("{") ? MODEL_FAILED : safety.sanitize(text);
             return new AgentResult(defaultStatus, reply, withServerNotes(null, List.of(), toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
@@ -341,25 +364,33 @@ public class AgentService {
         return new AgentResult(AgentResult.Status.ERROR, reply, List.of(), List.of(), toolOutputs, trace);
     }
 
-    /** 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다. */
+    /**
+     * 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다.
+     * 모델이 메모와 함께 JSON을 두 번 쓰는 경우가 있어, 안 읽히면 다음 {부터 다시 읽어 마지막 JSON을 찾습니다.
+     */
     private FinalAnswer parseFinalAnswer(String text) {
         int s = text.indexOf('{');
         int e = text.lastIndexOf('}');
         if (s < 0 || e <= s) return null;
         String json = text.substring(s, e + 1);
-        try {
-            return mapper.readValue(json, FinalAnswer.class);
-        } catch (JacksonException ex) {
-            // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
-            String repaired = BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll("");
+        FinalAnswer answer = readLastJson(json);
+        // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
+        if (answer == null) answer = readLastJson(BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll(""));
+        if (answer == null) log.warn("최종 답 JSON 파싱 실패: {}", json);
+        return answer;
+    }
+
+    /** 끝까지 온전히 읽히고 reply가 있는 JSON. 없으면 null */
+    private FinalAnswer readLastJson(String json) {
+        for (int i = json.indexOf('{'); i >= 0; i = json.indexOf('{', i + 1)) {
             try {
-                if (!repaired.equals(json)) return mapper.readValue(repaired, FinalAnswer.class);
+                FinalAnswer answer = mapper.readValue(json.substring(i), FinalAnswer.class);
+                if (answer.reply() != null) return answer;
             } catch (JacksonException ignored) {
-                // 아래에서 기록
+                // 다음 {부터 다시
             }
-            log.warn("최종 답 JSON 파싱 실패", ex);
-            return null;
         }
+        return null;
     }
 
     private boolean hasWarning(Object output) {
