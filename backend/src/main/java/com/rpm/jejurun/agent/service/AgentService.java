@@ -52,6 +52,11 @@ public class AgentService {
             java.util.regex.Pattern.compile("신청\\S*\\s*취소(했|되었|됐|완료|해\\s?드렸)");
     static final String CANNOT_CANCEL = "기어 드롭 신청은 제가 취소할 수 없어요. 러너패스 문의 연락처로 직접 취소해 주세요.";
 
+    /** "차 안 다니는 숲길", "차도 옆은 싫어요", "차 없지?"처럼 차 없는 길을 찾거나 묻는 말 */
+    private static final java.util.regex.Pattern ASKS_NO_CAR =
+            java.util.regex.Pattern.compile("(?<![주기])(차|차량|차도|자동차)(가|는|도|이|은)?(\\s.{0,8}?)?(없[는나지을]|안\\s?다[니녀]|안\\s?지나|다니지\\s?않|싫|피[하해]|적[은게])");
+    static final String CAR_NOTE = "차도 표시는 큰 도로 기준이라, 표시가 없는 곳에도 차가 다닐 수 있어요.";
+
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -87,6 +92,16 @@ public class AgentService {
 
     /** onTool: 도구를 실행하기 직전에 도구 이름을 알려 줌. 화면 진행 상황 표시용 (#24) */
     public AgentResult run(List<ChatMessage> history, Consumer<String> onTool) {
+        AgentResult r = loop(history, onTool);
+        // 차 없는 길을 물으면 AI가 빠뜨려도 서버가 안내를 붙임
+        if (r.status() == AgentResult.Status.ERROR || r.status() == AgentResult.Status.WEATHER_WARNING
+                || !ASKS_NO_CAR.matcher(history.getLast().content()).find()) return r;
+        List<String> notes = new ArrayList<>(r.assumptions());
+        notes.add(CAR_NOTE);
+        return new AgentResult(r.status(), r.reply(), notes, r.recommendations(), r.toolOutputs(), r.trace(), r.ask(), r.context());
+    }
+
+    private AgentResult loop(List<ChatMessage> history, Consumer<String> onTool) {
         ChatModel.Conversation conversation = model.start(systemPrompt + now(clock), tools.all(), history);
 
         Map<String, Object> toolOutputs = new LinkedHashMap<>();
@@ -227,7 +242,7 @@ public class AgentService {
         FinalAnswer answer = parseFinalAnswer(text);
         if (answer == null) {
             // JSON 모양인데 못 읽었으면 원문(JSON)을 화면에 보내지 않음 (#25: 모델이 유니코드 이스케이프를 깨뜨린 경우)
-            String reply = text.strip().startsWith("{") ? MODEL_FAILED : safety.sanitize(text);
+            String reply = text.contains("{") ? MODEL_FAILED : safety.sanitize(text);
             return new AgentResult(defaultStatus, reply, withServerNotes(null, List.of(), toolOutputs), List.of(), toolOutputs, trace);
         }
         List<AgentResult.Recommendation> valid = Optional.ofNullable(answer.recommendations()).orElse(List.of())
@@ -341,25 +356,33 @@ public class AgentService {
         return new AgentResult(AgentResult.Status.ERROR, reply, List.of(), List.of(), toolOutputs, trace);
     }
 
-    /** 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다. */
+    /**
+     * 최종 답은 시스템 프롬프트에서 정한 JSON 형식. 앞뒤 텍스트가 섞여도 첫 { ~ 마지막 } 만 읽습니다.
+     * 모델이 메모와 함께 JSON을 두 번 쓰는 경우가 있어, 안 읽히면 다음 {부터 다시 읽어 마지막 JSON을 찾습니다.
+     */
     private FinalAnswer parseFinalAnswer(String text) {
         int s = text.indexOf('{');
         int e = text.lastIndexOf('}');
         if (s < 0 || e <= s) return null;
         String json = text.substring(s, e + 1);
-        try {
-            return mapper.readValue(json, FinalAnswer.class);
-        } catch (JacksonException ex) {
-            // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
-            String repaired = BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll("");
+        FinalAnswer answer = readLastJson(json);
+        // 모델이 한글을 유니코드 이스케이프로 쓰다 4자리를 못 채우고 깨뜨리는 경우가 있음 → 깨진 이스케이프만 빼고 한 번 더
+        if (answer == null) answer = readLastJson(BROKEN_UNICODE_ESCAPE.matcher(json).replaceAll(""));
+        if (answer == null) log.warn("최종 답 JSON 파싱 실패: {}", json);
+        return answer;
+    }
+
+    /** 끝까지 온전히 읽히고 reply가 있는 JSON. 없으면 null */
+    private FinalAnswer readLastJson(String json) {
+        for (int i = json.indexOf('{'); i >= 0; i = json.indexOf('{', i + 1)) {
             try {
-                if (!repaired.equals(json)) return mapper.readValue(repaired, FinalAnswer.class);
+                FinalAnswer answer = mapper.readValue(json.substring(i), FinalAnswer.class);
+                if (answer.reply() != null) return answer;
             } catch (JacksonException ignored) {
-                // 아래에서 기록
+                // 다음 {부터 다시
             }
-            log.warn("최종 답 JSON 파싱 실패", ex);
-            return null;
         }
+        return null;
     }
 
     private boolean hasWarning(Object output) {

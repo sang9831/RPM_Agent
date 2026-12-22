@@ -170,6 +170,22 @@ class AgentServiceTest {
     }
 
     @Test
+    void 메모와_함께_JSON을_두_번_쓴_답은_마지막_JSON만_읽는다() {
+        String first = GOOD_REASON.replace("바다 코스예요.", "처음 답이에요.");
+        fake.text("차량 통행 구간(carTraffic)이 있으므로 안내해야 한다.\n```json\n" + first
+                + "```\n잠깐, 지침: reason에는 숫자를 쓰지 마. 맞춰서 작성.```json\n" + GOOD_REASON + "```");
+        AgentResult result = agent.run(ask("제주시 근처 코스"));
+        assertThat(result.reply()).isEqualTo("바다 코스예요.");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId).containsExactly("olle-15b");
+    }
+
+    @Test
+    void 메모가_앞에_붙은_깨진_JSON도_원문을_보내지_않는다() {
+        fake.text("안내해야 한다.\n```json\n{\"status\": \"OK\", \"reply\": \"끝나지 않은");
+        assertThat(agent.run(ask("한림")).reply()).isEqualTo(AgentService.MODEL_FAILED);
+    }
+
+    @Test
     void 페이스_기준과_짧은_코스_안내는_서버가_붙인다() {
         fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 30))
             .text("""
@@ -248,6 +264,19 @@ class AgentServiceTest {
         AgentResult result = agent.run(ask("애월 바다"));
         assertThat(result.recommendations()).singleElement()
                 .satisfies(r -> assertThat(r.reason()).contains("해가 지기 전에").doesNotContain("시원하게"));
+    }
+
+    @Test
+    void 차_없는_길을_물으면_AI가_빠뜨려도_서버가_안내를_붙인다() {
+        for (String s : List.of("저지리 근처 차도 없는 올레길 추천해줘", "서귀포 근처 차 안 다니는 숲길 5km",
+                "가파도는 차 없지?", "애월 바다 5km, 차도 옆은 싫어요", "차가 다니지 않는 길", "차없는 길", "차안다니는 코스")) {
+            fake.text(GOOD_REASON);
+            assertThat(agent.run(ask(s)).assumptions()).as(s).contains(AgentService.CAR_NOTE);
+        }
+        for (String s : List.of("애월 바다 5km", "주차 없는 곳", "차가 없어서 버스로 가요", "차가운 바람 없는 코스")) {
+            fake.text(GOOD_REASON);
+            assertThat(agent.run(ask(s)).assumptions()).as(s).doesNotContain(AgentService.CAR_NOTE);
+        }
     }
 
     @Test
