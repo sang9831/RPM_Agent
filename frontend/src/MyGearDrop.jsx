@@ -22,7 +22,9 @@ export default function MyGearDrop() {
   const [mine, setMine] = useState(null); // 로그인한 사람의 신청 목록 | "error" | null(불러오는 중·로그인 전)
 
   useEffect(() => {
+    const prev = document.title;
     document.title = "내 기어 드롭 신청 · 뛰멍쉬멍";
+    return () => { document.title = prev; };
   }, []);
 
   useEffect(() => {

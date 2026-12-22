@@ -8,7 +8,7 @@
 
 ## 주요 기능
 
-- **한 문장 추천**: "애월에서 일몰 보며 5km" 같은 말을 AI 에이전트(Claude 또는 Gemini)가 도구를 불러 처리하고, 코스 카드·지도·추천 이유를 스트림(SSE)으로 보여 줌
+- **한 문장 추천**: "애월에서 일몰 보며 5km" 같은 말을 AI 에이전트(Claude 또는 Gemini)가 도구를 불러 처리하고, 코스 카드·지도·추천 이유를 스트림(SSE)으로 보여 줌. 데스크톱은 왼쪽 지도·오른쪽 채팅, 모바일은 위 지도·아래 채팅
 - **구간 자르기**: 긴 올레 코스에서 원하는 거리만큼 GPX 구간을 잘라 지도에 표시, 페이스 기준 예상 시간 안내
 - **날씨·일몰 반영**: 기상청 단기예보·특보, 천문연구원 출몰시각. 특보면 추천을 멈추고 안내만
 - **러닝 스테이션·기어 드롭**: 코스 근처 RPM 스테이션 안내, 짐 맡기기 신청(장소 검색 포함), 로그인하면 내 신청 목록
@@ -24,7 +24,7 @@
 | --- | --- |
 | 화면 | React 19, Vite 8, Tailwind CSS 4, 카카오맵 JavaScript SDK |
 | 서버 | Java 25, Spring Boot 4.2, Claude API / Gemini API (tool use) |
-| 데이터 | 공공데이터(길관광정보 CSV·GPX), Supabase(PostgreSQL + PostGIS) 또는 `courses.json` |
+| 데이터 | 공공데이터(길관광정보 CSV), GPX(일부 구간은 카카오맵 올레 표시로 보정), OpenStreetMap, Supabase(PostgreSQL + PostGIS) 또는 `courses.json` |
 | 배포 | Docker, GHCR, Render(무료 플랜) 또는 서버 한 대(Caddy, blue-green), GitHub Actions |
 
 ## 구조
@@ -37,8 +37,10 @@ RPM_Agent/
 │       ├── App.jsx        # 화면 흐름과 상태 (홈 → 채팅 → 카드·지도 → 상세 → 기어 드롭)
 │       ├── Admin.jsx      # /admin 관리자 페이지
 │       ├── MyGearDrop.jsx # /my-gear-drop 내 신청 목록
+│       ├── Privacy.jsx    # /privacy 개인정보처리방침
+│       ├── AuthPopup.jsx  # 카카오·구글 로그인 창
 │       ├── api.js, config.js
-│       ├── lib/           # 주의 문구, 페이스, 구간, 즐겨찾기 저장 등
+│       ├── lib/           # 로그인, 주의 문구, 페이스, 구간, 즐겨찾기 저장 등
 │       └── components/    # Home, ChatPanel, CourseCards, KakaoMap, DetailDialog, GearDropDialog ...
 ├── backend/               # 서버 (Spring Boot)
 │   └── src/main/java/com/rpm/jejurun/   # 기능별 폴더. 여러 종류가 섞이면 안에서 controller/ service/ repository/ dto/ domain/ util/ 등으로 나눔
@@ -61,10 +63,11 @@ RPM_Agent/
 ├── data/
 │   ├── raw/               # 길관광정보 CSV, GPX 38개 원본 (git 제외)
 │   ├── courses.json       # 화면·서버가 쓰는 코스 데이터
-│   ├── course_intros.json, course_tags.csv, olle7_detour.json
+│   ├── course_intros.json, course_tags.csv   # 소개글, 직접 분류한 태그
+│   ├── olle*.json         # 옛 GPX와 다른 올레 구간을 지금 경로로 바꾸는 좌표
 │   ├── rpm.sample.json
 │   └── scripts/           # build_courses.py(CSV + GPX → courses.json), check_courses.py 등
-├── db/schema.sql          # Supabase (PostgreSQL + PostGIS) 스키마
+├── db/                    # schema.sql(코스·기어 드롭 테이블), auth.sql(로그인 역할)
 ├── eval/                  # 에이전트 엣지 케이스 평가 (실제 모델 호출)
 ├── deploy/                # 서버 한 대 배포 (compose, Caddy, deploy.sh)
 ├── render.yaml            # Render 배포 설정
@@ -194,6 +197,7 @@ DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 �
 | --- | --- | --- |
 | `VITE_API_BASE` | 서버 API 주소. 개발 중에는 비움(`/api` → Vite 프록시), 배포 때 `https://서버도메인/api` | — |
 | `VITE_CHAT_API_BASE` | 추천 스트림과 기어 드롭 신청·내 신청 목록을 보낼 서버 주소. 비우면 `VITE_API_BASE`. Render에서는 백엔드 주소 + `/api` ([docs/배포.md](docs/배포.md)) | — |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | 카카오·구글 로그인 (공개되는 값). service_role 키는 넣지 않음 | Supabase → Project Settings → API의 Project URL과 anon public 키 |
 | `VITE_KAKAO_JS_KEY` | 카카오맵 지도 표시 (공개되는 키) | Kakao Developers → 같은 앱의 앱 → 플랫폼 키 → JavaScript 키. 그 키의 JavaScript SDK 도메인에 `http://localhost:3000`과 배포 도메인을 등록해 다른 사이트에서 못 쓰게 제한 |
 
 카카오 REST 키와 JavaScript 키는 같은 앱에서 나오지만, REST 키는 서버에만 둡니다.
@@ -201,7 +205,13 @@ DB 설정이 없으면 신청은 화면에만 완료로 나오고 저장되지 �
 ## 배포
 
 `main`에 push하면 GitHub Actions가 백엔드·화면 Docker 이미지를 GHCR에 올리고, 설정된 곳(Render 또는 서버 한 대)에 배포합니다.
-`develop`·`main`으로 가는 PR에서는 백엔드 테스트(`backend_ci.yml`)와 Docker 빌드 확인만 합니다. 자세한 설정은 [docs/배포.md](docs/배포.md)를 봅니다.
+PR에서는 배포하지 않고 검사만 합니다.
+
+- `develop`으로 가는 PR: 바뀐 영역만 검사 (백엔드 테스트, 코스 데이터 검사, 화면 빌드 — `backend_ci.yml`)
+- `main`으로 가는 PR: 세 영역 모두 검사
+- 배포에 들어가는 파일이 바뀐 PR: Docker 이미지가 빌드되는지도 확인 (`deploy.yml`)
+
+`data/courses.json`을 고쳤으면 배포 뒤에도 DB에 다시 올리고 서버를 다시 시작해야 반영됩니다 (위 "DB 연결"). 자세한 설정은 [docs/배포.md](docs/배포.md)를 봅니다.
 
 ## 평가
 
@@ -218,6 +228,7 @@ python eval/run_eval.py
 | [기획서](docs/기획서.md) · [콘셉트](docs/콘셉트.md) · [스토리](docs/스토리.md) | 서비스 기획 |
 | [페르소나](docs/페르소나.md) · [설문 리포트](docs/report.html) | 사용자 (설문은 AI가 만든 가상 응답) |
 | [기능목록](docs/기능목록.md) · [화면목록](docs/화면목록.md) | 기능 우선순위, 화면 구성 |
+| [발표 슬라이드](docs/발표/slides.html) | 2분 30초 발표 자료 (시연 영상·스크린샷 포함) |
 | [배포](docs/배포.md) | Render·서버 배포 방법 |
 | [개선기록](docs/개선기록.md) | 문제 → 원인 → 고친 내용 → 확인 |
 
@@ -226,8 +237,10 @@ python eval/run_eval.py
 - [x] 화면: 홈, 채팅·카드·지도·상세, 기어 드롭 신청·내 신청 목록, 관리자 페이지, 즐겨찾기·공유
 - [x] 에이전트 루프(Claude·Gemini), 도구 9개, 안전장치(호출 제한·중복 호출·특보 중단·코스 ID 검증·금지 표현)
 - [x] 공공데이터 CSV/GPX → courses.json 변환, AI 소개글 검수
+- [x] 올레·둘레길 경로를 현재 경로에 맞게 보정 (둘레길 새 GPX, 올레는 카카오맵 표시 기준)
 - [x] 기상청 단기예보·특보, 천문연구원 출몰시각, 카카오 로컬 API 연동
 - [x] Supabase(PostGIS) 연결, 기어 드롭 신청 DB 저장
+- [x] 카카오·구글 로그인, 관리자 역할
 - [x] Docker 배포(Render, 서버 한 대), 반복 요청 제한
 - [ ] RPM 담당자 알림 채널 (RPM과 합의 후)
 

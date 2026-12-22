@@ -47,7 +47,9 @@ export default function Admin() {
   }
 
   useEffect(() => {
+    const prev = document.title;
     document.title = "뛰멍쉬멍 관리자";
+    return () => { document.title = prev; };
   }, []);
 
   // 로그인 상태가 정해지거나 바뀌면 다시 불러옴
