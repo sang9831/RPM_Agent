@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, Check, MapPin, PackageCheck, Play, Share2, Star, X } from "lucide-react";
-import { cautionsOf } from "../lib/cautions.js";
+import { carSectionsOf, cautionsOf } from "../lib/cautions.js";
 import { linkQuery } from "../lib/saved.js";
 import Modal from "./Modal.jsx";
 import { Button } from "./ui/button.jsx";
@@ -10,6 +10,7 @@ export default function DetailDialog({ open, selected, favorite, onFavorite, onR
   const course = selected?.course;
   const segment = selected?.segment;
   const cautions = course ? cautionsOf(course, selected.segment) : [];
+  const carSections = course ? carSectionsOf(course, segment) : [];
 
   const link = course ? `${location.origin}/?${linkQuery(selected)}` : "";
   const [shared, setShared] = useState(null); // { link, copied }
@@ -69,10 +70,10 @@ export default function DetailDialog({ open, selected, favorite, onFavorite, onR
                 <strong>주의할 점</strong> {cautions.join(" · ") || "없음"}
               </div>
             </div>
-            {course.tags?.carSections?.length > 0 && (
+            {carSections.length > 0 && (
               <p className="m-0 pl-5.5">
                 차량 통행 구간:{" "}
-                {course.tags.carSections.map((s) => `${s.fromKm}~${s.toKm}km ${s.road}`).join(", ")}
+                {carSections.map((s) => `${s.fromKm}~${s.toKm}km ${s.road}`).join(", ")}
               </p>
             )}
             {course.notice && <p className="m-0 pl-5.5">{course.notice}</p>}
