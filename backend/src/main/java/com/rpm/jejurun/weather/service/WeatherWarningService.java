@@ -22,6 +22,7 @@ import java.util.function.Function;
 /**
  * 기상청 기상특보 조회서비스(특보코드조회 getPwnCd)로 제주 특보를 확인합니다 (#11).
  * 강풍·호우·태풍·대설 주의보/경보가 좌표가 속한 특보구역에 발효 중이면 warning=true → 서버가 추천을 멈춥니다.
+ * 출발이 24시간 뒤부터면 warning=false와 warningNotice → 추천하고 화면에 경고를 붙입니다.
  *
  * 실제 응답 확인 (2026-12-16):
  *  - 제주 특보도 전국 stnId=108로 조회됨 (184는 NO_DATA)
@@ -48,6 +49,9 @@ public class WeatherWarningService {
     static final Map<String, String> STOP_TYPES = Map.of("1", "강풍", "2", "호우", "7", "태풍", "8", "대설");
     /** 발효 상태로 보는 특보발표코드: 1 발표, 3 연장, 6 정정, 7 변경발표 (2 해제, 8 변경해제는 끝) */
     private static final Set<String> ACTIVE_COMMANDS = Set.of("1", "3", "6", "7");
+    /** 이만큼 뒤에 출발하면 멈추지 않고 경고만. 발효 중인 특보에는 해제 시각이 없어 시간으로 정함 (60일치에서 24시간 뒤에도 발효 중 28%) */
+    private static final Duration STOP_WITHIN = Duration.ofHours(24);
+    private static final DateTimeFormatter NOTICE_TIME = DateTimeFormatter.ofPattern("M월 d일 HH:mm");
     private static final Duration CACHE_TTL = Duration.ofMinutes(15);
     private static final DateTimeFormatter YMD = DateTimeFormatter.BASIC_ISO_DATE;
     private static final DateTimeFormatter YMDHM = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
@@ -82,9 +86,11 @@ public class WeatherWarningService {
     }
 
     /**
-     * @return warning(특보 있음), warningType(예: "제주도서부 강풍주의보"), warningChecked(조회 성공 여부)
+     * @param datetime 출발 시각. null이면 지금 출발로 봄
+     * @return warning(특보로 추천을 멈춤), warningType(예: "제주도서부 강풍주의보"), warningChecked(조회 성공 여부),
+     *         warningNotice(특보가 있지만 24시간 뒤부터 출발이라 멈추지 않을 때의 경고)
      */
-    public Map<String, Object> check(double lat, double lng) {
+    public Map<String, Object> check(double lat, double lng, String datetime) {
         Map<String, Object> out = new LinkedHashMap<>();
         List<Active> active;
         try {
@@ -101,8 +107,16 @@ public class WeatherWarningService {
         List<String> hits = active.stream()
                 .filter(a -> zones.contains(a.area()))
                 .map(Active::label).distinct().toList();
-        out.put("warning", !hits.isEmpty());
-        out.put("warningType", hits.isEmpty() ? null : String.join(", ", hits));
+        String type = hits.isEmpty() ? null : String.join(", ", hits);
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime at = datetime == null ? now : LocalDateTime.parse(datetime);
+        boolean later = !at.isBefore(now.plus(STOP_WITHIN));
+        out.put("warning", type != null && !later);
+        out.put("warningType", type);
+        if (type != null && later) {
+            out.put("warningNotice", "지금 " + type + "가 발효 중이에요. " + at.format(NOTICE_TIME)
+                    + " 출발로 보고 추천했으니, 출발 전에 해제됐는지 꼭 확인해 주세요.");
+        }
         out.put("warningChecked", true);
         out.put("warningZones", zones);
         return out;

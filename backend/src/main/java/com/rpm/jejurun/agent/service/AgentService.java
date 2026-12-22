@@ -30,7 +30,7 @@ import java.util.function.Consumer;
  * 에이전트 루프 (tool use 수동 루프). 모델 호출은 ChatModel(Claude 또는 Gemini)이 맡습니다.
  *
  * 안전장치 (기획서 "에이전트 안전장치"):
- *  - 기상특보: get_weather 결과에 warning=true면 서버가 즉시 루프를 멈춤 (AI 판단에 맡기지 않음)
+ *  - 기상특보: get_weather 결과에 warning=true면 서버가 즉시 루프를 멈춤 (AI 판단에 맡기지 않음). 24시간 뒤부터 출발이면 경고만 (WeatherWarningService)
  *  - 도구 호출 최대 15번, 같은 도구를 같은 입력으로 다시 부르면 중단
  *  - 최종 코스 ID가 목록에 있는지 서버가 확인
  *  - 금지 표현 검사
@@ -162,6 +162,7 @@ public class AgentService {
                     long toolStarted = System.nanoTime();
                     Object output = tools.execute(call.name(), call.input());
                     log.info("도구 {} {}ms", call.name(), (System.nanoTime() - toolStarted) / 1_000_000);
+                    if ("get_weather".equals(call.name())) output = keepNotice(toolOutputs.get("get_weather"), output);
                     toolOutputs.put(call.name(), "cut_route".equals(call.name())
                             ? mergeSegments(toolOutputs.get("cut_route"), output) : output);
                     toolInputs.put(call.name(), call.input());
@@ -391,6 +392,15 @@ public class AgentService {
             }
         }
         return null;
+    }
+
+    /** 날씨를 여러 번 조회하면 마지막 결과만 화면에 나가므로, 앞에서 받은 특보 경고를 이어 붙임 */
+    private static Object keepNotice(Object previous, Object latest) {
+        if (!(previous instanceof Map<?, ?> p) || p.get("warningNotice") == null
+                || !(latest instanceof Map<?, ?> l) || l.get("warningNotice") != null) return latest;
+        Map<Object, Object> out = new LinkedHashMap<>(l);
+        out.put("warningNotice", p.get("warningNotice"));
+        return out;
     }
 
     private boolean hasWarning(Object output) {

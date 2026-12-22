@@ -44,7 +44,7 @@ class ExternalApiToolsTest {
     void 날씨에_특보를_합치고_특보가_예보의_warning을_덮는다() {
         when(weather.forecast(33.5, 126.5, "2026-12-18T07:00"))
                 .thenReturn(Map.of("forecastAvailable", true, "windMs", 12.0, "warning", false));
-        when(warnings.check(33.5, 126.5)).thenReturn(Map.of("warning", true, "warningType", "강풍주의보"));
+        when(warnings.check(33.5, 126.5, "2026-12-18T07:00")).thenReturn(Map.of("warning", true, "warningType", "강풍주의보"));
 
         assertThat(map(new GetWeatherTool(weather, warnings).execute(Map.of("lat", 33.5, "lng", 126.5, "datetime", "2026-12-18T07:00"))))
                 .containsEntry("windMs", 12.0).containsEntry("warning", true).containsEntry("warningType", "강풍주의보");
@@ -53,7 +53,7 @@ class ExternalApiToolsTest {
     @Test
     void 예보가_없어도_특보는_확인한다() {
         when(weather.forecast(33.5, 126.5, "2026-12-30T07:00")).thenReturn(Map.of("forecastAvailable", false, "warning", false));
-        when(warnings.check(33.5, 126.5)).thenReturn(Map.of("warning", true));
+        when(warnings.check(33.5, 126.5, "2026-12-30T07:00")).thenReturn(Map.of("warning", true));
 
         assertThat(map(new GetWeatherTool(weather, warnings).execute(Map.of("lat", 33.5, "lng", 126.5, "datetime", "2026-12-30T07:00"))))
                 .containsEntry("forecastAvailable", false).containsEntry("warning", true);
