@@ -59,6 +59,9 @@ public class AgentService {
 
     static final String MODEL_FAILED = "AI 응답이 늦어져 추천을 마치지 못했어요. 잠시 후 다시 시도해 주세요.";
 
+    /** 메모나 계획만 보내고 최종 답을 쓰지 않았을 때 다시 요청하는 횟수 */
+    private static final int MAX_ASK_AGAIN = 2;
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     record FinalAnswer(String status, String ask, String reply, List<String> assumptions,
                        List<AgentResult.Recommendation> recommendations) {}
@@ -109,7 +112,7 @@ public class AgentService {
         List<String> trace = new ArrayList<>();
         Set<String> seenCalls = new HashSet<>();
         int toolCalls = 0;
-        boolean askedAgain = false;
+        int askedAgain = 0;
 
         while (true) {
             ChatModel.Reply reply;
@@ -121,19 +124,19 @@ public class AgentService {
                         reply.toolCalls().stream().map(ChatModel.ToolCall::name).toList());
             } catch (RuntimeException e) {
                 log.error("AI 모델 호출 실패 ({}): {}", model.name(), e.getMessage());
-                return askedAgain ? partialOrError(toolOutputs, trace) : error(MODEL_FAILED, toolOutputs, trace);
+                return askedAgain > 0 ? partialOrError(toolOutputs, trace) : error(MODEL_FAILED, toolOutputs, trace);
             }
             if (reply.refused()) {
                 return error("요청을 처리할 수 없어요. 러닝 코스 조건으로 다시 말씀해 주세요.", toolOutputs, trace);
             }
             if (reply.toolCalls().isEmpty()) {
-                // "search_courses로 검색하겠습니다"처럼 계획만 말하고 끝낸 답은 내보내지 않고 한 번만 다시 요청
-                if (mentionsTool(reply.text())) {
-                    log.warn("최종 답에 도구 이름이 있음 (다시 요청함: {}): {}", askedAgain, reply.text());
-                    if (askedAgain) return partialOrError(toolOutputs, trace);
-                    askedAgain = true;
-                    conversation.addUserMessage("방금 답에 내부 도구 이름이 있어. 아직 부르지 않은 도구가 필요하면 말로 하지 말고 지금 불러. "
-                            + "필요 없으면 도구 이름 없이 같은 JSON 형식으로 다시 답해.");
+                // "search_courses로 검색하겠습니다"처럼 계획이나 메모만 쓰고 끝낸 답은 내보내지 않고 다시 요청
+                if (notFinalAnswer(reply.text(), askedAgain > 0)) {
+                    log.warn("최종 답이 아님 (다시 요청한 횟수: {}): {}", askedAgain, reply.text());
+                    if (askedAgain++ == MAX_ASK_AGAIN) return partialOrError(toolOutputs, trace);
+                    conversation.addUserMessage("방금 답은 사용자에게 보여 줄 수 없어. 판단 과정이나 메모, 내부 도구 이름을 글로 쓰지 마. "
+                            + "도구가 더 필요하면 지금 부르고, 아니면 다른 말 없이 {로 시작하는 최종 답 JSON 하나만 써. "
+                            + "reply에는 사용자가 물은 것에 대한 답을 써.");
                     continue;
                 }
                 String finalText = rewriteIfUnsafe(conversation, reply.text());
@@ -177,8 +180,13 @@ public class AgentService {
         }
     }
 
-    private boolean mentionsTool(String text) {
-        return tools.all().stream().anyMatch(t -> text.contains(t.name()));
+    /** 화면에 나갈 내용에 도구 이름이 있는 답. 이미 다시 요청했으면 JSON이 아닌 글도 메모로 봄 */
+    private boolean notFinalAnswer(String text, boolean askedAgain) {
+        FinalAnswer answer = parseFinalAnswer(text);
+        if (answer == null && askedAgain) return true;
+        // JSON 앞에 붙은 메모는 화면에 나가지 않으므로 JSON 안만 봄
+        String shown = answer == null ? text : mapper.writeValueAsString(answer);
+        return tools.all().stream().anyMatch(t -> shown.contains(t.name()));
     }
 
     /** 다시 요청해도 쓸 답을 못 받았을 때: 도구 결과로 추천을 채울 수 있으면 채우고, 없으면 오류 안내 */

@@ -308,11 +308,41 @@ class AgentServiceTest {
 
     @Test
     void 다시_요청해도_계획만_답하면_도구_이름_대신_안내를_보낸다() {
-        fake.text(PLAN_ONLY).text(PLAN_ONLY);
+        fake.text(PLAN_ONLY).text(PLAN_ONLY).text(PLAN_ONLY);
         AgentResult result = agent.run(ask("협재 5km"));
         assertThat(result.status()).isEqualTo(AgentResult.Status.ERROR);
         assertThat(result.reply()).isEqualTo(AgentService.MODEL_FAILED);
-        assertThat(fake.requests()).hasSize(2);
+        assertThat(fake.requests()).hasSize(3);
+    }
+
+    @Test
+    void 메모만_두_번_보내도_한_번_더_요청해_답을_받는다() {
+        fake.toolUse("search_courses", Map.of("region", "JEJU_WEST"))
+            .text("거리를 지정하지 않았으므로, cut_route를 부르지 않고 추천한다.\n지침:\n- JSON 출력.")
+            .text("아직 부르지 않은 도구가 필요한지 판단하자. cut_route는 부르지 않는 것이 맞다.")
+            .text(GOOD_REASON);
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.OK);
+        assertThat(result.reply()).isEqualTo("바다 코스예요.");
+    }
+
+    @Test
+    void 다시_요청한_뒤_도구_이름_없는_메모가_와도_화면에_보내지_않는다() {
+        fake.toolUse("search_courses", Map.of("region", "JEJU_WEST"))
+            .text("cut_route를 부르지 않고 추천한다.")
+            .text("지침: JSON으로 답한다.")
+            .text("지침: JSON으로 답한다.");
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.status()).isEqualTo(AgentResult.Status.LIMIT_REACHED);
+        assertThat(result.reply()).doesNotContain("지침");
+    }
+
+    @Test
+    void 도구_이름이_메모에만_있으면_뒤의_JSON을_바로_쓴다() {
+        fake.text("cut_route는 부르지 않는다.\n" + GOOD_REASON);
+        AgentResult result = agent.run(ask("애월 바다"));
+        assertThat(result.reply()).isEqualTo("바다 코스예요.");
+        assertThat(fake.requests()).hasSize(1);
     }
 
     @Test
