@@ -170,6 +170,22 @@ class AgentServiceTest {
     }
 
     @Test
+    void 메모와_함께_JSON을_두_번_쓴_답은_마지막_JSON만_읽는다() {
+        String first = GOOD_REASON.replace("바다 코스예요.", "처음 답이에요.");
+        fake.text("차량 통행 구간(carTraffic)이 있으므로 안내해야 한다.\n```json\n" + first
+                + "```\n잠깐, 지침: reason에는 숫자를 쓰지 마. 맞춰서 작성.```json\n" + GOOD_REASON + "```");
+        AgentResult result = agent.run(ask("제주시 근처 코스"));
+        assertThat(result.reply()).isEqualTo("바다 코스예요.");
+        assertThat(result.recommendations()).extracting(AgentResult.Recommendation::courseId).containsExactly("olle-15b");
+    }
+
+    @Test
+    void 메모가_앞에_붙은_깨진_JSON도_원문을_보내지_않는다() {
+        fake.text("안내해야 한다.\n```json\n{\"status\": \"OK\", \"reply\": \"끝나지 않은");
+        assertThat(agent.run(ask("한림")).reply()).isEqualTo(AgentService.MODEL_FAILED);
+    }
+
+    @Test
     void 페이스_기준과_짧은_코스_안내는_서버가_붙인다() {
         fake.toolUse("cut_route", Map.of("courseIds", List.of("olle-15b"), "distanceKm", 30))
             .text("""
