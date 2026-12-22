@@ -53,12 +53,17 @@
             "road": "구좌로"
           },
           {
-            "fromKm": 9.0,
-            "toKm": 9.2,
-            "road": "종달로1길"
+            "fromKm": 3.7,
+            "toKm": 4.3,
+            "road": "해맞이해안로"
           },
           {
-            "fromKm": 10.3,
+            "fromKm": 4.5,
+            "toKm": 6.6,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 9.0,
             "toKm": 10.5,
             "road": "해맞이해안로"
           }
@@ -1331,12 +1336,22 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 3.2,
-            "toKm": 5.0,
+            "fromKm": 3.3,
+            "toKm": 4.7,
             "road": "해맞이해안로"
           },
           {
-            "fromKm": 15.8,
+            "fromKm": 6.4,
+            "toKm": 7.0,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 7.7,
+            "toKm": 8.0,
+            "road": "해맞이해안로"
+          },
+          {
+            "fromKm": 15.7,
             "toKm": 16.2,
             "road": "해맞이해안로"
           }
@@ -3109,7 +3124,7 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 1.7,
+            "fromKm": 1.6,
             "toKm": 2.2,
             "road": "조함해안로"
           },
@@ -3120,13 +3135,18 @@
           },
           {
             "fromKm": 4.9,
-            "toKm": 5.4,
+            "toKm": 5.1,
             "road": "조함해안로"
           },
           {
             "fromKm": 11.1,
             "toKm": 11.6,
             "road": "조천우회로"
+          },
+          {
+            "fromKm": 14.4,
+            "toKm": 14.6,
+            "road": "선유로"
           }
         ],
         "lateAfternoonCaution": true,
@@ -5271,13 +5291,23 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.1,
-            "toKm": 0.7,
+            "fromKm": 0.2,
+            "toKm": 0.8,
             "road": "추자로"
           },
           {
-            "fromKm": 8.7,
-            "toKm": 9.4,
+            "fromKm": 4.9,
+            "toKm": 5.2,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 7.4,
+            "toKm": 7.9,
+            "road": "추자로"
+          },
+          {
+            "fromKm": 8.6,
+            "toKm": 9.2,
             "road": "추자로"
           }
         ],
@@ -6772,7 +6802,7 @@
         "carSections": [
           {
             "fromKm": 3.6,
-            "toKm": 4.1,
+            "toKm": 4.2,
             "road": "추자로"
           },
           {
@@ -6781,7 +6811,7 @@
             "road": "오지박길"
           },
           {
-            "fromKm": 7.5,
+            "fromKm": 7.7,
             "toKm": 8.4,
             "road": "추자로"
           },
@@ -8442,8 +8472,18 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 6.9,
-            "toKm": 8.4,
+            "fromKm": 0.0,
+            "toKm": 0.3,
+            "road": "임항로"
+          },
+          {
+            "fromKm": 6.8,
+            "toKm": 7.7,
+            "road": "감수북길"
+          },
+          {
+            "fromKm": 8.0,
+            "toKm": 8.2,
             "road": "감수북길"
           }
         ],
@@ -10597,33 +10637,33 @@
             "road": "광성로"
           },
           {
-            "fromKm": 6.6,
-            "toKm": 7.3,
-            "road": "태우해안로"
-          },
-          {
-            "fromKm": 7.9,
+            "fromKm": 6.7,
             "toKm": 8.5,
             "road": "태우해안로"
           },
           {
             "fromKm": 9.0,
-            "toKm": 9.9,
+            "toKm": 10.0,
             "road": "서해안로"
           },
           {
             "fromKm": 11.3,
-            "toKm": 12.5,
+            "toKm": 12.7,
             "road": "서해안로"
           },
           {
-            "fromKm": 13.6,
-            "toKm": 15.7,
+            "fromKm": 13.5,
+            "toKm": 14.2,
+            "road": "서해안로"
+          },
+          {
+            "fromKm": 14.3,
+            "toKm": 15.9,
             "road": "서해안로"
           },
           {
             "fromKm": 17.2,
-            "toKm": 17.6,
+            "toKm": 17.5,
             "road": "관덕로"
           }
         ],
@@ -13610,16 +13650,31 @@
         "carSections": [
           {
             "fromKm": 0.0,
-            "toKm": 1.5,
+            "toKm": 1.6,
             "road": "애월해안로"
           },
           {
-            "fromKm": 2.6,
-            "toKm": 4.7,
+            "fromKm": 2.0,
+            "toKm": 2.7,
             "road": "애월해안로"
           },
           {
-            "fromKm": 10.8,
+            "fromKm": 2.8,
+            "toKm": 4.8,
+            "road": "애월해안로"
+          },
+          {
+            "fromKm": 7.4,
+            "toKm": 7.7,
+            "road": "엄수로"
+          },
+          {
+            "fromKm": 8.1,
+            "toKm": 8.5,
+            "road": "하소로"
+          },
+          {
+            "fromKm": 10.9,
             "toKm": 11.2,
             "road": "항파두리로"
           }
@@ -15811,14 +15866,14 @@
             "road": "한림해안로"
           },
           {
-            "fromKm": 2.7,
-            "toKm": 5.0,
+            "fromKm": 2.6,
+            "toKm": 4.3,
             "road": "한림해안로"
           },
           {
-            "fromKm": 12.0,
-            "toKm": 12.5,
-            "road": "애월해안로"
+            "fromKm": 4.6,
+            "toKm": 5.0,
+            "road": "한림해안로"
           }
         ],
         "lateAfternoonCaution": false,
@@ -17514,12 +17569,12 @@
           },
           {
             "fromKm": 1.6,
-            "toKm": 1.9,
+            "toKm": 2.0,
             "road": "대원10길"
           },
           {
-            "fromKm": 7.8,
-            "toKm": 8.1,
+            "fromKm": 7.6,
+            "toKm": 8.2,
             "road": "중산간서로"
           },
           {
@@ -17529,7 +17584,7 @@
           },
           {
             "fromKm": 14.1,
-            "toKm": 14.3,
+            "toKm": 14.4,
             "road": "고내로"
           }
         ],
@@ -20511,13 +20566,18 @@
             "road": "용금로"
           },
           {
-            "fromKm": 16.2,
-            "toKm": 16.6,
+            "fromKm": 14.1,
+            "toKm": 14.4,
+            "road": "금능길"
+          },
+          {
+            "fromKm": 16.1,
+            "toKm": 16.7,
             "road": "한림로"
           },
           {
-            "fromKm": 19.2,
-            "toKm": 19.3,
+            "fromKm": 17.7,
+            "toKm": 19.4,
             "road": "한림해안로"
           }
         ],
@@ -23493,9 +23553,9 @@
             "road": "용수1길"
           },
           {
-            "fromKm": 17.3,
-            "toKm": 17.6,
-            "road": "중산간서로"
+            "fromKm": 10.0,
+            "toKm": 10.3,
+            "road": "낙수로"
           }
         ],
         "lateAfternoonCaution": true,
@@ -26313,13 +26373,13 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.7,
+            "fromKm": 0.5,
             "toKm": 1.0,
             "road": "암반수마농로"
           },
           {
-            "fromKm": 4.4,
-            "toKm": 4.9,
+            "fromKm": 4.5,
+            "toKm": 5.0,
             "road": "무릉도원로"
           },
           {
@@ -26329,27 +26389,22 @@
           },
           {
             "fromKm": 8.1,
-            "toKm": 8.3,
+            "toKm": 8.4,
             "road": "노을해안로"
           },
           {
-            "fromKm": 8.6,
-            "toKm": 8.9,
-            "road": "도원로"
-          },
-          {
             "fromKm": 9.9,
-            "toKm": 10.4,
+            "toKm": 10.5,
             "road": "도원로17번길"
           },
           {
-            "fromKm": 12.5,
+            "fromKm": 13.8,
             "toKm": 14.3,
             "road": "노을해안로"
           },
           {
-            "fromKm": 16.1,
-            "toKm": 16.3,
+            "fromKm": 16.2,
+            "toKm": 16.4,
             "road": "한경해안로"
           }
         ],
@@ -28003,13 +28058,18 @@
         "carTraffic": true,
         "carSections": [
           {
+            "fromKm": 0.4,
+            "toKm": 0.7,
+            "road": "신영로"
+          },
+          {
             "fromKm": 2.4,
-            "toKm": 2.7,
+            "toKm": 2.8,
             "road": "동일하모로149번길"
           },
           {
-            "fromKm": 9.1,
-            "toKm": 10.0,
+            "fromKm": 9.2,
+            "toKm": 9.9,
             "road": "추사로247번길"
           },
           {
@@ -31046,17 +31106,17 @@
           },
           {
             "fromKm": 3.4,
-            "toKm": 4.9,
+            "toKm": 5.0,
             "road": "형제해안로"
           },
           {
-            "fromKm": 6.1,
-            "toKm": 7.2,
+            "fromKm": 6.0,
+            "toKm": 7.1,
             "road": "형제해안로"
           },
           {
-            "fromKm": 13.9,
-            "toKm": 14.3,
+            "fromKm": 13.8,
+            "toKm": 14.4,
             "road": "최남단해안로"
           }
         ],
@@ -32810,7 +32870,7 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 10.9,
+            "fromKm": 10.7,
             "toKm": 11.4,
             "road": "화순해안로106번길"
           }
@@ -34419,24 +34479,14 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 7.6,
-            "toKm": 7.8,
+            "fromKm": 5.6,
+            "toKm": 5.9,
             "road": "중문관광로"
           },
           {
-            "fromKm": 9.2,
-            "toKm": 10.2,
-            "road": "중문관광로72번길"
-          },
-          {
-            "fromKm": 10.6,
-            "toKm": 10.8,
-            "road": "중문관광로"
-          },
-          {
-            "fromKm": 12.3,
+            "fromKm": 9.3,
             "toKm": 12.7,
-            "road": "예래로141번길"
+            "road": "중문관광로72번길"
           },
           {
             "fromKm": 18.2,
@@ -36415,12 +36465,12 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.0,
+            "fromKm": 0.4,
             "toKm": 0.6,
             "road": "김정문화로"
           },
           {
-            "fromKm": 8.2,
+            "fromKm": 8.1,
             "toKm": 9.3,
             "road": "서호호근로"
           },
@@ -38198,7 +38248,17 @@
         "carSections": [
           {
             "fromKm": 0.0,
-            "toKm": 0.4,
+            "toKm": 0.5,
+            "road": "태평로"
+          },
+          {
+            "fromKm": 1.7,
+            "toKm": 2.3,
+            "road": "남성로"
+          },
+          {
+            "fromKm": 6.7,
+            "toKm": 7.0,
             "road": "태평로"
           }
         ],
@@ -44093,21 +44153,26 @@
         "carSections": [
           {
             "fromKm": 0.0,
-            "toKm": 2.2,
+            "toKm": 1.0,
             "road": "쇠소깍로"
           },
           {
-            "fromKm": 3.4,
-            "toKm": 3.6,
+            "fromKm": 1.1,
+            "toKm": 2.3,
+            "road": "쇠소깍로"
+          },
+          {
+            "fromKm": 3.3,
+            "toKm": 3.7,
             "road": "보목로70번길"
           },
           {
-            "fromKm": 7.6,
-            "toKm": 8.2,
+            "fromKm": 7.7,
+            "toKm": 8.0,
             "road": "소암로"
           },
           {
-            "fromKm": 9.2,
+            "fromKm": 9.1,
             "toKm": 9.6,
             "road": "중정로"
           }
@@ -45598,8 +45663,18 @@
         "carTraffic": true,
         "carSections": [
           {
+            "fromKm": 7.0,
+            "toKm": 7.2,
+            "road": "태위로"
+          },
+          {
             "fromKm": 11.8,
             "toKm": 12.2,
+            "road": "하신로"
+          },
+          {
+            "fromKm": 12.5,
+            "toKm": 12.9,
             "road": "하신로"
           }
         ],
@@ -47545,23 +47620,18 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 1.4,
-            "toKm": 2.6,
-            "road": "민속해안로"
-          },
-          {
-            "fromKm": 3.0,
+            "fromKm": 1.2,
             "toKm": 6.2,
             "road": "민속해안로"
           },
           {
             "fromKm": 9.5,
-            "toKm": 9.8,
+            "toKm": 9.9,
             "road": "토산중앙로"
           },
           {
             "fromKm": 11.6,
-            "toKm": 12.5,
+            "toKm": 14.5,
             "road": "태신해안로"
           }
         ],
@@ -49856,14 +49926,24 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.2,
-            "toKm": 0.6,
+            "fromKm": 0.0,
+            "toKm": 1.0,
             "road": "환해장성로"
           },
           {
             "fromKm": 2.7,
             "toKm": 5.5,
             "road": "환해장성로"
+          },
+          {
+            "fromKm": 6.2,
+            "toKm": 6.5,
+            "road": "일주동로"
+          },
+          {
+            "fromKm": 11.8,
+            "toKm": 12.3,
+            "road": "일주동로5645번길"
           },
           {
             "fromKm": 13.4,
@@ -51141,13 +51221,13 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 0.1,
+            "fromKm": 0.0,
             "toKm": 0.8,
             "road": "온평포구로62번길"
           },
           {
             "fromKm": 7.6,
-            "toKm": 7.9,
+            "toKm": 8.0,
             "road": "독자봉로"
           },
           {
@@ -51161,9 +51241,14 @@
             "road": "일주동로"
           },
           {
-            "fromKm": 18.0,
+            "fromKm": 17.9,
             "toKm": 18.7,
             "road": "일주동로5661번길"
+          },
+          {
+            "fromKm": 19.5,
+            "toKm": 19.9,
+            "road": "표선백사로"
           }
         ],
         "lateAfternoonCaution": true,
@@ -53277,7 +53362,7 @@
             "road": "혼인지로"
           },
           {
-            "fromKm": 12.0,
+            "fromKm": 11.9,
             "toKm": 12.4,
             "road": "혼인지로"
           }
@@ -54794,13 +54879,13 @@
         "carTraffic": true,
         "carSections": [
           {
-            "fromKm": 2.0,
+            "fromKm": 1.9,
             "toKm": 2.7,
             "road": "우도해안길"
           },
           {
             "fromKm": 3.1,
-            "toKm": 3.4,
+            "toKm": 3.5,
             "road": "우도해안길"
           },
           {
@@ -56438,16 +56523,11 @@
         "carSections": [
           {
             "fromKm": 5.2,
-            "toKm": 6.0,
+            "toKm": 6.1,
             "road": "용눈이오름로"
           },
           {
-            "fromKm": 9.0,
-            "toKm": 9.4,
-            "road": "해맞이해안로"
-          },
-          {
-            "fromKm": 9.8,
+            "fromKm": 7.2,
             "toKm": 10.5,
             "road": "해맞이해안로"
           },
@@ -84427,8 +84507,14 @@
         "coast": null,
         "seasons": [],
         "surface": "TRAIL",
-        "carTraffic": false,
-        "carSections": [],
+        "carTraffic": true,
+        "carSections": [
+          {
+            "fromKm": 0.2,
+            "toKm": 0.5,
+            "road": "비자림로"
+          }
+        ],
         "lateAfternoonCaution": true,
         "sights": [
           "사려니숲길주차장",

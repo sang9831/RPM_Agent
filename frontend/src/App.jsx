@@ -14,6 +14,7 @@ import RunSummary from "./components/RunSummary.jsx";
 import StationDialog from "./components/StationDialog.jsx";
 import WeatherBar from "./components/WeatherBar.jsx";
 import { supabase, useAuth } from "./lib/auth.js";
+import { carRoutesOf } from "./lib/cautions.js";
 import { REGIONS } from "./lib/examples.js";
 import { DEFAULT_PACE, loadPace, savePace } from "./lib/pace.js";
 import { addStep } from "./lib/progress.js";
@@ -129,6 +130,7 @@ export default function App() {
   }, [result, courses, stations]);
 
   const routes = useMemo(() => (running ? [selected.route] : picks.map((p) => p.route)), [picks, running, selected]);
+  const carRoutes = useMemo(() => (running ? [selected] : picks).flatMap(carRoutesOf), [picks, running, selected]);
 
   // 새 추천이 나오면 추천 경로가 모두 보이게 맞춤 (#27). 카드를 누르면 그 코스로 (openDetail)
   useEffect(() => {
@@ -277,7 +279,7 @@ export default function App() {
       {/* 데스크톱: 지도 서비스처럼 왼쪽 지도, 오른쪽 채팅. 모바일: 위 지도, 아래 채팅 */}
       <main className="flex flex-row h-[calc(100vh-57px)] max-[800px]:flex-col max-[800px]:h-auto">
         <section className="relative flex-1 min-w-0 border-r border-border max-[800px]:flex-none max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-20 max-[800px]:h-[34vh] max-[800px]:min-h-[200px]">
-          <KakaoMap routes={routes} stations={stations} focusRoute={focusRoute} />
+          <KakaoMap routes={routes} carRoutes={carRoutes} stations={stations} focusRoute={focusRoute} />
         </section>
 
         <div className="flex flex-col w-[440px] shrink-0 min-h-0 max-[800px]:w-full">
