@@ -13,8 +13,8 @@
     data/olle7_detour.json          올레 7코스 우회 구간. 손으로 따라 그린 좌표 (git에 포함, #8)
     data/course_tags.csv            직접 분류한 태그 (git에 포함). 목록 값은 ;로 구분
                                     carSections(차도 구간)는 "시작km-끝km 도로이름"을 ;로 구분.
-                                    km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-16 OpenStreetMap 도로
-                                    (차도: trunk~tertiary)와 GPX를 겹쳐 200m 넘게 이어지는 구간만 기록 (#7).
+                                    km는 GPX 경로 시작점부터 잰 거리(gpxKm 기준). 2026-12-22 OpenStreetMap 도로
+                                    (차도: trunk~tertiary)와 GPX를 겹쳐 15m 안에서 200m 넘게 이어지는 구간을 기록 (#7).
                                     도로 데이터 © OpenStreetMap contributors (ODbL)
 
 출력: backend Course 레코드(com.rpm.jejurun.course.Course)와 같은 모양의 courses.json

@@ -1,33 +1,33 @@
 id,type,region,coast,seasons,surface,carTraffic,carSections,lateAfternoonCaution,sights,note
-olle-1,SEA,SEOGWIPO_EAST,EAST,,PAVED,true,5.2-6.0 용눈이오름로;9.0-9.4 해맞이해안로;9.8-10.5 해맞이해안로;10.9-11.4 한도로,false,말미오름;알오름;성산일출봉;광치기해변,오름 2개 뒤 성산 해안 / 봄 유채 / 계절 SPRING 제거(CSV 근거 없음)
-olle-1-1,ISLAND,JEJU_EAST,EAST,SUMMER,PAVED,true,2.0-2.7 우도해안길;3.1-3.4 우도해안길;5.5-6.5 조일길;12.4-12.7 우도해안길,true,하고수동해수욕장;비양도;우도등대,우도 일주 / 해안도로에 차·스쿠터 많음 / 마지막 배 시간 주의
-olle-2,SEA,SEOGWIPO_EAST,EAST,SPRING;WINTER,PAVED,true,3.8-4.3 고성오조로;10.9-11.4 혼인지로;12.0-12.4 혼인지로,false,식산봉;대수산봉;혼인지,설명: 봄 유채꽃밭 / 겨울 철새 노랑부리저어새
-olle-3a,FOREST,SEOGWIPO_EAST,,AUTUMN,TRAIL,true,0.1-0.8 온평포구로62번길;7.6-7.9 독자봉로;11.4-12.2 삼달로;13.5-13.8 일주동로;18.0-18.7 일주동로5661번길,true,통오름;독자봉;김영갑갤러리,중산간 20.9km / 설명: 가을 보랏빛 들꽃 / 인적 드묾
-olle-3b,SEA,SEOGWIPO_EAST,EAST,SUMMER,PAVED,true,0.2-0.6 환해장성로;2.7-5.5 환해장성로;13.4-13.7 표선백사로,false,신산환해장성;신풍신천바다목장;표선해수욕장,짧은 숲길 뒤 해안 / 오르막 거의 없음 / 여름: 경유지 해수욕장
-olle-4,SEA,SEOGWIPO_EAST,EAST,,PAVED,true,1.4-2.6 민속해안로;3.0-6.2 민속해안로;9.5-9.8 토산중앙로;11.6-12.5 태신해안로,false,당케포구;가마리해녀올레;토산산책로,절반 해안 절반 중산간
-olle-5,SEA,SEOGWIPO_EAST,,WINTER,ROCKY,true,11.8-12.2 하신로,false,큰엉;위미동백나무군락지;쇠소깍,설명: 험한 바윗길 구간 조금 / 겨울 동백
-olle-6,SEA,SEOGWIPO_EAST,,,PAVED,true,0.0-2.2 쇠소깍로;3.4-3.6 보목로70번길;7.6-8.2 소암로;9.2-9.6 중정로,false,쇠소깍;소정방폭포;정방폭포;이중섭거리,설명: 초보자도 수월 / 서귀포 도심 통과
-olle-7,SEA,SEOGWIPO_WEST,,,ROCKY,true,0.0-0.4 태평로,false,외돌개;돔베낭길;수봉로;법환포구,외돌개~속골 바윗길 / 공사로 터미널까지 임시 우회
-olle-7-1,FOREST,SEOGWIPO_WEST,,,PAVED,true,0.0-0.6 김정문화로;8.2-9.3 서호호근로;11.2-11.6 호근서호로,false,엉또폭포;고근산;하논분화구;걸매생태공원,설명: 포장도로 많음 / 고근산 오르막
-olle-8,SEA,SEOGWIPO_WEST,,SUMMER,PAVED,true,7.6-7.8 중문관광로;9.2-10.2 중문관광로72번길;10.6-10.8 중문관광로;12.3-12.7 예래로141번길;18.2-18.5 난드르로,false,대포주상절리;베릿내오름;중문색달해수욕장;논짓물,설명: 절반 포장 / 논짓물~대평 평탄
-olle-9,FOREST,SEOGWIPO_WEST,,,TRAIL,true,10.9-11.4 화순해안로106번길,true,군산오름;안덕계곡,설명: 숲길이라 오후 3시 이후 진입 자제
-olle-10,SEA,SEOGWIPO_WEST,WEST,SUMMER,ROCKY,true,0.0-0.2 화순해안로;3.4-4.9 형제해안로;6.1-7.2 형제해안로;13.9-14.3 최남단해안로,false,산방연대;용머리해안;송악산;섯알오름,황우치 해안 바위·모래 / 송악산 일몰 / 봄 산방산 유채 / 계절 SPRING 제거(CSV 근거 없음) / 여름: 경유지 해수욕장
+olle-1,SEA,SEOGWIPO_EAST,EAST,,PAVED,true,5.2-6.1 용눈이오름로;7.2-10.5 해맞이해안로;10.9-11.4 한도로,false,말미오름;알오름;성산일출봉;광치기해변,오름 2개 뒤 성산 해안 / 봄 유채 / 계절 SPRING 제거(CSV 근거 없음)
+olle-1-1,ISLAND,JEJU_EAST,EAST,SUMMER,PAVED,true,1.9-2.7 우도해안길;3.1-3.5 우도해안길;5.5-6.5 조일길;12.4-12.7 우도해안길,true,하고수동해수욕장;비양도;우도등대,우도 일주 / 해안도로에 차·스쿠터 많음 / 마지막 배 시간 주의
+olle-2,SEA,SEOGWIPO_EAST,EAST,SPRING;WINTER,PAVED,true,3.8-4.3 고성오조로;10.9-11.4 혼인지로;11.9-12.4 혼인지로,false,식산봉;대수산봉;혼인지,설명: 봄 유채꽃밭 / 겨울 철새 노랑부리저어새
+olle-3a,FOREST,SEOGWIPO_EAST,,AUTUMN,TRAIL,true,0.0-0.8 온평포구로62번길;7.6-8.0 독자봉로;11.4-12.2 삼달로;13.5-13.8 일주동로;17.9-18.7 일주동로5661번길;19.5-19.9 표선백사로,true,통오름;독자봉;김영갑갤러리,중산간 20.9km / 설명: 가을 보랏빛 들꽃 / 인적 드묾
+olle-3b,SEA,SEOGWIPO_EAST,EAST,SUMMER,PAVED,true,0.0-1.0 환해장성로;2.7-5.5 환해장성로;6.2-6.5 일주동로;11.8-12.3 일주동로5645번길;13.4-13.7 표선백사로,false,신산환해장성;신풍신천바다목장;표선해수욕장,짧은 숲길 뒤 해안 / 오르막 거의 없음 / 여름: 경유지 해수욕장
+olle-4,SEA,SEOGWIPO_EAST,EAST,,PAVED,true,1.2-6.2 민속해안로;9.5-9.9 토산중앙로;11.6-14.5 태신해안로,false,당케포구;가마리해녀올레;토산산책로,절반 해안 절반 중산간
+olle-5,SEA,SEOGWIPO_EAST,,WINTER,ROCKY,true,7.0-7.2 태위로;11.8-12.2 하신로;12.5-12.9 하신로,false,큰엉;위미동백나무군락지;쇠소깍,설명: 험한 바윗길 구간 조금 / 겨울 동백
+olle-6,SEA,SEOGWIPO_EAST,,,PAVED,true,0.0-2.3 쇠소깍로;3.3-3.7 보목로70번길;7.6-8.2 소암로;9.1-9.6 중정로,false,쇠소깍;소정방폭포;정방폭포;이중섭거리,설명: 초보자도 수월 / 서귀포 도심 통과
+olle-7,SEA,SEOGWIPO_WEST,,,ROCKY,true,0.0-0.5 태평로;1.7-2.3 남성로;6.7-7.0 태평로,false,외돌개;돔베낭길;수봉로;법환포구,외돌개~속골 바윗길 / 공사로 터미널까지 임시 우회
+olle-7-1,FOREST,SEOGWIPO_WEST,,,PAVED,true,0.3-0.6 김정문화로;8.1-9.3 서호호근로;11.2-11.6 호근서호로,false,엉또폭포;고근산;하논분화구;걸매생태공원,설명: 포장도로 많음 / 고근산 오르막
+olle-8,SEA,SEOGWIPO_WEST,,SUMMER,PAVED,true,5.6-5.9 중문관광로;7.6-7.8 중문관광로;9.2-12.7 중문관광로72번길;18.2-18.5 난드르로,false,대포주상절리;베릿내오름;중문색달해수욕장;논짓물,설명: 절반 포장 / 논짓물~대평 평탄
+olle-9,FOREST,SEOGWIPO_WEST,,,TRAIL,true,10.7-11.4 화순해안로106번길,true,군산오름;안덕계곡,설명: 숲길이라 오후 3시 이후 진입 자제
+olle-10,SEA,SEOGWIPO_WEST,WEST,SUMMER,ROCKY,true,0.0-0.2 화순해안로;3.4-5.0 형제해안로;6.0-7.2 형제해안로;13.8-14.4 최남단해안로,false,산방연대;용머리해안;송악산;섯알오름,황우치 해안 바위·모래 / 송악산 일몰 / 봄 산방산 유채 / 계절 SPRING 제거(CSV 근거 없음) / 여름: 경유지 해수욕장
 olle-10-1,ISLAND,SEOGWIPO_WEST,WEST,,PAVED,false,,true,가파도;장태코정자,설명: 오르막 없음 / 봄 청보리 / 마지막 배 시간 주의 / 계절 SPRING 제거(CSV 근거 없음)
-olle-11,FOREST,SEOGWIPO_WEST,,,TRAIL,true,2.4-2.7 동일하모로149번길;9.1-10.0 추사로247번길;16.6-17.3 중산간서로,true,모슬봉;정난주마리아성지;신평곶자왈,설명: 곶자왈은 어두워지니 늦은 오후 진입 금지
-olle-12,SEA,SEOGWIPO_WEST,WEST,,ROCKY,true,0.7-1.0 암반수마농로;4.4-4.9 무릉도원로;6.3-6.7 도원남로;8.1-8.3 노을해안로;8.6-8.9 도원로;9.9-10.4 도원로17번길;12.5-14.3 노을해안로;16.1-16.3 한경해안로,false,녹남봉;수월봉;엉알길;생이기정,농로 + 오름 3개 / 엉알길 바윗길 / 수월봉 일몰
-olle-13,FOREST,JEJU_WEST,,,TRAIL,true,0.9-1.6 용수1길;17.3-17.6 중산간서로,true,순례자의교회;의자마을;저지오름,중산간 숲길
-olle-14,SEA,JEJU_WEST,WEST,SUMMER,TRAIL,true,1.2-1.5 용금로;16.2-16.6 한림로;19.2-19.3 한림해안로,false,월령선인장자생지;금능포구;협재해수욕장,설명: 절반 숲길 절반 해안
+olle-11,FOREST,SEOGWIPO_WEST,,,TRAIL,true,0.4-0.7 신영로;2.4-2.8 동일하모로149번길;9.1-10.0 추사로247번길;16.6-17.3 중산간서로,true,모슬봉;정난주마리아성지;신평곶자왈,설명: 곶자왈은 어두워지니 늦은 오후 진입 금지
+olle-12,SEA,SEOGWIPO_WEST,WEST,,ROCKY,true,0.5-1.0 암반수마농로;4.4-5.0 무릉도원로;6.3-6.7 도원남로;8.1-8.4 노을해안로;8.6-8.9 도원로;9.9-10.5 도원로17번길;12.5-14.3 노을해안로;16.1-16.4 한경해안로,false,녹남봉;수월봉;엉알길;생이기정,농로 + 오름 3개 / 엉알길 바윗길 / 수월봉 일몰
+olle-13,FOREST,JEJU_WEST,,,TRAIL,true,0.9-1.6 용수1길;10.0-10.3 낙수로;17.3-17.6 중산간서로,true,순례자의교회;의자마을;저지오름,중산간 숲길
+olle-14,SEA,JEJU_WEST,WEST,SUMMER,TRAIL,true,1.2-1.5 용금로;14.1-14.4 금능길;16.1-16.7 한림로;17.7-19.4 한림해안로,false,월령선인장자생지;금능포구;협재해수욕장,설명: 절반 숲길 절반 해안
 olle-14-1,FOREST,JEJU_WEST,,,TRAIL,false,,true,저지곶자왈;문도지오름;오설록녹차밭,곶자왈 / 여름 그늘 / 계절 SUMMER 제거(CSV 근거 없음)
-olle-15a,FOREST,JEJU_WEST,,,TRAIL,true,0.0-0.9 한림해안로;1.6-1.9 대원10길;7.8-8.1 중산간서로;9.9-10.6 애납로;14.1-14.3 고내로,true,납읍숲길;금산공원;과오름;고내봉,내륙 숲길 / 백일홍길 / 계절 SUMMER 제거(CSV 근거 없음)
-olle-15b,SEA,JEJU_WEST,WEST,SUMMER,PAVED,true,0.0-0.9 한림해안로;2.7-5.0 한림해안로;12.0-12.5 애월해안로,false,곽지해수욕장;한담해안산책로;애월진성,해안 위주 / 오르막 거의 없음
-olle-16,SEA,JEJU_WEST,WEST,,PAVED,true,0.0-1.5 애월해안로;2.6-4.7 애월해안로;10.8-11.2 항파두리로,false,구엄리돌염전;수산봉;항파두리항몽유적지,설명: 애월 해안 뒤 중산간
-olle-17,SEA,JEJU_WEST,WEST,SUMMER,PAVED,true,0.0-0.3 광성로;6.6-7.3 태우해안로;7.9-8.5 태우해안로;9.0-9.9 서해안로;11.3-12.5 서해안로;13.6-15.7 서해안로;17.2-17.6 관덕로,false,무수천;이호테우해수욕장;용두암;관덕정,계곡 뒤 해안도로·도심 / 이호테우 일몰
-olle-18,SEA,JEJU_EAST,,SUMMER,PAVED,true,6.9-8.4 감수북길,false,사라봉;별도봉;삼양해수욕장;시비코지,설명: 크게 어려운 구간 없음 / 도심 출발 / 여름: 경유지 해수욕장
-olle-18-1,ISLAND,CHUJA,WEST,,TRAIL,true,3.6-4.1 추자로;4.6-4.8 오지박길;7.5-8.4 추자로;11.0-11.3 1114번 도로,true,봉글레산;추자등대;돈대산;황경한의묘,추자도 / 봉우리 여러 번 / 설명: 봉글레산 일몰 / 배 시간 주의
-olle-18-2,ISLAND,CHUJA,,,TRAIL,true,0.1-0.7 추자로;8.7-9.4 추자로,true,장작평사몽돌해변;졸복산;대왕산,설명: 짧지만 난이도 높음 / 배 시간 주의
-olle-19,SEA,JEJU_EAST,,SUMMER,PAVED,true,1.7-2.2 조함해안로;3.4-3.9 조함해안로;4.9-5.4 조함해안로;11.1-11.6 조천우회로,true,함덕해수욕장;서우봉;너븐숭이4.3기념관,설명: 서우봉 빼고 평탄 / 늦은 오후 주의: CSV 길소개에 곶자왈
-olle-20,SEA,JEJU_EAST,EAST,SUMMER,PAVED,true,3.2-5.0 해맞이해안로;15.8-16.2 해맞이해안로,false,김녕리해수욕장;월정리해수욕장;세화해수욕장,해안 위주 / 한동해안도로
-olle-21,SEA,JEJU_EAST,EAST,SUMMER,PAVED,true,0.9-1.3 구좌로;9.0-9.2 종달로1길;10.3-10.5 해맞이해안로,false,별방진;하도해수욕장;지미봉,설명: 지미봉 빼고 평탄 / 여름: 경유지 해수욕장
+olle-15a,FOREST,JEJU_WEST,,,TRAIL,true,0.0-0.9 한림해안로;1.6-2.0 대원10길;7.6-8.2 중산간서로;9.9-10.6 애납로;14.1-14.4 고내로,true,납읍숲길;금산공원;과오름;고내봉,내륙 숲길 / 백일홍길 / 계절 SUMMER 제거(CSV 근거 없음)
+olle-15b,SEA,JEJU_WEST,WEST,SUMMER,PAVED,true,0.0-0.9 한림해안로;2.6-5.0 한림해안로;12.0-12.5 애월해안로,false,곽지해수욕장;한담해안산책로;애월진성,해안 위주 / 오르막 거의 없음
+olle-16,SEA,JEJU_WEST,WEST,,PAVED,true,0.0-1.6 애월해안로;2.0-4.8 애월해안로;7.4-7.7 엄수로;8.1-8.5 하소로;10.8-11.2 항파두리로,false,구엄리돌염전;수산봉;항파두리항몽유적지,설명: 애월 해안 뒤 중산간
+olle-17,SEA,JEJU_WEST,WEST,SUMMER,PAVED,true,0.0-0.3 광성로;6.6-8.5 태우해안로;9.0-10.0 서해안로;11.3-12.7 서해안로;13.5-15.9 서해안로;17.2-17.6 관덕로,false,무수천;이호테우해수욕장;용두암;관덕정,계곡 뒤 해안도로·도심 / 이호테우 일몰
+olle-18,SEA,JEJU_EAST,,SUMMER,PAVED,true,0.0-0.3 임항로;6.8-8.4 감수북길,false,사라봉;별도봉;삼양해수욕장;시비코지,설명: 크게 어려운 구간 없음 / 도심 출발 / 여름: 경유지 해수욕장
+olle-18-1,ISLAND,CHUJA,WEST,,TRAIL,true,3.6-4.2 추자로;4.6-4.8 오지박길;7.7-8.4 추자로;11.0-11.3 1114번 도로,true,봉글레산;추자등대;돈대산;황경한의묘,추자도 / 봉우리 여러 번 / 설명: 봉글레산 일몰 / 배 시간 주의
+olle-18-2,ISLAND,CHUJA,,,TRAIL,true,0.1-0.8 추자로;4.9-5.2 추자로;7.4-7.9 추자로;8.6-9.4 추자로,true,장작평사몽돌해변;졸복산;대왕산,설명: 짧지만 난이도 높음 / 배 시간 주의
+olle-19,SEA,JEJU_EAST,,SUMMER,PAVED,true,1.6-2.2 조함해안로;3.4-3.9 조함해안로;4.9-5.4 조함해안로;11.1-11.6 조천우회로;14.4-14.6 선유로,true,함덕해수욕장;서우봉;너븐숭이4.3기념관,설명: 서우봉 빼고 평탄 / 늦은 오후 주의: CSV 길소개에 곶자왈
+olle-20,SEA,JEJU_EAST,EAST,SUMMER,PAVED,true,3.2-4.7 해맞이해안로;6.4-7.0 해맞이해안로;7.7-8.0 해맞이해안로;15.7-16.2 해맞이해안로,false,김녕리해수욕장;월정리해수욕장;세화해수욕장,해안 위주 / 한동해안도로
+olle-21,SEA,JEJU_EAST,EAST,SUMMER,PAVED,true,0.9-1.3 구좌로;3.7-4.3 해맞이해안로;4.5-6.6 해맞이해안로;9.0-10.5 해맞이해안로,false,별방진;하도해수욕장;지미봉,설명: 지미봉 빼고 평탄 / 여름: 경유지 해수욕장
 dulle-1,FOREST,JEJU_WEST,,,TRAIL,false,,true,천아계곡;노로오름,해발 600~800m / 천아계곡 단풍 / 계절 AUTUMN 제거(CSV 근거 없음)
 dulle-2,FOREST,SEOGWIPO_WEST,,,TRAIL,false,,true,돌오름;용바위,해발 600~800m
 dulle-3,FOREST,SEOGWIPO_WEST,,,TRAIL,false,,true,도순천;무오법정사,휴양림 입구~무오법정사 / CSV 길이 0.2km는 오류로 보임
@@ -35,5 +35,5 @@ dulle-4,FOREST,SEOGWIPO_WEST,,WINTER,TRAIL,false,,true,시오름;동백길,동�
 dulle-5,FOREST,SEOGWIPO_EAST,,,TRAIL,false,,true,수악;이승악,해발 600~800m
 dulle-6,FOREST,SEOGWIPO_EAST,,,TRAIL,false,,true,시험림길;클론보존원,해발 600~800m
 dulle-7,FOREST,SEOGWIPO_EAST,,,TRAIL,false,,true,사려니숲길,넓은 흙길 숲 / 여름 그늘 / 가을 단풍 / 계절 SUMMER;AUTUMN 제거(CSV 근거 없음)
-dulle-8,FOREST,JEJU_EAST,,,TRAIL,false,,true,사려니숲길주차장;절물자연휴양림,3km 짧은 구간 / 조릿대 / 계절 SUMMER 제거(CSV 근거 없음)
+dulle-8,FOREST,JEJU_EAST,,,TRAIL,true,0.2-0.5 비자림로,true,사려니숲길주차장;절물자연휴양림,3km 짧은 구간 / 조릿대 / 계절 SUMMER 제거(CSV 근거 없음)
 dulle-9,FOREST,JEJU_EAST,,,TRAIL,false,,true,셋개오리;한라생태숲,편백숲 / 여름 그늘 / 계절 SUMMER 제거(CSV 근거 없음)
