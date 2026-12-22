@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { JEJU_CENTER, KAKAO_JS_KEY } from "../config.js";
 
 const COLORS = ["#147D8C", "#EA6A0B", "#52942B"];
+const CAR_COLOR = "#374151"; // 차도. 코스 색 세 가지와 모두 구분되는 짙은 회색
 
 let sdkPromise = null;
 export function loadKakaoSdk() {
@@ -52,10 +53,11 @@ function samePlace([a1, b1], [a2, b2]) {
 
 /**
  * routes: [[ [lat, lng], ... ], ...]  추천 순서대로 색을 나눠 그림
+ * carRoutes: [[ [lat, lng], ... ], ...]  경로 중 차도 부분. 경로 위에 덧그림
  * stations: [{ name, lat, lng, locationNote? }]
  * focusRoute: 지도를 맞출 점들 (경로 하나, 또는 여러 경로의 점을 이어 붙인 것)
  */
-export default function KakaoMap({ routes, stations, focusRoute }) {
+export default function KakaoMap({ routes, carRoutes, stations, focusRoute }) {
   const boxRef = useRef(null);
   const [map, setMap] = useState(null);
   const [error, setError] = useState(null);
@@ -108,8 +110,13 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
         overlays.push(pin("end", color, order, last, 2), pin("start", color, order, first, 3));
       }
     });
+    carRoutes.forEach((line) =>
+      overlays.push(
+        new kakao.maps.Polyline({ map, path: line.map((p) => toLatLng(kakao, p)), strokeWeight: 5, strokeColor: CAR_COLOR, strokeOpacity: 1, zIndex: 1 }),
+      ),
+    );
     return () => overlays.forEach((o) => o.setMap(null));
-  }, [map, routes]);
+  }, [map, routes, carRoutes]);
 
   // 러닝 스테이션
   useEffect(() => {
@@ -177,8 +184,16 @@ export default function KakaoMap({ routes, stations, focusRoute }) {
   else if (error) notice = error;
 
   return (
-    <div ref={boxRef} className="w-full h-full bg-[#dfe8ea]">
-      {notice && <p className="m-0 p-4 text-sm text-muted-foreground">{notice}</p>}
-    </div>
+    <>
+      <div ref={boxRef} className="w-full h-full bg-[#dfe8ea]">
+        {notice && <p className="m-0 p-4 text-sm text-muted-foreground">{notice}</p>}
+      </div>
+      {map && carRoutes.length > 0 && (
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-md bg-card/95 px-2 py-1 text-xs font-medium text-foreground shadow-sm">
+          <span className="w-4 h-1.5 rounded-full" style={{ background: CAR_COLOR }} aria-hidden="true" />
+          차도
+        </div>
+      )}
+    </>
   );
 }

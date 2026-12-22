@@ -1,3 +1,5 @@
+import { distanceKm } from "./route.js";
+
 /** 실제로 달릴 구간과 겹치는 차도 [{ fromKm, toKm, road }]. 자른 구간이 없으면 코스 전체의 차도 */
 export function carSectionsOf(course, segment) {
   const sections = course.tags?.carSections ?? [];
@@ -6,6 +8,34 @@ export function carSectionsOf(course, segment) {
   return sections
     .map((s) => ({ ...s, fromKm: Math.max(s.fromKm, segment.fromKm), toKm: Math.min(s.toKm, segment.toKm) }))
     .filter((s) => s.fromKm < s.toKm);
+}
+
+/** 지도에 그릴 차도 부분 [[ [lat, lng], ... ], ...]. route는 달리는 순서의 경로 점 */
+export function carRoutesOf({ course, segment, route }) {
+  if (!route?.length) return [];
+  return carSectionsOf(course, segment).map(({ fromKm, toKm }) => {
+    // 코스 시작점부터 잰 km → 달리기 시작한 곳부터 잰 km. 왕복이면 가는 길만 (오는 길은 같은 선)
+    if (!segment) return cutLine(route, fromKm, toKm);
+    if (segment.direction === "REVERSE") return cutLine(route, segment.toKm - toKm, segment.toKm - fromKm);
+    return cutLine(route, fromKm - segment.fromKm, toKm - segment.fromKm);
+  });
+}
+
+/** 경로에서 시작점부터 fromKm~toKm인 부분. 경로 점 사이가 멀 수 있어 양 끝은 두 점 사이에서 구함 */
+function cutLine(route, fromKm, toKm) {
+  const line = [];
+  let km = 0;
+  for (let i = 1; i < route.length; i++) {
+    const [a, b] = [route[i - 1], route[i]];
+    const len = distanceKm(a, b);
+    const at = (target) => [0, 1].map((k) => a[k] + ((b[k] - a[k]) * (target - km)) / len);
+    if (len > 0 && km + len > fromKm && km < toKm) {
+      if (!line.length) line.push(km < fromKm ? at(fromKm) : a);
+      line.push(km + len > toKm ? at(toKm) : b);
+    }
+    km += len;
+  }
+  return line;
 }
 
 /** 차도 안내 문구. 차도 정보(OpenStreetMap)는 빠진 곳이 있을 수 있어, 겹치지 않아도 차가 없다고 말하지 않음 */
