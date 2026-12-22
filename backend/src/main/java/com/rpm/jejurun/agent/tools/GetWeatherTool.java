@@ -39,9 +39,10 @@ public class GetWeatherTool implements AgentTool {
     @Override public Object execute(Map<String, Object> input) {
         double lat = AgentTool.num(input, "lat", 33.38);
         double lng = AgentTool.num(input, "lng", 126.55);
-        Map<String, Object> out = new LinkedHashMap<>(weather.forecast(lat, lng, AgentTool.str(input, "datetime", null)));
+        String datetime = AgentTool.str(input, "datetime", null);
+        Map<String, Object> out = new LinkedHashMap<>(weather.forecast(lat, lng, datetime));
         // 기상특보는 예보와 따로 지금 발효 중인지 확인. warning=true면 AgentService가 추천을 멈춤
-        out.putAll(warnings.check(lat, lng));
+        out.putAll(warnings.check(lat, lng, datetime));
         return out;
     }
 }

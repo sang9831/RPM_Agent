@@ -13,7 +13,7 @@ export default function CourseCards({ warning, warningType, picks, pace, sunset,
       <Card className="border-warn/30 bg-warn-light/70 p-4 text-sm text-warn flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
         <span>
-          {warningType ? `기상특보(${warningType})가 발효 중이에요. ` : ""}오늘은 러닝을 쉬어 가는 걸 권해요.
+          {warningType ? `기상특보(${warningType})가 발효 중이에요. ` : ""}특보가 풀릴 때까지 러닝은 쉬어 가는 걸 권해요.
         </span>
       </Card>
     );
