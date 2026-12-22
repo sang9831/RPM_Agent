@@ -55,9 +55,10 @@ function samePlace([a1, b1], [a2, b2]) {
  * routes: [[ [lat, lng], ... ], ...]  추천 순서대로 색을 나눠 그림
  * carRoutes: [[ [lat, lng], ... ], ...]  경로 중 차도 부분. 경로 위에 덧그림
  * stations: [{ name, lat, lng, locationNote? }]
+ * onStation: 스테이션 마커를 누르면 그 스테이션을 넘김
  * focusRoute: 지도를 맞출 점들 (경로 하나, 또는 여러 경로의 점을 이어 붙인 것)
  */
-export default function KakaoMap({ routes, carRoutes, stations, focusRoute }) {
+export default function KakaoMap({ routes, carRoutes, stations, onStation, focusRoute }) {
   const boxRef = useRef(null);
   const [map, setMap] = useState(null);
   const [error, setError] = useState(null);
@@ -123,8 +124,10 @@ export default function KakaoMap({ routes, carRoutes, stations, focusRoute }) {
     if (!map) return;
     const kakao = window.kakao;
     const overlays = stations.map((s) => {
-      const content = document.createElement("div");
+      const content = document.createElement("button");
+      content.type = "button";
       content.className = "station";
+      content.onclick = () => onStation(s);
       // 지도를 덜 가리게 배지(RPM)만 보여 주고, 이름·위치 근거는 마우스를 올렸을 때
       content.innerHTML = `<span class="station-badge">${RUN_ICON}<b>RPM</b></span>`;
       content.title = [s.name, s.locationNote].filter(Boolean).join("\n");
@@ -138,7 +141,7 @@ export default function KakaoMap({ routes, carRoutes, stations, focusRoute }) {
       });
     });
     return () => overlays.forEach((o) => o.setMap(null));
-  }, [map, stations]);
+  }, [map, stations, onStation]);
 
   // 맞출 점들로 지도 범위 맞추기
   const fit = (points) => {
