@@ -83,11 +83,11 @@ class WeatherWarningServiceTest {
         List<URI> calls = new ArrayList<>();
         WeatherWarningService s = new WeatherWarningService("k", CLOCK, uri -> { calls.add(uri); return SAMPLE; });
 
-        Map<String, Object> hallim = s.check(33.425, 126.264);   // 한림 → 제주시서부
+        Map<String, Object> hallim = s.check(33.425, 126.264, null);   // 한림 → 제주시서부
         assertThat(hallim).containsEntry("warning", true).containsEntry("warningType", "제주시서부 강풍주의보")
                 .containsEntry("warningChecked", true);
 
-        Map<String, Object> pyoseon = s.check(33.33, 126.83);    // 표선 → 서귀포시동부 (호우는 해제)
+        Map<String, Object> pyoseon = s.check(33.33, 126.83, null);    // 표선 → 서귀포시동부 (호우는 해제)
         assertThat(pyoseon).containsEntry("warning", false).containsEntry("warningType", null);
 
         assertThat(calls).hasSize(1);   // 15분 캐시
@@ -97,16 +97,29 @@ class WeatherWarningServiceTest {
     }
 
     @Test
+    void 출발이_24시간_뒤부터면_멈추지_않고_경고를_붙인다() {
+        WeatherWarningService s = new WeatherWarningService("k", CLOCK, uri -> SAMPLE);   // 지금은 12-16 09:00
+
+        assertThat(s.check(33.425, 126.264, "2026-12-17T08:59"))
+                .containsEntry("warning", true).doesNotContainKey("warningNotice");
+        assertThat(s.check(33.425, 126.264, "2026-12-17T09:00"))
+                .containsEntry("warning", false).containsEntry("warningType", "제주시서부 강풍주의보")
+                .containsEntry("warningNotice", "지금 제주시서부 강풍주의보가 발효 중이에요. 12월 17일 09:00 출발로 보고 추천했으니, 출발 전에 해제됐는지 꼭 확인해 주세요.");
+        assertThat(s.check(33.33, 126.83, "2026-12-18T07:00"))   // 특보가 없는 구역
+                .containsEntry("warning", false).doesNotContainKey("warningNotice");
+    }
+
+    @Test
     void 특보가_없거나_조회_실패면_추천을_막지_않는다() {
         String noData = "{\"response\":{\"header\":{\"resultCode\":\"03\",\"resultMsg\":\"NO_DATA\"}}}";
-        assertThat(new WeatherWarningService("k", CLOCK, uri -> noData).check(33.5, 126.5))
+        assertThat(new WeatherWarningService("k", CLOCK, uri -> noData).check(33.5, 126.5, null))
                 .containsEntry("warning", false).containsEntry("warningChecked", true);
 
         String keyError = "{\"OpenAPI_ServiceResponse\":{\"cmmMsgHeader\":{\"errMsg\":\"SERVICE_KEY_IS_NOT_REGISTERED_ERROR\"}}}";
-        assertThat(new WeatherWarningService("k", CLOCK, uri -> keyError).check(33.5, 126.5))
+        assertThat(new WeatherWarningService("k", CLOCK, uri -> keyError).check(33.5, 126.5, null))
                 .containsEntry("warning", false).containsEntry("warningChecked", false).containsEntry("warningMessage", WeatherWarningService.CHECK_FAILED);
 
-        assertThat(new WeatherWarningService("", CLOCK, uri -> { throw new AssertionError(); }).check(33.5, 126.5))
+        assertThat(new WeatherWarningService("", CLOCK, uri -> { throw new AssertionError(); }).check(33.5, 126.5, null))
                 .containsEntry("warningChecked", false);
     }
 

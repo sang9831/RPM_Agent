@@ -40,7 +40,7 @@ public record AgentResult(
 
     public static AgentResult weatherWarning(Map<String, Object> toolOutputs, List<String> trace) {
         return new AgentResult(Status.WEATHER_WARNING,
-                "오늘은 기상특보가 있어 러닝을 쉬어 가는 걸 권해요.",
+                "지금 기상특보가 발효 중이라 코스 추천을 멈췄어요.",
                 List.of(), List.of(), toolOutputs, trace);
     }
 }

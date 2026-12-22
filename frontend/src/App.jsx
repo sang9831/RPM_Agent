@@ -35,6 +35,7 @@ export default function App() {
   const [steps, setSteps] = useState([]); // 답을 기다리는 동안의 진행 문구 (#24)
   const [selected, setSelected] = useState(null); // 누른 카드의 pick
   const [dialog, setDialog] = useState(null); // "detail" | "geardrop" | "station" | null
+  const [mapStation, setMapStation] = useState(null); // 지도에서 누른 스테이션
   const [running, setRunning] = useState(false); // "이 코스로 달리기"를 눌러 selected만 보는 중 (#37)
   const [focusRoute, setFocusRoute] = useState(null);
   const [pace, setPace] = useState(loadPace); // 분/km (#38). 지난번 고른 값, 없으면 7
@@ -279,7 +280,7 @@ export default function App() {
       {/* 데스크톱: 지도 서비스처럼 왼쪽 지도, 오른쪽 채팅. 모바일: 위 지도, 아래 채팅 */}
       <main className="flex flex-row h-[calc(100vh-57px)] max-[800px]:flex-col max-[800px]:h-auto">
         <section className="relative flex-1 min-w-0 border-r border-border max-[800px]:flex-none max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-20 max-[800px]:h-[34vh] max-[800px]:min-h-[200px]">
-          <KakaoMap routes={routes} carRoutes={carRoutes} stations={stations} focusRoute={focusRoute} />
+          <KakaoMap routes={routes} carRoutes={carRoutes} stations={stations} onStation={setMapStation} focusRoute={focusRoute} />
         </section>
 
         <div className="flex flex-col w-[440px] shrink-0 min-h-0 max-[800px]:w-full">
@@ -329,6 +330,8 @@ export default function App() {
       />
 
       {dialog === "station" && <StationDialog station={selected.near.station} onClose={() => setDialog(null)} />}
+
+      {mapStation && <StationDialog station={mapStation} onClose={() => setMapStation(null)} />}
 
       {dialog === "geardrop" && (
         <GearDropDialog
